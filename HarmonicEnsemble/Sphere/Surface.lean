@@ -14,8 +14,8 @@ public import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 Properties of the surface measure `σ` of `𝕊^d` that J. Marzo and J. Ortega-Cerdà, *Equivalent norms
 for polynomials on the sphere*, use without comment: `σ(B(u, δ))` is comparable to `δ^d`
-(`HarmonicEnsemble.exists_surface_ball_bounds`), `σ` is doubling, it is invariant under the
-rotations `HarmonicEnsemble.rot`, and it has no atoms.
+(`HarmonicEnsemble.exists_surface_ball_bounds`), and `σ` is invariant under the rotations
+`HarmonicEnsemble.rot`.
 
 A linear isometry of `ℝ^{d+1}` preserves `σ`; this gives the invariance under rotations and, with
 a reflection, that `σ(B(u, δ))` does not depend on `u`. The measure of the ball around the first
@@ -237,43 +237,8 @@ theorem exists_surface_ball_le (hd : 1 ≤ d) : ∃ K : ℝ≥0, ∀ (u : Sph d)
         rw [ENNReal.coe_toNNReal (measure_ne_top _ _), mul_one]
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
-/-- A geodesic ball of positive radius has positive surface measure. -/
-theorem surface_cap_ne_zero (u : Sph d) {δ : ℝ} (hδ : 0 < δ) : surface d (cap u δ) ≠ 0 :=
-  ((isOpen_cap u δ).measure_pos (surface d) ⟨u, mem_cap_self u hδ⟩).ne'
-
 /-- The surface measure of the sphere is not zero. -/
 theorem surface_ne_zero (d : ℕ) : surface d ≠ 0 := Measure.toSphere_ne_zero _
-
-/-- The surface measure is doubling for the chordal balls. -/
-theorem exists_mDoubling_surface (hd : 1 ≤ d) : ∃ D : ℝ≥0, MDoubling D (surface d) := by
-  obtain ⟨c, C, hc, h⟩ := exists_surface_ball_bounds hd
-  set M : ℝ≥0 := (surface d univ).toNNReal
-  have hMu : (M : ℝ≥0∞) = surface d univ := ENNReal.coe_toNNReal (measure_ne_top _ _)
-  refine ⟨max (C * 2 ^ d / c) (M / c), fun u r hr ↦ ?_⟩
-  set D : ℝ≥0 := max (C * 2 ^ d / c) (M / c)
-  rcases le_or_gt r 1 with h1 | h1
-  · have hDc : C * 2 ^ d ≤ D * c := (div_le_iff₀ hc).1 (le_max_left _ _)
-    calc surface d (ball u (2 * r)) ≤ C * ENNReal.ofReal ((2 * r) ^ d) :=
-          (h u (2 * r) (by positivity) (by linarith)).2
-      _ = (C * 2 ^ d : ℝ≥0) * ENNReal.ofReal (r ^ d) := by
-          rw [mul_pow, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow zero_le_two,
-            ENNReal.ofReal_ofNat, ENNReal.coe_mul, ENNReal.coe_pow, ENNReal.coe_ofNat,
-            mul_assoc]
-      _ ≤ (D * c : ℝ≥0) * ENNReal.ofReal (r ^ d) := by gcongr
-      _ = D * (c * ENNReal.ofReal (r ^ d)) := by rw [ENNReal.coe_mul, mul_assoc]
-      _ ≤ D * surface d (ball u r) := by
-          gcongr
-          exact (h u r hr (by linarith)).1
-  · have hDc : M ≤ D * c := (div_le_iff₀ hc).1 (le_max_right _ _)
-    have h2 : (c : ℝ≥0∞) ≤ surface d (ball u r) := by
-      refine le_trans ?_ (measure_mono (ball_subset_ball h1.le))
-      simpa using (h u 1 one_pos one_le_two).1
-    calc surface d (ball u (2 * r)) ≤ M := by
-          rw [hMu]
-          exact measure_mono (subset_univ _)
-      _ ≤ (D * c : ℝ≥0) := by exact_mod_cast hDc
-      _ = D * c := ENNReal.coe_mul _ _
-      _ ≤ D * surface d (ball u r) := by gcongr
 
 /-- The surface measure is invariant under rotations. -/
 theorem measurePreserving_rot {a b : EuclideanSpace ℝ (Fin (d + 1))} (h : IsONPair a b) (t : ℝ) :

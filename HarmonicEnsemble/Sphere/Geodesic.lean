@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Sphere.Doubling
+public import HarmonicEnsemble.Defs
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 
 /-!
@@ -13,9 +13,8 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 
 The metric of `Sph d` in Mathlib is the chordal one, `‖u - v‖`, while the paper (J. Marzo and
 J. Ortega-Cerdà, *Equivalent norms for polynomials on the sphere*, §1.1) uses the geodesic distance
-`d(u, v) = arccos ⟨u, v⟩`. This file relates them, `‖u - v‖ = 2 sin (d(u, v)/2)`, and translates
-caps, the doubling condition (Definition 1.2) and relative density (Definition 1.4) from one
-distance to the other. It also constructs great circles through two points.
+`d(u, v) = arccos ⟨u, v⟩`. This file relates them, `‖u - v‖ = 2 sin (d(u, v)/2)`, and compares
+caps with balls. It also constructs great circles through two points.
 
 The triangle inequality is that of the unoriented angle, and the comparisons of the distances
 follow from `(2/π) x ≤ sin x ≤ x` on `[0, π/2]`.
@@ -71,11 +70,6 @@ theorem geoDist_le_pi (u v : Sph d) : geoDist u v ≤ Real.pi :=
 theorem geoDist_comm (u v : Sph d) : geoDist u v = geoDist v u := by
   rw [geoDist, geoDist, real_inner_comm]
 
-/-- The geodesic distance from a point to itself is `0`. -/
-theorem geoDist_self (u : Sph d) : geoDist u u = 0 := by
-  rw [geoDist, real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere, one_pow,
-    Real.arccos_one]
-
 /-- The triangle inequality for the geodesic distance. -/
 theorem geoDist_triangle (u v w : Sph d) : geoDist u w ≤ geoDist u v + geoDist v w := by
   simp only [geoDist_eq_angle]
@@ -119,10 +113,6 @@ theorem geoDist_le_two_mul_dist (u v : Sph d) : geoDist u v ≤ 2 * dist u v := 
 theorem dist_le_two (u v : Sph d) : dist u v ≤ 2 := by
   rw [dist_eq_two_mul_sin]
   linarith [Real.sin_le_one (geoDist u v / 2)]
-
-/-- The centre of a geodesic ball of positive radius belongs to it. -/
-theorem mem_cap_self (u : Sph d) {δ : ℝ} (hδ : 0 < δ) : u ∈ cap u δ := by
-  simpa [cap, geoDist_self] using hδ
 
 /-- The geodesic balls are open. -/
 theorem isOpen_cap (u : Sph d) (δ : ℝ) : IsOpen (cap u δ) :=

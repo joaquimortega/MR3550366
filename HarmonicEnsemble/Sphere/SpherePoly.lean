@@ -6,27 +6,22 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.Geodesic
-public import HarmonicEnsemble.Sphere.TrigPoly
 public import TauCeti.Algebra.MvPolynomial.PDeriv
 
 /-!
-# Polynomials on the sphere: great circles and Bernstein's inequality (M04)
+# Polynomials on the sphere and rotations (M04)
 
-This file gives the basic properties of the spaces `Π_L`, the rotations `HarmonicEnsemble.rot` of
-the plane of an orthonormal pair `(a, b)`, and Bernstein's inequality for polynomials on the sphere.
-J. Marzo and J. Ortega-Cerdà, *Equivalent norms for polynomials on the sphere*, obtain it "applying
-Bernstein's inequality to the polynomial restricted to a great circle".
-
-Along the rotations a polynomial of degree `≤ L` is a trigonometric polynomial of degree `≤ L`
-(`HarmonicEnsemble.isTrig_evalSph_rot`), and its derivative is again a polynomial of degree `≤ L` on
-the sphere, `HarmonicEnsemble.rotDeriv`. This replaces covariant derivatives. As a consequence a
-polynomial of degree `≤ L` is Lipschitz with constant `18 L ‖Q‖`
-(`HarmonicEnsemble.norm_sub_le_of_mem_polySpace`).
+This file gives the basic properties of the spaces `Π_L`, among them that a polynomial of degree at
+most `L` in `⟨u, z⟩` belongs to `Π_L` (`HarmonicEnsemble.exists_zonal_mem_polySpace`), and the
+rotations `HarmonicEnsemble.rot` of the plane of an orthonormal pair `(a, b)`. The derivative of a
+polynomial of degree `≤ L` along these rotations is again a polynomial of degree `≤ L` on the
+sphere, `HarmonicEnsemble.rotDeriv`. This replaces covariant derivatives.
 -/
 
 @[expose] public noncomputable section
 
 open MeasureTheory Metric Set
+open scoped Polynomial
 open scoped ENNReal NNReal
 
 namespace HarmonicEnsemble
@@ -62,14 +57,6 @@ theorem polySpace_mono {L M : ℕ} (h : L ≤ M) : polySpace d L ≤ polySpace d
 theorem one_mem_polySpace (L : ℕ) : (1 : C(Sph d, ℂ)) ∈ polySpace d L :=
   mem_polySpace.2 ⟨1, by simp, map_one _⟩
 
-/-- The product of elements of `Π_L` and `Π_M` belongs to `Π_{L+M}`. -/
-theorem mul_mem_polySpace {L M : ℕ} {P Q : C(Sph d, ℂ)} (hP : P ∈ polySpace d L)
-    (hQ : Q ∈ polySpace d M) : P * Q ∈ polySpace d (L + M) := by
-  obtain ⟨p, hp, rfl⟩ := mem_polySpace.1 hP
-  obtain ⟨q, hq, rfl⟩ := mem_polySpace.1 hQ
-  exact mem_polySpace.2
-    ⟨p * q, (MvPolynomial.totalDegree_mul p q).trans (add_le_add hp hq), map_mul _ _ _⟩
-
 /-- The elements of `Π_0` are the constants. -/
 theorem exists_eq_const_of_mem_polySpace_zero {Q : C(Sph d, ℂ)} (hQ : Q ∈ polySpace d 0) :
     ∃ c : ℂ, ∀ u, Q u = c := by
@@ -80,13 +67,35 @@ theorem exists_eq_const_of_mem_polySpace_zero {Q : C(Sph d, ℂ)} (hQ : Q ∈ po
   conv_lhs => rw [h]
   rw [MvPolynomial.eval_C]
 
-/-- The sup norm is attained. -/
-theorem exists_norm_eq (Q : C(Sph d, ℂ)) : ∃ u, ‖Q u‖ = ‖Q‖ := by
-  have := nonempty_sph d
-  obtain ⟨u, -, hu⟩ := isCompact_univ.exists_isMaxOn univ_nonempty
-    (map_continuous Q).norm.continuousOn
-  exact ⟨u, le_antisymm (Q.norm_coe_le_norm u)
-    ((Q.norm_le (norm_nonneg _)).2 fun v ↦ hu (mem_univ v))⟩
+/-- A polynomial in `⟨u, z⟩` is an element of `Π_L`. -/
+theorem exists_zonal_mem_polySpace (z : Sph d) {L : ℕ} {g : ℝ[X]} (hg : g.natDegree ≤ L) :
+    ∃ Q ∈ polySpace d L, ∀ u : Sph d,
+      Q u = ((g.eval (inner ℝ (u : 𝔼 d) (z : 𝔼 d)) : ℝ) : ℂ) := by
+  set l : MvPolynomial (Fin (d + 1)) ℂ :=
+    ∑ i, MvPolynomial.C (((z : 𝔼 d) i : ℝ) : ℂ) * MvPolynomial.X i with hl
+  have hldeg : l.totalDegree ≤ 1 := by
+    refine MvPolynomial.totalDegree_finsetSum_le fun i _ ↦ ?_
+    refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+    rw [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]
+  refine ⟨evalSph d (Polynomial.aeval l (g.map Complex.ofRealHom)),
+    mem_polySpace.2 ⟨_, ?_, rfl⟩, fun u ↦ ?_⟩
+  · rw [Polynomial.aeval_eq_sum_range]
+    refine MvPolynomial.totalDegree_finsetSum_le fun k hk ↦ ?_
+    refine (MvPolynomial.totalDegree_smul_le _ _).trans ?_
+    refine (MvPolynomial.totalDegree_pow _ _).trans ?_
+    rw [Finset.mem_range, Polynomial.natDegree_map] at hk
+    exact (Nat.mul_le_mul_left k hldeg).trans (by omega)
+  · have hlu : MvPolynomial.eval (fun i ↦ (((u : 𝔼 d) i : ℝ) : ℂ)) l =
+        ((inner ℝ (u : 𝔼 d) (z : 𝔼 d) : ℝ) : ℂ) := by
+      simp [hl, PiLp.inner_apply]
+    rw [evalSph_apply, ← MvPolynomial.coe_aeval_eq_eval]
+    change (MvPolynomial.aeval fun i ↦ (((u : 𝔼 d) i : ℝ) : ℂ))
+      (Polynomial.aeval l (g.map Complex.ofRealHom)) = _
+    rw [← Polynomial.aeval_algHom_apply]
+    change Polynomial.aeval (MvPolynomial.eval (fun i ↦ (((u : 𝔼 d) i : ℝ) : ℂ)) l)
+      (g.map Complex.ofRealHom) = _
+    rw [hlu, Polynomial.coe_aeval_eq_eval]
+    exact Polynomial.eval_map_apply (f := Complex.ofRealHom) _
 
 /-! ### Rotations in a plane -/
 
@@ -140,13 +149,6 @@ def rot {a b : 𝔼 d} (h : IsONPair a b) (t : ℝ) (x : Sph d) : Sph d :=
 /-- The rotation by the angle `0` is the identity. -/
 theorem rot_zero {a b : 𝔼 d} (h : IsONPair a b) (x : Sph d) : rot h 0 x = x :=
   Subtype.ext (by simp [rot, rotVec])
-
-/-- The rotation moves `a` along the great circle of `a` and `b`. -/
-theorem coe_rot_of_eq {a b : 𝔼 d} (h : IsONPair a b) (t : ℝ) {x : Sph d} (hx : (x : 𝔼 d) = a) :
-    (rot h t x : 𝔼 d) = Real.cos t • a + Real.sin t • b := by
-  change rotVec a b t x = _
-  rw [rotVec_eq, hx, real_inner_self_eq_norm_sq, h.norm_left, h.inner_eq_zero]
-  module
 
 /-! ### Derivatives along rotations -/
 
@@ -249,81 +251,5 @@ theorem hasDerivAt_evalSph_rot {a b : 𝔼 d} (h : IsONPair a b)
   simp only [evalSph_apply]
   rw [eval_rotDeriv]
   exact hasDerivAt_eval_curve hγ q
-
-/-- The coordinates of a rotating point are trigonometric polynomials of degree one. -/
-private theorem isTrig_rotVec_apply (a b x : 𝔼 d) (k : Fin (d + 1)) :
-    IsTrig 1 fun t ↦ ((rotVec a b t x k : ℝ) : ℂ) := by
-  set u := inner ℝ x a * b k - inner ℝ x b * a k
-  set v := inner ℝ x a * a k + inner ℝ x b * b k
-  have h : (fun t ↦ ((rotVec a b t x k : ℝ) : ℂ)) =
-      (fun _ ↦ (x k : ℂ) - v) + (fun t ↦ (Real.sin t : ℂ)) * (fun _ ↦ (u : ℂ)) +
-        (fun t ↦ (Real.cos t : ℂ)) * fun _ ↦ (v : ℂ) := by
-    funext t
-    simp only [rotVec, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, u, v,
-      Pi.add_apply, Pi.mul_apply]
-    push_cast
-    ring
-  rw [h]
-  exact ((IsTrig.const 1 _).add (IsTrig.sin.mul (IsTrig.const 0 _))).add
-    (IsTrig.cos.mul (IsTrig.const 0 _))
-
-private theorem isTrig_pow {n : ℕ} {f : ℝ → ℂ} (hf : IsTrig n f) (k : ℕ) :
-    IsTrig (k * n) (f ^ k) := by
-  induction k with
-  | zero =>
-    rw [zero_mul, pow_zero]
-    exact IsTrig.const 0 1
-  | succ k ih =>
-    rw [add_one_mul, pow_succ]
-    exact ih.mul hf
-
-private theorem isTrig_prod {ι : Type*} (s : Finset ι) {n : ι → ℕ} {F : ι → ℝ → ℂ}
-    (h : ∀ i ∈ s, IsTrig (n i) (F i)) : IsTrig (∑ i ∈ s, n i) (∏ i ∈ s, F i) := by
-  induction s using Finset.cons_induction with
-  | empty =>
-    rw [Finset.sum_empty, Finset.prod_empty]
-    exact IsTrig.const 0 1
-  | cons a s ha ih =>
-    rw [Finset.sum_cons, Finset.prod_cons]
-    exact (h a (Finset.mem_cons_self a s)).mul (ih fun i hi ↦ h i (Finset.mem_cons_of_mem hi))
-
-/-- A polynomial of degree at most `L`, along the orbit of a point under the rotations of one
-plane, is a trigonometric polynomial of degree at most `L`. -/
-theorem isTrig_evalSph_rot {a b : 𝔼 d} (h : IsONPair a b) {q : MvPolynomial (Fin (d + 1)) ℂ}
-    {L : ℕ} (hq : q.totalDegree ≤ L) (x : Sph d) : IsTrig L fun t ↦ evalSph d q (rot h t x) := by
-  simp only [evalSph_apply, MvPolynomial.eval_eq']
-  refine IsTrig.sum _ fun m hm ↦ ?_
-  have hmon := isTrig_prod Finset.univ (n := fun i ↦ m i * 1)
-    (F := fun i ↦ (fun t ↦ ((rotVec a b t x i : ℝ) : ℂ)) ^ m i)
-    fun i _ ↦ isTrig_pow (isTrig_rotVec_apply a b x i) (m i)
-  have hdeg : ∑ i, m i * 1 ≤ L := by
-    refine le_trans (le_of_eq ?_) ((MvPolynomial.le_totalDegree hm).trans hq)
-    rw [Finsupp.sum_fintype _ _ fun _ ↦ rfl]
-    simp
-  have := (IsTrig.const 0 (q.coeff m)).mul (hmon.mono hdeg)
-  rw [zero_add] at this
-  convert this using 1
-  funext t
-  simp [rot]
-
-/-- A polynomial of degree `≤ L` is Lipschitz with constant `18 L ‖Q‖`. -/
-theorem norm_sub_le_of_mem_polySpace (hd : 1 ≤ d) {L : ℕ} {Q : C(Sph d, ℂ)}
-    (hQ : Q ∈ polySpace d L) (u v : Sph d) : ‖Q u - Q v‖ ≤ 18 * L * ‖Q‖ * dist u v := by
-  obtain ⟨q, hq, rfl⟩ := mem_polySpace.1 hQ
-  obtain ⟨b, h, hv⟩ := exists_isONPair hd u v
-  have hrot : rot h (geoDist u v) u = v :=
-    Subtype.ext ((coe_rot_of_eq h _ rfl).trans hv.symm)
-  set f : ℝ → ℂ := fun t ↦ evalSph d q (rot h t u) with hf
-  have htrig : IsTrig L f := isTrig_evalSph_rot h hq u
-  have hmv := convex_univ.norm_image_sub_le_of_norm_deriv_le (f := f)
-    (C := 9 * L * ‖evalSph d q‖) (fun t _ ↦ htrig.differentiable t)
-    (fun t _ ↦ htrig.norm_deriv_le (fun s ↦ (evalSph d q).norm_coe_le_norm (rot h s u)) t)
-    (mem_univ (geoDist u v)) (mem_univ 0)
-  simp only [hf, rot_zero, hrot, zero_sub, norm_neg,
-    Real.norm_of_nonneg (geoDist_nonneg u v)] at hmv
-  refine hmv.trans ?_
-  have := mul_le_mul_of_nonneg_left (geoDist_le_two_mul_dist u v)
-    (by positivity : (0 : ℝ) ≤ 9 * L * ‖evalSph d q‖)
-  linarith
 
 end HarmonicEnsemble

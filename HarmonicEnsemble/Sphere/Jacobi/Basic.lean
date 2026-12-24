@@ -34,10 +34,6 @@ namespace HarmonicEnsemble
 
 variable {d : ℕ}
 
-/-- `P_n^{(d/2, d/2-1)}` has degree at most `n`. -/
-theorem natDegree_jacobiPoly_le (d n : ℕ) : (jacobiPoly d n).natDegree ≤ n :=
-  Polynomial.natDegree_jacobi_le _ _ n
-
 /-- `(a + 1)_n / n!`, the value at `1` of `P_n^{(a, b)}`. -/
 private def pochRatio (a : ℝ) (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval (a + 1) / n.factorial
 

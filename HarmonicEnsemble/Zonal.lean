@@ -14,6 +14,10 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
 Lemma 1 of the paper: the image of the normalized surface measure under `u ↦ ⟨u, v⟩` has the density
 `(ω_{d-1} / ω_d) (1 - t²)^{d/2-1}` on `(-1, 1)`; and the area (7) of the sphere.
+
+The density comes from Tau Ceti's law of a coordinate of a uniform point of the sphere, a symmetric
+Beta law, by the change of variables `t = 2x - 1` and the duplication formula. The statements on
+`∬ g(⟨x, y⟩)` follow by rotation invariance.
 -/
 
 public section
@@ -32,8 +36,8 @@ theorem dist_sq_eq (x y : Sph d) : dist x y ^ 2 = 2 - 2 * sphInner x y := by
   ring
 
 /-- The scalar product is symmetric. -/
-theorem sphInner_comm (x y : Sph d) : sphInner x y = sphInner y x := by
-  exact real_inner_comm _ _
+theorem sphInner_comm (x y : Sph d) : sphInner x y = sphInner y x :=
+  real_inner_comm _ _
 
 /-- `⟨x, x⟩ = 1` on the sphere. -/
 theorem sphInner_self (x : Sph d) : sphInner x x = 1 := by
@@ -60,6 +64,20 @@ theorem inv_dist_rpow_eq (s : ℝ) (x y : Sph d) :
 theorem continuous_sphInner : Continuous fun p : Sph d × Sph d ↦ sphInner p.1 p.2 := by
   unfold sphInner
   fun_prop
+
+/-- The function `u ↦ ⟨u, v⟩` is measurable. -/
+theorem measurable_sphInner_left (v : Sph d) : Measurable fun u : Sph d ↦ sphInner u v :=
+  (continuous_sphInner.comp (Continuous.prodMk_left v)).measurable
+
+/-- The normalized surface measure charges the open sets. -/
+theorem isOpenPosMeasure_normSurface (d : ℕ) : (normSurface d).IsOpenPosMeasure :=
+  Measure.isOpenPosMeasure_smul _ (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
+
+/-- Isometries preserve the normalized surface measure. -/
+theorem measurePreserving_sphMap_normSurface
+    (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) :
+    MeasurePreserving (sphMap T) (normSurface d) (normSurface d) :=
+  (measurePreserving_sphMap T).smul_measure _
 
 /-- The area `ω_d` is positive. -/
 theorem sphereArea_pos (d : ℕ) : 0 < sphereArea d := by
@@ -214,9 +232,7 @@ theorem lintegral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ≥0∞} (
     ∫⁻ u, g (sphInner u v) ∂normSurface d =
       ENNReal.ofReal (sphereArea (d - 1) / sphereArea d) *
         ∫⁻ t in Ioo (-1 : ℝ) 1, g t * ENNReal.ofReal ((1 - t ^ 2) ^ ((d : ℝ) / 2 - 1)) := by
-  have hm : Measurable fun u : Sph d ↦ sphInner u v := by
-    unfold sphInner
-    fun_prop
+  have hm := measurable_sphInner_left v
   rw [← lintegral_map hg hm, map_sphInner_normSurface hd v, lintegral_smul_measure, smul_eq_mul,
     Polynomial.jacobiMeasure_def, lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hg]
   congr 1
@@ -230,9 +246,7 @@ theorem integral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg : Mea
     ∫ u, g (sphInner u v) ∂normSurface d =
       sphereArea (d - 1) / sphereArea d *
         ∫ t in Ioo (-1 : ℝ) 1, g t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) := by
-  have hm : Measurable fun u : Sph d ↦ sphInner u v := by
-    unfold sphInner
-    fun_prop
+  have hm := measurable_sphInner_left v
   have hk : 0 ≤ sphereArea (d - 1) / sphereArea d :=
     (div_pos (sphereArea_pos _) (sphereArea_pos _)).le
   rw [← integral_map hm.aemeasurable hg.aestronglyMeasurable, map_sphInner_normSurface hd v,
@@ -247,9 +261,7 @@ theorem integral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg : Mea
 theorem integrable_sphInner_iff (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg : Measurable g) :
     Integrable (fun u ↦ g (sphInner u v)) (normSurface d) ↔
       IntegrableOn (fun t ↦ g t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1)) (Ioo (-1) 1) := by
-  have hm : Measurable fun u : Sph d ↦ sphInner u v := by
-    unfold sphInner
-    fun_prop
+  have hm := measurable_sphInner_left v
   have hk : 0 < sphereArea (d - 1) / sphereArea d :=
     div_pos (sphereArea_pos _) (sphereArea_pos _)
   change Integrable (g ∘ fun u : Sph d ↦ sphInner u v) (normSurface d) ↔ _
@@ -262,18 +274,12 @@ theorem integrable_sphInner_iff (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg
   have h2 : 0 ≤ 1 + t := by linarith [ht.1]
   rw [smul_eq_mul, mul_comm, ← Real.mul_rpow h1 h2, show (1 - t) * (1 + t) = 1 - t ^ 2 by ring]
 
-/-- Isometries preserve the normalized surface measure. -/
-private theorem measurePreserving_sphMap_normSurface
-    (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) :
-    MeasurePreserving (sphMap T) (normSurface d) (normSurface d) :=
-  (measurePreserving_sphMap T).smul_measure _
-
 /-- `∫ g(⟨x, y⟩) dμ(x)` does not depend on `y`. -/
 private theorem lintegral_sphInner_eq (y v : Sph d) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ x, g (sphInner x y) ∂normSurface d = ∫⁻ u, g (sphInner u v) ∂normSurface d := by
   obtain ⟨T, hT⟩ := exists_sphMap_eq y v
   have hm : Measurable fun u : Sph d ↦ g (sphInner u v) :=
-    hg.comp (by unfold sphInner; fun_prop)
+    hg.comp (measurable_sphInner_left v)
   rw [← (measurePreserving_sphMap_normSurface T).lintegral_comp hm]
   refine lintegral_congr fun x ↦ ?_
   rw [← hT]
@@ -295,7 +301,7 @@ theorem integral_prod_sphInner (v : Sph d) {g : ℝ → ℝ} (hg : Measurable g)
   have hp : Measurable fun p : Sph d × Sph d ↦ g (sphInner p.1 p.2) :=
     hg.comp continuous_sphInner.measurable
   have hm : Measurable fun u : Sph d ↦ g (sphInner u v) :=
-    hg.comp (by unfold sphInner; fun_prop)
+    hg.comp (measurable_sphInner_left v)
   have h := lintegral_prod_sphInner (d := d) v (g := fun t ↦ ‖g t‖ₑ) hg.eNorm
   have hiff : Integrable (fun p : Sph d × Sph d ↦ g (sphInner p.1 p.2))
       ((normSurface d).prod (normSurface d)) ↔
@@ -327,7 +333,7 @@ theorem integrable_prod_sphInner_iff (v : Sph d) {g : ℝ → ℝ} (hg : Measura
   have hp : Measurable fun p : Sph d × Sph d ↦ g (sphInner p.1 p.2) :=
     hg.comp continuous_sphInner.measurable
   have hm : Measurable fun u : Sph d ↦ g (sphInner u v) :=
-    hg.comp (by unfold sphInner; fun_prop)
+    hg.comp (measurable_sphInner_left v)
   have h := lintegral_prod_sphInner (d := d) v (g := fun t ↦ ‖g t‖ₑ) hg.eNorm
   simp only [Integrable, hp.aestronglyMeasurable, hm.aestronglyMeasurable, true_and,
     hasFiniteIntegral_iff_eNorm, h]

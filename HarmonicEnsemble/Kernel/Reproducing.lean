@@ -5,17 +5,28 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Zonal
-public import HarmonicEnsemble.Sphere.Dimension
-public import HarmonicEnsemble.Sphere.Peak
-public import TauCeti.Analysis.OrthogonalPolynomials.Jacobi
+public import HarmonicEnsemble.Kernel.FiniteDimensional
+public import HarmonicEnsemble.Kernel.Gegenbauer
+public import HarmonicEnsemble.Kernel.HarmonicDimension
+public import HarmonicEnsemble.Kernel.ZonalFunctions
+public import HarmonicEnsemble.Sphere.Jacobi.Basic
 
 /-!
 # The reproducing kernels of `ℋ_ℓ` and of `Π_L`
 
-Section 1.3 of the paper: the dimension `h_ℓ` of `ℋ_ℓ`, the zonal harmonic
-`Z_ℓ(x, y) = (2ℓ+d-1)/(d-1) C_ℓ^{(d-1)/2}(⟨x, y⟩)`, and the kernel `K_L` in terms of the Jacobi
-polynomial `P_L^{(1+λ, λ)}`.
+Section 1.3 of the paper: the zonal harmonic
+`Z_ℓ(x, y) = (2ℓ+d-1)/(d-1) C_ℓ^{(d-1)/2}(⟨x, y⟩)` is the reproducing kernel of `ℋ_ℓ`, and the
+reproducing kernel `K_L` of `Π_L` is a multiple of the Jacobi polynomial
+`P_L^{(1+λ, λ)}(⟨x, y⟩)`.
+
+The reproducing kernel of `Π_L` is invariant under isometries, so `K(·, e)` is a polynomial `g` of
+degree at most `L` in `⟨·, e⟩`. Testing against the functions `(1 - ⟨·, e⟩) r(⟨·, e⟩)` shows that
+`g` is orthogonal to the lower degrees for the weight of `P^{(1+λ, λ)}`, and `g(1) = π_L` fixes the
+constant. The kernel of `ℋ_ℓ` is `K_ℓ - K_{ℓ-1}`, by the orthogonality of the spherical harmonics,
+and the same orthogonality argument identifies it with `Z_ℓ`. The other files of this folder contain
+the dimension `h_ℓ` and the facts on polynomials and on finite-dimensional kernels.
+
+The paper states these facts without proof.
 -/
 
 public section
@@ -26,653 +37,11 @@ namespace HarmonicEnsemble
 
 variable {d : ℕ}
 
-/-- The dimension of the space of spherical harmonics of degree `ℓ`. For `d = 1`, `ℓ = 0` the
-formula has no meaning. -/
-theorem finrank_harmonicSpace_eq (hd : 1 ≤ d) (l : ℕ) (h : 2 ≤ d + l) :
-    (finrank ℂ (harmonicSpace d l) : ℝ) =
-      (2 * l + d - 1) / (l + d - 1) * ((l + d - 1).choose l : ℝ) := by
-  cases l with
-  | zero =>
-    have h0 : finrank ℂ (harmonicSpace d 0) = 1 := by
-      have := dimPoly_eq_sum hd 0
-      rw [dimPoly_zero, Finset.sum_range_one] at this
-      exact this.symm
-    have : (d : ℝ) - 1 ≠ 0 := by
-      have : (2 : ℝ) ≤ d := by exact_mod_cast (show 2 ≤ d by omega)
-      linarith
-    simp [h0, this]
-  | succ m =>
-    have h1 := dimPoly_eq_sum hd (m + 1)
-    rw [Finset.sum_range_succ, ← dimPoly_eq_sum hd m] at h1
-    have h2 : (finrank ℂ (harmonicSpace d (m + 1)) : ℝ) = dimPoly d (m + 1) - dimPoly d m := by
-      rw [h1]
-      push_cast
-      ring
-    have e1 : d + (m + 1) - 1 = d + m := by omega
-    have e2 : m + 1 + d - 1 = d + m := by omega
-    have h3 := Nat.add_one_mul_choose_eq (d + m - 1) m
-    rw [show d + m - 1 + 1 = d + m by omega] at h3
-    have h4 : ((d + m).choose (m + 1) : ℝ) =
-        (d + m) * (d + m - 1).choose m / (m + 1) := by
-      rw [eq_div_iff (by positivity)]
-      exact_mod_cast h3.symm
-    rw [h2, dimPoly_eq hd, dimPoly_eq hd, e1, e2, h4]
-    have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    have : (d : ℝ) ≠ 0 := by positivity
-    have : (m : ℝ) + 1 + d - 1 ≠ 0 := by
-      have : (0 : ℝ) < m + 1 + d - 1 := by linarith
-      positivity
-    push_cast
-    field_simp
-    ring
-
-/-- `h_ℓ = (2 / Γ(d)) ℓ^{d-1} + o(ℓ^{d-1})`. -/
-theorem tendsto_finrank_harmonicSpace (hd : 1 ≤ d) :
-    Tendsto (fun l : ℕ ↦ (finrank ℂ (harmonicSpace d l) : ℝ) / (l : ℝ) ^ (d - 1)) atTop
-      (𝓝 (2 / Real.Gamma d)) := by
-  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
-  have h0 : ∀ a : ℝ, Tendsto (fun l : ℕ ↦ a / (l : ℝ)) atTop (𝓝 0) :=
-    fun a ↦ tendsto_const_div_atTop_nhds_zero_nat a
-  have h1 : Tendsto (fun l : ℕ ↦ (2 + (e : ℝ) / l) / (1 + (e : ℝ) / l)) atTop
-      (𝓝 ((2 + 0) / (1 + 0))) :=
-    ((h0 _).const_add 2).div ((h0 _).const_add 1) (by norm_num)
-  have h2 : Tendsto (fun l : ℕ ↦ ∏ i ∈ Finset.range e, (1 + (1 + (i : ℝ)) / l)) atTop
-      (𝓝 (∏ _i ∈ Finset.range e, (1 + 0))) :=
-    tendsto_finsetProd _ fun i _ ↦ (h0 _).const_add 1
-  have h3 := h1.mul (h2.div_const (e.factorial : ℝ))
-  have h4 : (2 + 0) / (1 + 0) * ((∏ _i ∈ Finset.range e, (1 + (0 : ℝ))) / e.factorial) =
-      2 / Real.Gamma ((e + 1 : ℕ) : ℝ) := by
-    rw [Nat.cast_add_one, Real.Gamma_nat_eq_factorial]
-    simp only [add_zero, div_one, Finset.prod_const_one, mul_one_div]
-  rw [h4] at h3
-  refine h3.congr' ?_
-  filter_upwards [eventually_ne_atTop 0] with l hl
-  have hl' : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hl
-  have hp : ∏ i ∈ Finset.range e, (1 + (1 + (i : ℝ)) / l) =
-      (∏ i ∈ Finset.range e, ((l : ℝ) + 1 + i)) / (l : ℝ) ^ e := by
-    have : (l : ℝ) ^ e = ∏ _i ∈ Finset.range e, (l : ℝ) := by simp
-    rw [this, ← Finset.prod_div_distrib]
-    refine Finset.prod_congr rfl fun i _ ↦ ?_
-    field_simp
-    ring
-  have hc : ∏ i ∈ Finset.range e, ((l : ℝ) + 1 + i) = e.factorial * (e + l).choose l := by
-    have h : (l + 1).ascFactorial e = e.factorial * (e + l).choose l := by
-      rw [Nat.ascFactorial_eq_factorial_mul_choose, add_comm l e, Nat.choose_symm_add]
-    rw [Nat.ascFactorial_eq_prod_range] at h
-    exact_mod_cast h
-  rw [finrank_harmonicSpace_eq hd l (by omega), hp, hc, show l + (e + 1) - 1 = e + l by omega,
-    Nat.add_sub_cancel]
-  have : (l : ℝ) + e ≠ 0 := by positivity
-  have : (l : ℝ) + ((e : ℝ) + 1) - 1 ≠ 0 := by
-    rwa [show (l : ℝ) + ((e : ℝ) + 1) - 1 = l + e by ring]
-  push_cast
-  field_simp
-  ring
-
-/-- `P_L^{(1+λ, λ)}(1) = Γ(L + d/2 + 1) / (Γ(L + 1) Γ(d/2 + 1))`. -/
-theorem eval_one_jacobiPoly_eq (d L : ℕ) : (jacobiPoly d L).eval 1 =
-    Real.Gamma (L + (d : ℝ) / 2 + 1) / (Real.Gamma (L + 1) * Real.Gamma ((d : ℝ) / 2 + 1)) := by
-  have hG : ∀ n : ℕ, Real.Gamma (n + (d : ℝ) / 2 + 1) =
-      (ascPochhammer ℝ n).eval ((d : ℝ) / 2 + 1) * Real.Gamma ((d : ℝ) / 2 + 1) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [show ((n + 1 : ℕ) : ℝ) + (d : ℝ) / 2 + 1 = (n + (d : ℝ) / 2 + 1) + 1 by push_cast; ring,
-        Real.Gamma_add_one (by positivity), ih, ascPochhammer_succ_eval]
-      ring
-  have : Real.Gamma ((d : ℝ) / 2 + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  rw [hG, Real.Gamma_nat_eq_factorial, jacobiPoly, Polynomial.eval_one_jacobi,
-    ← Polynomial.eval_eq_smeval, Rat.smul_def]
-  push_cast
-  field_simp
-
-/-- `C_k^{(d-1)/2}(1) = binom(d+k-2, k)`. -/
-theorem eval_one_gegenbauerPoly (hd : 2 ≤ d) (k : ℕ) :
-    (gegenbauerPoly d k).eval 1 = ((d + k - 2).choose k : ℝ) := by
-  have h2 : 2 * (((d : ℝ) - 1) / 2) = ((d - 2 + 1 : ℕ) : ℝ) := by
-    rw [show d - 2 + 1 = d - 1 by omega, Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  rw [gegenbauerPoly, Polynomial.eval_one_gegenbauer, ← Polynomial.eval_eq_smeval, h2,
-    ← ascPochhammer_eval_cast, ascPochhammer_nat_eq_ascFactorial,
-    Nat.ascFactorial_eq_factorial_mul_choose, show d - 2 + k = d + k - 2 by omega, Rat.smul_def]
-  push_cast
-  field_simp
-
-/-- The value at `1` of the Jacobi polynomial, with the rising factorial evaluated. -/
-private theorem eval_one_jacobi_real (α β : ℝ) (k : ℕ) :
-    (Polynomial.jacobi α β k).eval 1 = (ascPochhammer ℝ k).eval (α + 1) / k.factorial := by
-  rw [Polynomial.eval_one_jacobi, ← Polynomial.eval_eq_smeval, Rat.smul_def]
-  push_cast
-  ring
-
-/-- The value at `1` of the Gegenbauer polynomial, with the rising factorial evaluated. -/
-private theorem eval_one_gegenbauer_real (lam : ℝ) (k : ℕ) :
-    (Polynomial.gegenbauer lam k).eval 1 = (ascPochhammer ℝ k).eval (2 * lam) / k.factorial := by
-  rw [Polynomial.eval_one_gegenbauer, ← Polynomial.eval_eq_smeval, Rat.smul_def]
-  push_cast
-  ring
-
-/-- `C_k^λ = (2λ)_k / (λ+1/2)_k · P_k^{(λ-1/2, λ-1/2)}` for `λ > -1/2`. -/
-private theorem gegenbauer_eq_jacobi (k : ℕ) : ∀ lam : ℝ, -(1 / 2) < lam →
-    Polynomial.gegenbauer lam k =
-      Polynomial.C ((ascPochhammer ℝ k).eval (2 * lam) /
-          (ascPochhammer ℝ k).eval (lam + 1 / 2)) *
-        Polynomial.jacobi (lam - 1 / 2) (lam - 1 / 2) k := by
-  induction k with
-  | zero =>
-    intro lam _
-    simp
-  | succ k ih =>
-    intro lam hlam
-    have hpos : ∀ n, 0 < (ascPochhammer ℝ n).eval (lam + 1 / 2) := fun n ↦
-      ascPochhammer_pos n _ (by linarith)
-    set c := (ascPochhammer ℝ (k + 1)).eval (2 * lam) /
-      (ascPochhammer ℝ (k + 1)).eval (lam + 1 / 2) with hc
-    have hsucc : ∀ x : ℝ, (ascPochhammer ℝ (k + 1)).eval x =
-        x * (ascPochhammer ℝ k).eval (x + 1) := fun x ↦ by
-      simp [ascPochhammer_succ_left, Polynomial.eval_comp]
-    have hkey : (ascPochhammer ℝ (k + 1)).eval (2 * lam) * (2 * lam + k + 1) =
-        2 * lam * (2 * lam + 1) * (ascPochhammer ℝ k).eval (2 * lam + 2) := by
-      have h1 := ascPochhammer_succ_eval k (2 * lam + 1)
-      rw [hsucc (2 * lam + 1), show 2 * lam + 1 + 1 = 2 * lam + 2 by ring] at h1
-      rw [hsucc (2 * lam)]
-      linear_combination (-2 * lam) * h1
-    have hcoef : 2 * lam * ((ascPochhammer ℝ k).eval (2 * (lam + 1)) /
-        (ascPochhammer ℝ k).eval (lam + 1 + 1 / 2)) = c * (((k : ℝ) + 2 * lam + 1) / 2) := by
-      have h1 : (ascPochhammer ℝ (k + 1)).eval (lam + 1 / 2) =
-          (lam + 1 / 2) * (ascPochhammer ℝ k).eval (lam + 1 + 1 / 2) := by
-        rw [hsucc, show lam + 1 / 2 + 1 = lam + 1 + 1 / 2 by ring]
-      have h2 : (ascPochhammer ℝ k).eval (lam + 1 + 1 / 2) ≠ 0 :=
-        (ascPochhammer_pos k _ (by linarith)).ne'
-      have h3 : lam + 1 / 2 ≠ 0 := by linarith
-      have : lam * 2 + 1 ≠ 0 := by linarith
-      rw [hc, h1, show 2 * (lam + 1) = 2 * lam + 2 by ring]
-      generalize (ascPochhammer ℝ (k + 1)).eval (2 * lam) = A at hkey ⊢
-      generalize (ascPochhammer ℝ k).eval (2 * lam + 2) = P at hkey ⊢
-      generalize (ascPochhammer ℝ k).eval (lam + 1 + 1 / 2) = R at h2 ⊢
-      rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero h3 h2)] at *
-      field_simp
-      linear_combination (-1 : ℝ) * hkey
-    have hder : Polynomial.derivative (Polynomial.gegenbauer lam (k + 1) -
-        Polynomial.C c * Polynomial.jacobi (lam - 1 / 2) (lam - 1 / 2) (k + 1)) = 0 := by
-      rw [Polynomial.derivative_sub, Polynomial.derivative_C_mul, Polynomial.derivative_gegenbauer,
-        Polynomial.derivative_jacobi, ih (lam + 1) (by linarith),
-        show lam - 1 / 2 + 1 = lam + 1 - 1 / 2 by ring, Algebra.smul_def, sub_eq_zero]
-      have h2 : algebraMap ℚ ℝ[X] (1 / 2) = Polynomial.C (1 / 2 : ℝ) := by
-        rw [Polynomial.algebraMap_apply]
-        norm_num
-      rw [h2, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← Polynomial.C_mul, ← Polynomial.C_mul,
-        ← Polynomial.C_mul, hcoef]
-      congr 2
-      ring
-    have hC := Polynomial.eq_C_of_derivative_eq_zero hder
-    have h1 : (Polynomial.gegenbauer lam (k + 1) -
-        Polynomial.C c * Polynomial.jacobi (lam - 1 / 2) (lam - 1 / 2) (k + 1)).eval 1 = 0 := by
-      rw [Polynomial.eval_sub, Polynomial.eval_C_mul, eval_one_gegenbauer_real,
-        eval_one_jacobi_real, show lam - 1 / 2 + 1 = lam + 1 / 2 by ring, hc]
-      rw [div_mul_div_cancel₀ (hpos (k + 1)).ne', sub_self]
-    rw [hC, Polynomial.eval_C] at h1
-    rw [h1, map_zero, sub_eq_zero] at hC
-    exact hC
-
-/-- `C_k^{(d-1)/2} = (d-1)_k / (d/2)_k · P_k^{(d/2-1, d/2-1)}`. -/
-theorem gegenbauerPoly_eq_jacobi (hd : 1 ≤ d) (k : ℕ) : gegenbauerPoly d k =
-    Polynomial.C ((ascPochhammer ℝ k).eval ((d : ℝ) - 1) / (ascPochhammer ℝ k).eval ((d : ℝ) / 2)) *
-      Polynomial.jacobi ((d : ℝ) / 2 - 1) ((d : ℝ) / 2 - 1) k := by
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  rw [gegenbauerPoly, gegenbauer_eq_jacobi k _ (by linarith),
-    show 2 * (((d : ℝ) - 1) / 2) = d - 1 by ring,
-    show ((d : ℝ) - 1) / 2 + 1 / 2 = d / 2 by ring,
-    show ((d : ℝ) - 1) / 2 - 1 / 2 = d / 2 - 1 by ring]
-
-/-- The coefficient of `X^m` in `C_{m+2j}^λ`. -/
-private theorem coeff_gegenbauer_add (lam : ℝ) {n m j : ℕ} (h : n = m + 2 * j) :
-    (Polynomial.gegenbauer lam n).coeff m =
-      (-1) ^ j * 2 ^ m * (ascPochhammer ℝ (m + j)).eval lam / (j.factorial * m.factorial) := by
-  have hm : n - 2 * j = m := by omega
-  have hmj : n - j = m + j := by omega
-  have := Polynomial.coeff_gegenbauer lam (n := n) (k := j) (by omega)
-  rw [hm, hmj, ← Polynomial.eval_eq_smeval, Rat.smul_def] at this
-  rw [this]
-  push_cast
-  ring
-
-/-- The three-term recurrence of `C_n^λ`, coefficient by coefficient. -/
-private theorem coeff_gegenbauer_succ_succ (lam : ℝ) (k m : ℕ) :
-    ((k : ℝ) + 2) * (Polynomial.gegenbauer lam (k + 2)).coeff m =
-      2 * (k + 1 + lam) * (Polynomial.X * Polynomial.gegenbauer lam (k + 1)).coeff m -
-        (k + 2 * lam) * (Polynomial.gegenbauer lam k).coeff m := by
-  by_cases h : ∃ j, k + 2 = m + 2 * j
-  · obtain ⟨j, hj⟩ := h
-    cases m with
-    | zero =>
-      obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      rw [Polynomial.coeff_X_mul_zero, coeff_gegenbauer_add lam hj,
-        coeff_gegenbauer_add lam (show k = 0 + 2 * i by omega),
-        show 0 + (i + 1) = 0 + i + 1 by omega, ascPochhammer_succ_eval, Nat.factorial_succ,
-        show (k : ℝ) = 2 * i by exact_mod_cast (show k = 2 * i by omega)]
-      push_cast
-      field_simp
-      ring
-    | succ m =>
-      rw [Polynomial.coeff_X_mul]
-      cases j with
-      | zero =>
-        have hk : m = k + 1 := by omega
-        subst hk
-        rw [coeff_gegenbauer_add lam (show k + 2 = k + 1 + 1 + 2 * 0 by omega),
-          coeff_gegenbauer_add lam (show k + 1 = k + 1 + 2 * 0 by omega),
-          Polynomial.coeff_eq_zero_of_natDegree_lt
-            ((Polynomial.natDegree_gegenbauer_le lam k).trans_lt (by omega : k < k + 1 + 1)),
-          show k + 1 + 1 + 0 = k + 1 + 0 + 1 by omega, ascPochhammer_succ_eval,
-          Nat.factorial_succ (k + 1), pow_succ 2 (k + 1)]
-        push_cast
-        field_simp
-        ring
-      | succ i =>
-        have hk : (k : ℝ) = m + 2 * i + 1 := by
-          exact_mod_cast (show k = m + 2 * i + 1 by omega)
-        rw [coeff_gegenbauer_add lam hj,
-          coeff_gegenbauer_add lam (show k + 1 = m + 2 * (i + 1) by omega),
-          coeff_gegenbauer_add lam (show k = m + 1 + 2 * i by omega),
-          show m + 1 + (i + 1) = m + i + 1 + 1 by omega,
-          show m + (i + 1) = m + i + 1 by omega, show m + 1 + i = m + i + 1 by omega,
-          ascPochhammer_succ_eval (m + i + 1), Nat.factorial_succ i, Nat.factorial_succ m,
-          pow_succ 2 m, hk]
-        push_cast
-        field_simp
-        ring
-  · have h0 : ∀ n, (n = k + 2 ∨ n = k) → (Polynomial.gegenbauer lam n).coeff m = 0 := by
-      intro n hn
-      by_cases hm : n < m
-      · exact Polynomial.coeff_gegenbauer_of_lt lam hm
-      refine Polynomial.coeff_gegenbauer_eq_zero_of_mod_two_ne lam fun hmod ↦ h ?_
-      rcases hn with rfl | rfl
-      · exact ⟨(k + 2 - m) / 2, by omega⟩
-      · exact ⟨(n - m) / 2 + 1, by omega⟩
-    have h1 : (Polynomial.X * Polynomial.gegenbauer lam (k + 1)).coeff m = 0 := by
-      cases m with
-      | zero => exact Polynomial.coeff_X_mul_zero _
-      | succ m =>
-        rw [Polynomial.coeff_X_mul]
-        by_cases hm : k + 1 < m
-        · exact Polynomial.coeff_gegenbauer_of_lt lam hm
-        refine Polynomial.coeff_gegenbauer_eq_zero_of_mod_two_ne lam fun hmod ↦ h ?_
-        exact ⟨(k + 1 - m) / 2, by omega⟩
-    rw [h0 _ (Or.inl rfl), h0 _ (Or.inr rfl), h1]
-    ring
-
-/-- The three-term recurrence of the Gegenbauer polynomials. -/
-theorem gegenbauerPoly_succ_succ (d k : ℕ) :
-    Polynomial.C ((k : ℝ) + 2) * gegenbauerPoly d (k + 2) =
-      Polynomial.C (2 * (k : ℝ) + d + 1) * Polynomial.X * gegenbauerPoly d (k + 1) -
-        Polynomial.C ((k : ℝ) + d - 1) * gegenbauerPoly d k := by
-  ext m
-  have h := coeff_gegenbauer_succ_succ (((d : ℝ) - 1) / 2) k m
-  rw [show 2 * ((k : ℝ) + 1 + ((d : ℝ) - 1) / 2) = 2 * k + d + 1 by ring,
-    show (k : ℝ) + 2 * (((d : ℝ) - 1) / 2) = k + d - 1 by ring] at h
-  simpa only [gegenbauerPoly, Polynomial.coeff_sub, Polynomial.coeff_C_mul, mul_assoc] using h
-
-/-- Two points of the sphere can be exchanged by an isometry that fixes all the points at the same
-distance from both. -/
-theorem exists_isometry_swap (x y : Sph d) :
-    ∃ T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1)),
-      sphMap T x = y ∧ sphMap T y = x ∧
-        ∀ e : Sph d, sphInner x e = sphInner y e → sphMap T e = e := by
-  set T := (ℝ ∙ ((x : EuclideanSpace ℝ (Fin (d + 1))) - y))ᗮ.reflection with hT
-  have h1 : T x = (y : EuclideanSpace ℝ (Fin (d + 1))) := Submodule.reflection_sub (by simp)
-  refine ⟨T, Subtype.ext h1, Subtype.ext ?_, fun e he ↦ Subtype.ext ?_⟩
-  · change T y = (x : EuclideanSpace ℝ (Fin (d + 1)))
-    rw [← h1, hT, Submodule.reflection_reflection]
-  · refine Submodule.reflection_mem_subspace_eq_self ?_
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right, inner_sub_left, sub_eq_zero]
-    exact he
-
-/-- The reproducing kernel of a space of functions on the sphere is unique. -/
-theorem IsReproducingKernel.unique {V : Submodule ℂ C(Sph d, ℂ)} {K K' : Sph d → Sph d → ℂ}
-    (h : IsReproducingKernel V K) (h' : IsReproducingKernel V K') : K = K' := by
-  have key : ∀ {K K' : Sph d → Sph d → ℂ}, IsReproducingKernel V K → IsReproducingKernel V K' →
-      ∀ x y, K x y = ∫ z, K' x z * K z y ∂normSurface d := by
-    intro K K' h h' x y
-    obtain ⟨Q, hQ, hQK⟩ := h.2.1 y
-    rw [← hQK, h'.2.2 Q hQ x]
-    simp only [hQK]
-  funext x y
-  have h1 : K y x = K' y x := by
-    rw [← h.1 x y, key h h', ← integral_conj, key h' h y x]
-    refine integral_congr_ae (Eventually.of_forall fun z ↦ ?_)
-    change (starRingEnd ℂ) (K' x z * K z y) = K y z * K' z x
-    rw [map_mul, h'.1, h.1, mul_comm]
-  rw [← h.1 y x, h1, h'.1]
-
-/-- The normalized surface measure charges the open sets. -/
-private theorem isOpenPosMeasure_normSurface (d : ℕ) : (normSurface d).IsOpenPosMeasure :=
-  Measure.isOpenPosMeasure_smul _ (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
-
-/-- A finite-dimensional space of functions has a reproducing kernel, whose trace is the
-dimension. -/
-private theorem exists_reproducingKernel (V : Submodule ℂ C(Sph d, ℂ)) [FiniteDimensional ℂ V] :
-    ∃ k : Sph d → Sph d → ℂ, IsReproducingKernel V k ∧
-      ∫ x, k x x ∂normSurface d = finrank ℂ V := by
-  have := isOpenPosMeasure_normSurface d
-  set ι : C(Sph d, ℂ) →ₗ[ℂ] Lp ℂ 2 (normSurface d) :=
-    (ContinuousMap.toLp 2 (normSurface d) ℂ).toLinearMap
-  have hinj : Function.Injective ι := ContinuousMap.toLp_injective _
-  set b := stdOrthonormalBasis ℂ (V.map ι)
-  have hfb : ∀ i, ∃ g ∈ V, ι g = (b i : Lp ℂ 2 (normSurface d)) := fun i ↦
-    Submodule.mem_map.1 (b i).property
-  choose f hfV hb using hfb
-  have hinner : ∀ (i) (P : C(Sph d, ℂ)), inner ℂ (b i : Lp ℂ 2 (normSurface d)) (ι P) =
-      ∫ x, P x * (starRingEnd ℂ) (f i x) ∂normSurface d := fun i P ↦ by
-    rw [← hb]
-    exact ContinuousMap.inner_toLp (𝕜 := ℂ) (normSurface d) (f i) P
-  have hint : ∀ g : C(Sph d, ℂ), Integrable g (normSurface d) := fun g ↦
-    (map_continuous g).integrable_of_compactSpace (μ := normSurface d)
-  refine ⟨fun x y ↦ ∑ i, f i x * (starRingEnd ℂ) (f i y), ⟨fun x y ↦ ?_, fun y ↦ ?_,
-    fun P hP x ↦ ?_⟩, ?_⟩
-  · simp only [map_sum, map_mul, Complex.conj_conj]
-    exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-  · refine ⟨∑ i, (starRingEnd ℂ) (f i y) • f i,
-      Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (hfV i), fun x ↦ ?_⟩
-    rw [FunLike.coe_sum, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun i _ ↦ by
-      rw [smul_apply, smul_eq_mul, mul_comm]
-  · have h3 : ∀ i, inner ℂ (b i) (⟨ι P, Submodule.mem_map_of_mem hP⟩ : V.map ι) =
-        ∫ y, P y * (starRingEnd ℂ) (f i y) ∂normSurface d := fun i ↦ by
-      rw [← hinner]
-      rfl
-    have h1 : P = ∑ i, inner ℂ (b i) (⟨ι P, Submodule.mem_map_of_mem hP⟩ : V.map ι) • f i := by
-      refine hinj ?_
-      have h := congrArg (fun w : V.map ι ↦ (w : Lp ℂ 2 (normSurface d)))
-        (b.sum_repr' (⟨ι P, Submodule.mem_map_of_mem hP⟩ : V.map ι))
-      simp only [AddSubmonoidClass.coe_finsetSum, SetLike.val_smul] at h
-      rw [map_sum]
-      simp only [map_smul, hb]
-      exact h.symm
-    have h2 := congrArg (fun g : C(Sph d, ℂ) ↦ g x) h1
-    simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul] at h2
-    rw [h2]
-    have hi : ∀ i, Integrable (fun y ↦ f i x * (starRingEnd ℂ) (f i y) * P y)
-        (normSurface d) := fun i ↦ (hint (f i x • (star (f i) * P))).congr
-      (Eventually.of_forall fun y ↦ by simp [mul_assoc])
-    simp only [Finset.sum_mul]
-    rw [integral_finsetSum _ fun i _ ↦ hi i]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [h3, mul_comm, ← integral_const_mul]
-    exact integral_congr_ae (Eventually.of_forall fun y ↦ by ring)
-  · have hrank : finrank ℂ (V.map ι) = finrank ℂ V :=
-      (Submodule.equivMapOfInjective ι hinj V).finrank_eq.symm
-    have hi : ∀ i, Integrable (fun x ↦ f i x * (starRingEnd ℂ) (f i x)) (normSurface d) :=
-      fun i ↦ (hint (f i * star (f i))).congr (Eventually.of_forall fun y ↦ by simp)
-    have hone : ∀ i, ∫ x, f i x * (starRingEnd ℂ) (f i x) ∂normSurface d = 1 := fun i ↦ by
-      rw [← hinner, hb, ← Submodule.coe_inner, b.inner_eq_ite, ite_eq_left rfl]
-    rw [integral_finsetSum _ fun i _ ↦ hi i]
-    simp only [hone, Finset.sum_const, Finset.card_univ, Fintype.card_fin, hrank, nsmul_eq_mul,
-      mul_one]
-
-/-- The reproducing kernel of an invariant space is invariant under the isometries. -/
-private theorem IsReproducingKernel.apply_sphMap {V : Submodule ℂ C(Sph d, ℂ)}
-    {k : Sph d → Sph d → ℂ} (hk : IsReproducingKernel V k)
-    (hV : ∀ T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1)),
-      ∀ Q ∈ V, ∃ R ∈ V, ∀ u, R u = Q (sphMap T u))
-    (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (x y : Sph d) :
-    k (sphMap T x) (sphMap T y) = k x y := by
-  have h : IsReproducingKernel V fun x y ↦ k (sphMap T x) (sphMap T y) := by
-    refine ⟨fun x y ↦ hk.1 _ _, fun y ↦ ?_, fun P hP x ↦ ?_⟩
-    · obtain ⟨Q, hQ, hQk⟩ := hk.2.1 (sphMap T y)
-      obtain ⟨R, hR, hRQ⟩ := hV T Q hQ
-      exact ⟨R, hR, fun u ↦ (hRQ u).trans (hQk _)⟩
-    · obtain ⟨R, hR, hRP⟩ := hV T.symm P hP
-      have hmp : MeasurePreserving (sphMap T) (normSurface d) (normSurface d) :=
-        (measurePreserving_sphMap T).smul_measure _
-      have hRT : ∀ u, R (sphMap T u) = P u := fun u ↦ by rw [hRP, sphMap_symm_sphMap]
-      have hcont : Continuous fun y ↦ k (sphMap T x) y := by
-        obtain ⟨Q, -, hQk⟩ := hk.2.1 (sphMap T x)
-        have : (fun y ↦ k (sphMap T x) y) = fun y ↦ (starRingEnd ℂ) (Q y) :=
-          funext fun y ↦ by rw [hQk, hk.1]
-        rw [this]
-        exact Complex.continuous_conj.comp (map_continuous Q)
-      rw [← hRT, hk.2.2 R hR]
-      conv_lhs => rw [← hmp.map_eq]
-      have hm : AEStronglyMeasurable (fun y ↦ k (sphMap T x) y * R y)
-          (Measure.map (sphMap T) (normSurface d)) :=
-        (hcont.mul (map_continuous R)).aestronglyMeasurable
-      rw [integral_map hmp.measurable.aemeasurable hm]
-      simp only [hRT]
-  exact congrFun (congrFun (h.unique hk) x) y
-
-/-- `(t, s) ↦ φ t s` is, on the circle `s² = 1 - t²`, of the form `A(t) + s B(t)` with degree
-at most `n`. -/
-private def CircleRep (n : ℕ) (φ : ℝ → ℝ → ℂ) : Prop :=
-  ∃ A B : ℂ[X], A.natDegree ≤ n ∧ (Polynomial.X * B).natDegree ≤ n ∧
-    ∀ t s : ℝ, s ^ 2 = 1 - t ^ 2 → φ t s = A.eval (t : ℂ) + s * B.eval (t : ℂ)
-
-private theorem circleRep_const (n : ℕ) (c : ℂ) : CircleRep n fun _ _ ↦ c :=
-  ⟨Polynomial.C c, 0, by simp, by simp, by simp⟩
-
-private theorem CircleRep.mono {n m : ℕ} {φ : ℝ → ℝ → ℂ} (h : CircleRep n φ) (hnm : n ≤ m) :
-    CircleRep m φ := by
-  obtain ⟨A, B, hA, hB, h⟩ := h
-  exact ⟨A, B, hA.trans hnm, hB.trans hnm, h⟩
-
-private theorem CircleRep.add {n : ℕ} {φ ψ : ℝ → ℝ → ℂ} (h : CircleRep n φ) (h' : CircleRep n ψ) :
-    CircleRep n fun t s ↦ φ t s + ψ t s := by
-  obtain ⟨A, B, hA, hB, h⟩ := h
-  obtain ⟨A', B', hA', hB', h'⟩ := h'
-  refine ⟨A + A', B + B', Polynomial.natDegree_add_le_of_degree_le hA hA', ?_, fun t s hs ↦ ?_⟩
-  · rw [mul_add]
-    exact Polynomial.natDegree_add_le_of_degree_le hB hB'
-  · simp only [h t s hs, h' t s hs, Polynomial.eval_add]
-    ring
-
-private theorem CircleRep.mul {n m : ℕ} {φ ψ : ℝ → ℝ → ℂ} (h : CircleRep n φ)
-    (h' : CircleRep m ψ) : CircleRep (n + m) fun t s ↦ φ t s * ψ t s := by
-  obtain ⟨A, B, hA, hB, h⟩ := h
-  obtain ⟨A', B', hA', hB', h'⟩ := h'
-  have hBB : ((1 - Polynomial.X ^ 2) * (B * B')).natDegree ≤ n + m := by
-    by_cases h0 : B = 0
-    · simp [h0]
-    by_cases h0' : B' = 0
-    · simp [h0']
-    rw [Polynomial.natDegree_X_mul h0] at hB
-    rw [Polynomial.natDegree_X_mul h0'] at hB'
-    have h2 : (1 - Polynomial.X ^ 2 : ℂ[X]).natDegree ≤ 2 := by compute_degree
-    have h3 := Polynomial.natDegree_mul_le_of_le h2 (Polynomial.natDegree_mul_le (p := B) (q := B'))
-    omega
-  refine ⟨A * A' + (1 - Polynomial.X ^ 2) * (B * B'), A * B' + B * A',
-    Polynomial.natDegree_add_le_of_degree_le (Polynomial.natDegree_mul_le_of_le hA hA') hBB,
-    ?_, fun t s hs ↦ ?_⟩
-  · rw [mul_add, mul_left_comm, ← mul_assoc Polynomial.X B]
-    exact Polynomial.natDegree_add_le_of_degree_le (Polynomial.natDegree_mul_le_of_le hA hB')
-      (Polynomial.natDegree_mul_le_of_le hB hA')
-  · have hs' : (s : ℂ) ^ 2 = 1 - (t : ℂ) ^ 2 := by exact_mod_cast hs
-    simp only [h t s hs, h' t s hs, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_sub, Polynomial.eval_one,
-      Polynomial.eval_pow, Polynomial.eval_X]
-    linear_combination (B.eval (t : ℂ) * B'.eval (t : ℂ)) * hs'
-
-private theorem CircleRep.pow {n : ℕ} {φ : ℝ → ℝ → ℂ} (h : CircleRep n φ) (k : ℕ) :
-    CircleRep (k * n) fun t s ↦ φ t s ^ k := by
-  induction k with
-  | zero => simpa using circleRep_const 0 1
-  | succ k ih =>
-    rw [add_one_mul]
-    simpa only [pow_succ] using ih.mul h
-
-private theorem circleRep_prod {ι : Type*} (s : Finset ι) {n : ι → ℕ} {F : ι → ℝ → ℝ → ℂ}
-    (h : ∀ i ∈ s, CircleRep (n i) (F i)) :
-    CircleRep (∑ i ∈ s, n i) fun t u ↦ ∏ i ∈ s, F i t u := by
-  induction s using Finset.cons_induction with
-  | empty => simpa using circleRep_const 0 1
-  | cons a s ha ih =>
-    simp only [Finset.sum_cons, Finset.prod_cons]
-    exact (h a (Finset.mem_cons_self a s)).mul (ih fun i hi ↦ h i (Finset.mem_cons_of_mem hi))
-
-private theorem circleRep_sum {ι : Type*} (s : Finset ι) {n : ℕ} {F : ι → ℝ → ℝ → ℂ}
-    (h : ∀ i ∈ s, CircleRep n (F i)) : CircleRep n fun t u ↦ ∑ i ∈ s, F i t u := by
-  induction s using Finset.cons_induction with
-  | empty => simpa using circleRep_const n 0
-  | cons a s ha ih =>
-    simp only [Finset.sum_cons]
-    exact (h a (Finset.mem_cons_self a s)).add (ih fun i hi ↦ h i (Finset.mem_cons_of_mem hi))
-
-/-- A polynomial of degree at most `L` along the circle `t a + s b` has the form `A(t) + s B(t)`. -/
-private theorem circleRep_eval {L : ℕ} {q : MvPolynomial (Fin (d + 1)) ℂ} (hq : q.totalDegree ≤ L)
-    (a b : Fin (d + 1) → ℝ) :
-    CircleRep L fun t s ↦ MvPolynomial.eval (fun i ↦ ((t * a i + s * b i : ℝ) : ℂ)) q := by
-  have hlin : ∀ i, CircleRep 1 fun t s ↦ ((t * a i + s * b i : ℝ) : ℂ) := fun i ↦ by
-    refine ⟨Polynomial.C (a i : ℂ) * Polynomial.X, Polynomial.C (b i : ℂ), ?_, ?_,
-      fun t s _ ↦ ?_⟩
-    · exact Polynomial.natDegree_C_mul_X_pow_le (a i : ℂ) 1 |>.trans_eq' (by rw [pow_one])
-    · rw [mul_comm]
-      exact Polynomial.natDegree_C_mul_X_pow_le (b i : ℂ) 1 |>.trans_eq' (by rw [pow_one])
-    · push_cast
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-      ring
-  simp only [MvPolynomial.eval_eq']
-  refine circleRep_sum _ fun m hm ↦ ?_
-  have hmon := circleRep_prod Finset.univ (n := fun i ↦ m i * 1)
-    (F := fun i t s ↦ ((t * a i + s * b i : ℝ) : ℂ) ^ m i) fun i _ ↦ (hlin i).pow (m i)
-  have hdeg : ∑ i, m i * 1 ≤ L := by
-    refine le_trans (le_of_eq ?_) ((MvPolynomial.le_totalDegree hm).trans hq)
-    rw [Finsupp.sum_fintype _ _ fun _ ↦ rfl]
-    simp
-  have := (circleRep_const 0 (q.coeff m)).mul (hmon.mono hdeg)
-  rwa [zero_add] at this
-
-/-- The points `t e ± √(1-t²) f` of the great circle through `e` and `f ⟂ e`. -/
-private theorem exists_greatCircle (hd : 1 ≤ d) (e : Sph d) :
-    ∃ f : EuclideanSpace ℝ (Fin (d + 1)), ∀ t s : ℝ, s ^ 2 = 1 - t ^ 2 →
-      ∃ x : Sph d, (x : EuclideanSpace ℝ (Fin (d + 1))) =
-        t • (e : EuclideanSpace ℝ (Fin (d + 1))) + s • f ∧ sphInner x e = t := by
-  obtain ⟨f, hf, -⟩ := exists_isONPair hd e e
-  obtain ⟨he, hf1, hef⟩ := hf
-  refine ⟨f, fun t s hs ↦ ?_⟩
-  have hn : ‖t • (e : EuclideanSpace ℝ (Fin (d + 1))) + s • f‖ = 1 := by
-    have h : ‖t • (e : EuclideanSpace ℝ (Fin (d + 1))) + s • f‖ ^ 2 = 1 := by
-      rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, hef, norm_smul,
-        norm_smul, he, hf1, mul_pow, mul_pow, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
-      linear_combination hs
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h
-  refine ⟨⟨_, mem_sphere_zero_iff_norm.2 hn⟩, rfl, ?_⟩
-  change inner ℝ (t • (e : EuclideanSpace ℝ (Fin (d + 1))) + s • f)
-    (e : EuclideanSpace ℝ (Fin (d + 1))) = t
-  rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq, he,
-    real_inner_comm, hef]
-  ring
-
-/-- A real element of `Π_L` that depends only on `⟨x, e⟩` is a polynomial of degree at most `L`
-in `⟨x, e⟩`. -/
-theorem exists_polynomial_of_zonal (hd : 1 ≤ d) (e : Sph d) {L : ℕ} {Q : C(Sph d, ℂ)}
-    (hQ : Q ∈ polySpace d L) (hz : ∀ x x', sphInner x e = sphInner x' e → Q x = Q x')
-    (hr : ∀ x, (starRingEnd ℂ) (Q x) = Q x) :
-    ∃ g : ℝ[X], g.natDegree ≤ L ∧ ∀ x, Q x = ((g.eval (sphInner x e) : ℝ) : ℂ) := by
-  obtain ⟨q, hq, rfl⟩ := mem_polySpace.1 hQ
-  obtain ⟨f, hf⟩ := exists_greatCircle hd e
-  obtain ⟨A, B, hA, -, h⟩ := circleRep_eval hq
-    (fun i ↦ (e : EuclideanSpace ℝ (Fin (d + 1))) i) (fun i ↦ f i)
-  refine ⟨∑ k ∈ Finset.range (L + 1), Polynomial.C (A.coeff k).re * Polynomial.X ^ k,
-    Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk ↦
-      (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
-        (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)), fun x ↦ ?_⟩
-  set t := sphInner x e with ht
-  have htI := sphInner_mem_Icc x e
-  set s := √(1 - t ^ 2)
-  have hs : s ^ 2 = 1 - t ^ 2 := Real.sq_sqrt (by nlinarith [htI.1, htI.2])
-  have key : ∀ s' : ℝ, s' ^ 2 = 1 - t ^ 2 →
-      evalSph d q x = A.eval (t : ℂ) + s' * B.eval (t : ℂ) := by
-    intro s' hs'
-    obtain ⟨y, hy, hye⟩ := hf t s' hs'
-    rw [hz x y (ht.symm.trans hye.symm), evalSph_apply, ← h t s' hs']
-    have hfun : (fun i ↦ (((y : EuclideanSpace ℝ (Fin (d + 1))) i : ℝ) : ℂ)) =
-        fun i ↦ ((t * (e : EuclideanSpace ℝ (Fin (d + 1))) i + s' * f i : ℝ) : ℂ) := by
-      funext i
-      rw [hy]
-      simp
-    rw [hfun]
-  have hQA : evalSph d q x = A.eval (t : ℂ) := by
-    have h1 := key s hs
-    have h2 := key (-s) (by rw [neg_sq]; exact hs)
-    push_cast at h2
-    linear_combination (1 / 2 : ℂ) * h1 + (1 / 2 : ℂ) * h2
-  have hre : (evalSph d q x).re = evalSph d q x := Complex.conj_eq_iff_re.1 (hr x)
-  rw [← hre, hQA, Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hA), Polynomial.eval_finsetSum]
-  congr 1
-  rw [Complex.re_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.eval_C_mul, Polynomial.eval_pow, Polynomial.eval_X, ← Complex.ofReal_pow,
-    Complex.re_mul_ofReal]
-
-/-- A polynomial of degree at most `n` orthogonal to all polynomials of degree less than `n` is a
-multiple of the Jacobi polynomial. -/
-private theorem eq_C_mul_jacobi {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {n : ℕ} {g : ℝ[X]}
-    (hg : g.natDegree ≤ n)
-    (ho : ∀ r : ℝ[X], r.degree < n → ∫ t, g.eval t * r.eval t ∂Polynomial.jacobiMeasure α β = 0) :
-    ∃ c : ℝ, g = Polynomial.C c * Polynomial.jacobi α β n := by
-  have hne : (Polynomial.jacobi α β n).coeff n ≠ 0 := Polynomial.coeff_jacobi_self_ne_zero
-    (Polynomial.ascPochhammer_smeval_ne_zero_of_neg_two_lt_add (by linarith) n)
-  set c := g.coeff n / (Polynomial.jacobi α β n).coeff n with hc
-  refine ⟨c, ?_⟩
-  set h := g - Polynomial.C c * Polynomial.jacobi α β n with hh
-  have hdeg : h.degree < n := by
-    rw [Polynomial.degree_lt_iff_coeff_zero]
-    intro m hm
-    rcases hm.eq_or_lt with rfl | hm
-    · rw [hh, Polynomial.coeff_sub, Polynomial.coeff_C_mul, hc, div_mul_cancel₀ _ hne, sub_self]
-    · rw [hh, Polynomial.coeff_sub, Polynomial.coeff_C_mul,
-        Polynomial.coeff_eq_zero_of_natDegree_lt (hg.trans_lt hm),
-        Polynomial.coeff_eq_zero_of_natDegree_lt
-          ((Polynomial.natDegree_jacobi_le α β n).trans_lt hm), mul_zero, sub_self]
-  have hint := Polynomial.integrable_eval_jacobiMeasure (α := α) (β := β) hα hβ
-  have h2 : ∫ t, h.eval t * h.eval t ∂Polynomial.jacobiMeasure α β = 0 := by
-    have e : ∀ t, h.eval t * h.eval t =
-        g.eval t * h.eval t - c * (h.eval t * (Polynomial.jacobi α β n).eval t) := fun t ↦ by
-      conv_lhs => arg 1; rw [hh]
-      rw [Polynomial.eval_sub, Polynomial.eval_C_mul]
-      ring
-    simp only [e]
-    rw [integral_sub, integral_const_mul, ho h hdeg,
-      Polynomial.integral_eval_mul_jacobi_jacobiMeasure_of_degree_lt hα hβ hdeg]
-    · ring
-    · simpa only [Polynomial.eval_mul] using hint (g * h)
-    · exact (by simpa only [Polynomial.eval_mul] using hint (h * Polynomial.jacobi α β n) :
-        Integrable _ _).const_mul c
-  have h3 : ∀ᵐ t ∂Polynomial.jacobiMeasure α β, h.eval t = 0 := by
-    have := (integral_eq_zero_iff_of_nonneg (fun t ↦ mul_self_nonneg (h.eval t))
-      (by simpa only [Polynomial.eval_mul] using hint (h * h))).1 h2
-    filter_upwards [this] with t ht
-    exact mul_self_eq_zero.1 ht
-  have h4 : h = 0 := by
-    by_contra h0
-    have hfin : {t | h.eval t = 0}.Finite := Polynomial.finite_setOfPred_isRoot h0
-    have h5 : ∀ᵐ t ∂(volume.restrict (Ioo (-1 : ℝ) 1)), h.eval t = 0 := by
-      rw [Polynomial.jacobiMeasure_def,
-        ae_withDensity_iff' (by fun_prop)] at h3
-      filter_upwards [h3, ae_restrict_mem measurableSet_Ioo] with t ht htI
-      refine ht (ENNReal.ofReal_pos.2 ?_).ne'
-      exact mul_pos (Real.rpow_pos_of_pos (by linarith [htI.2]) _)
-        (Real.rpow_pos_of_pos (by linarith [htI.1]) _)
-    rw [ae_restrict_iff' measurableSet_Ioo] at h5
-    have h6 : volume (Ioo (-1 : ℝ) 1) = 0 := by
-      refine measure_mono_null (t := {t | h.eval t = 0} ∪ {t | ¬(t ∈ Ioo (-1 : ℝ) 1 →
-        h.eval t = 0)}) (fun t ht ↦ ?_) (measure_union_null (hfin.measure_zero _) (ae_iff.1 h5))
-      by_cases h0 : h.eval t = 0
-      · exact Or.inl h0
-      · exact Or.inr fun h ↦ h0 (h ht)
-    norm_num at h6
-  rw [hh, sub_eq_zero] at h4
-  exact h4
-
 /-- Lemma 1 for a polynomial in `⟨u, e⟩`. -/
 private theorem integral_eval_sphInner (hd : 1 ≤ d) (e : Sph d) (p : ℝ[X]) :
     ∫ u, p.eval (sphInner u e) ∂normSurface d = sphereArea (d - 1) / sphereArea d *
       ∫ t, p.eval t ∂Polynomial.jacobiMeasure ((d : ℝ) / 2 - 1) ((d : ℝ) / 2 - 1) := by
-  have hm : Measurable fun u : Sph d ↦ sphInner u e := by
-    unfold sphInner
-    fun_prop
+  have hm := measurable_sphInner_left e
   have hk : 0 ≤ sphereArea (d - 1) / sphereArea d :=
     (div_pos (sphereArea_pos _) (sphereArea_pos _)).le
   rw [← integral_map hm.aemeasurable p.continuous.aestronglyMeasurable,
@@ -682,12 +51,22 @@ private theorem integral_eval_sphInner (hd : 1 ≤ d) (e : Sph d) (p : ℝ[X]) :
 private noncomputable def kernelPoly (d L : ℕ) : ℝ[X] :=
   Polynomial.C (dimPoly d L / (jacobiPoly d L).eval 1) * jacobiPoly d L
 
+/-- `K_L(x, y)` is the value of its polynomial at `⟨x, y⟩`. -/
 private theorem harmonicKernel_eq_eval (L : ℕ) (x y : Sph d) :
     harmonicKernel d L x y = (((kernelPoly d L).eval (sphInner x y) : ℝ) : ℂ) := by
   rw [kernelPoly, Polynomial.eval_C_mul, harmonicKernel]
 
+/-- The polynomial of `K_L` has degree at most `L`. -/
 private theorem natDegree_kernelPoly_le (d L : ℕ) : (kernelPoly d L).natDegree ≤ L :=
   (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_jacobi_le _ _ _)
+
+/-- `Z_0 = K_0`, as polynomials: both are the constant `1`. -/
+private theorem C_mul_gegenbauerPoly_zero (hd : 2 ≤ d) :
+    Polynomial.C ((2 * ((0 : ℕ) : ℝ) + d - 1) / (d - 1)) * gegenbauerPoly d 0 = kernelPoly d 0 := by
+  have h1 : (d : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+    linarith
+  simp [kernelPoly, gegenbauerPoly, h1, jacobiPoly_zero, dimPoly_zero]
 
 /-- `K_L` is the reproducing kernel of `Π_L`. -/
 private theorem isReproducingKernel_harmonicKernel (hd : 1 ≤ d) (L : ℕ) :
@@ -947,15 +326,8 @@ theorem isReproducingKernel_harmonicSpace_iff (hd : 2 ≤ d) (l : ℕ) {K : Sph 
         simp
       have hK : (fun x y : Sph d ↦ (((2 * ((0 : ℕ) : ℝ) + d - 1) / (d - 1) *
           (gegenbauerPoly d 0).eval (sphInner x y) : ℝ) : ℂ)) = harmonicKernel d 0 := by
-        have h1 : (d : ℝ) - 1 ≠ 0 := by
-          have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-          linarith
-        have h2 : jacobiPoly d 0 = 1 := by
-          have hdeg : (jacobiPoly d 0).natDegree ≤ 0 := Polynomial.natDegree_jacobi_le _ _ 0
-          rw [Polynomial.eq_C_of_natDegree_le_zero hdeg, jacobiPoly, Polynomial.coeff_jacobi_self]
-          simp
         funext x y
-        simp [harmonicKernel, gegenbauerPoly, h1, h2, dimPoly_zero]
+        rw [← Polynomial.eval_C_mul, C_mul_gegenbauerPoly_zero hd, harmonicKernel_eq_eval]
       rw [h0, hK]
       exact isReproducingKernel_harmonicKernel hd1 0
     | succ m =>
@@ -975,15 +347,7 @@ theorem sum_gegenbauerPoly_eq (hd : 2 ≤ d) (L : ℕ) (t : ℝ) :
       dimPoly d L / (jacobiPoly d L).eval 1 * (jacobiPoly d L).eval t := by
   rw [← Polynomial.eval_C_mul, ← kernelPoly]
   induction L with
-  | zero =>
-    have h1 : (d : ℝ) - 1 ≠ 0 := by
-      have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-      linarith
-    have h2 : jacobiPoly d 0 = 1 := by
-      have hdeg : (jacobiPoly d 0).natDegree ≤ 0 := Polynomial.natDegree_jacobi_le _ _ 0
-      rw [Polynomial.eq_C_of_natDegree_le_zero hdeg, jacobiPoly, Polynomial.coeff_jacobi_self]
-      simp
-    simp [kernelPoly, gegenbauerPoly, h1, h2, dimPoly_zero]
+  | zero => rw [Finset.sum_range_one, ← Polynomial.eval_C_mul, C_mul_gegenbauerPoly_zero hd]
   | succ m ih =>
     rw [Finset.sum_range_succ, ih, ← Polynomial.eval_C_mul, C_mul_gegenbauerPoly_eq_sub hd,
       Polynomial.eval_sub]

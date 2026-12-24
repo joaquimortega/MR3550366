@@ -12,6 +12,10 @@ public import HarmonicEnsemble.Sphere.CapMeasure
 
 A projection kernel `K` with trace `n` is `K(x, y) = ∑_{i < n} φ_i(x) conj φ_i(y)` for an
 orthonormal system `φ_1, …, φ_n`; in particular the trace is an integer.
+
+The proof works with the vectors `k_x = K(·, x)` of `L²(μ)`, whose Gram matrix is `K`: Bessel's
+inequality bounds the dimension of their span by the trace, and the expansion of `⟨k_x, k_y⟩` in an
+orthonormal basis of the span gives the identity at every point.
 -/
 
 public section
@@ -26,6 +30,7 @@ variable {d n : ℕ} {K : Sph d → Sph d → ℂ}
 private noncomputable def kvec (hK : IsProjectionKernel K) (x : Sph d) : Lp ℂ 2 (normSurface d) :=
   MemLp.toLp (fun z ↦ star (K x z)) (hK.memLp x).star
 
+/-- The vector `k_x` is the function `z ↦ K(z, x)` almost everywhere. -/
 private theorem kvec_ae (hK : IsProjectionKernel K) (x : Sph d) :
     kvec hK x =ᵐ[normSurface d] fun z ↦ K z x :=
   (MemLp.coeFn_toLp _).trans (Eventually.of_forall fun z ↦ hK.conj_apply x z)
@@ -38,6 +43,7 @@ private theorem inner_kvec (hK : IsProjectionKernel K) (x y : Sph d) :
   filter_upwards [kvec_ae hK x, kvec_ae hK y] with z hx hy
   rw [RCLike.inner_apply, hx, hy, hK.conj_apply, mul_comm]
 
+/-- `‖k_x‖² = K(x, x)`. -/
 private theorem norm_sq_kvec (hK : IsProjectionKernel K) (x : Sph d) :
     ‖kvec hK x‖ ^ 2 = (K x x).re := by
   rw [← inner_kvec hK x x, ← RCLike.re_to_complex, ← inner_self_eq_norm_sq (𝕜 := ℂ)]
@@ -79,7 +85,7 @@ private theorem measurable_inner_kvec (hK : IsProjectionKernel K)
 /-- An orthonormal basis of a finite-dimensional subspace of the span of the `k_x` gives an
 orthonormal system of functions, and Bessel's inequality bounds its size by the trace. -/
 private theorem system_of_le_span (hK : IsProjectionKernel K) (hn : HasTrace K n)
-    {W : Submodule ℂ (Lp ℂ 2 (normSurface d))} [FiniteDimensional ℂ W]
+    {W : Submodule ℂ (Lp ℂ 2 (normSurface d))}
     (hW : W ≤ Submodule.span ℂ (range (kvec hK))) {m : ℕ} (b : OrthonormalBasis (Fin m) ℂ W) :
     let φ : Fin m → Sph d → ℂ := fun i x ↦ inner ℂ (kvec hK x) (b i : Lp ℂ 2 (normSurface d))
     (∀ i, MemLp (φ i) 2 (normSurface d)) ∧
@@ -237,5 +243,26 @@ theorem IsProjectionKernel.norm_sq_le (hK : IsProjectionKernel K) (x y : Sph d) 
     ‖K x y‖ ^ 2 ≤ (K x x).re * (K y y).re := by
   rw [← norm_sq_kvec hK, ← norm_sq_kvec hK, ← mul_pow, ← inner_kvec hK y x]
   exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
+
+/-- The diagonal value `K(x, x)` of a projection kernel is its real part. -/
+theorem IsProjectionKernel.ofReal_re_apply_self (hK : IsProjectionKernel K) (x : Sph d) :
+    ((K x x).re : ℂ) = K x x :=
+  Complex.ext rfl (by simp [(hK.apply_self_nonneg x).2])
+
+/-- `|K(y, x)| = |K(x, y)|`. -/
+theorem IsProjectionKernel.norm_apply_comm (hK : IsProjectionKernel K) (x y : Sph d) :
+    ‖K y x‖ = ‖K x y‖ := by
+  rw [← hK.conj_apply x y, RCLike.norm_conj]
+
+/-- `∫ |K(x, y)|² dμ(y) = K(x, x)`. -/
+theorem IsProjectionKernel.integral_norm_sq (hK : IsProjectionKernel K) (x : Sph d) :
+    ∫ y, ‖K x y‖ ^ 2 ∂normSurface d = (K x x).re := by
+  have h : ∫ y, ((‖K x y‖ ^ 2 : ℝ) : ℂ) ∂normSurface d = K x x := by
+    rw [← hK.integral_mul x x]
+    refine integral_congr_ae (.of_forall fun y ↦ ?_)
+    simp only
+    rw [← hK.conj_apply x y, Complex.mul_conj']
+    norm_cast
+  rw [← h, integral_complex_ofReal, Complex.ofReal_re]
 
 end HarmonicEnsemble
