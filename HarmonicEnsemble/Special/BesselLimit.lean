@@ -6,8 +6,8 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Special.HypergeometricLimit
-public import HarmonicEnsemble.Special.JacobiBounds
-public import HarmonicEnsemble.Special.MehlerHeine
+import HarmonicEnsemble.Special.JacobiBounds
+import HarmonicEnsemble.Special.MehlerHeine
 
 /-!
 # The limit of the integral as an integral of Bessel functions
@@ -367,15 +367,6 @@ private lemma integrableOn_lim {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (
 private lemma one_le_of_pos_of_lt {d : ℕ} {s : ℝ} (hs : 0 < s) (hsd : s < d) : 1 ≤ d := by
   have h : (0 : ℝ) < d := hs.trans hsd
   exact_mod_cast h
-
-/-- The integral in the limit is finite. -/
-theorem integrableOn_besselJ_sq_div {s : ℝ} (hs : 0 < s) (hsd : s < d) :
-    IntegrableOn (fun x : ℝ ↦ (Complex.besselJ ((d : ℝ) / 2 : ℝ) x).re ^ 2 / x ^ (1 + s))
-      (Ioi 0) := by
-  have h := (integrableOn_lim (one_le_of_pos_of_lt hs hsd) hs hsd).const_mul
-    ((2 : ℝ) ^ (s / 2 + d))⁻¹
-  refine IntegrableOn.congr_fun h (fun x _ ↦ ?_) measurableSet_Ioi
-  exact inv_mul_cancel_left₀ (Real.rpow_pos_of_pos two_pos _).ne' _
 
 /-- **Proposition 6**, first equality. -/
 theorem tendsto_integral_jacobiPoly_sq_besselJ {s : ℝ} (hs : 0 < s) (hsd : s < d) :

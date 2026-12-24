@@ -56,11 +56,11 @@ private theorem integral_rieszEnergy_eq_mul (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (
   have hds : 0 < (d : ℝ) - s / 2 := by linarith
   have e1 : Real.Gamma (L + s / 2 + 1) =
       (ascPochhammer ℝ L).eval (s / 2 + 1) * Real.Gamma (s / 2 + 1) := by
-    rw [← Gamma_add_natCast (ne_neg_natCast_of_pos hs2)]
+    rw [← Gamma_add_natCast (Real.ne_neg_natCast_of_pos hs2)]
     ring_nf
   have e2 : Real.Gamma (L - s / 2 + d) =
       (ascPochhammer ℝ L).eval (d - s / 2) * Real.Gamma (d - s / 2) := by
-    rw [← Gamma_add_natCast (ne_neg_natCast_of_pos hds)]
+    rw [← Gamma_add_natCast (Real.ne_neg_natCast_of_pos hds)]
     ring_nf
   have e3 : Real.Gamma (L + (d : ℝ) / 2 + 1) = (L + d / 2) * Real.Gamma (L + (d : ℝ) / 2) :=
     Real.Gamma_add_one (by positivity)
@@ -109,11 +109,11 @@ private theorem hasDerivAt_ascPochhammer_comp {h : ℝ → ℝ} {c x y : ℝ} (L
   have e : (fun s ↦ (ascPochhammer ℝ L).eval (h s)) =ᶠ[𝓝 x]
       fun s ↦ Real.Gamma (h s + L) / Real.Gamma (h s) := by
     filter_upwards [hh.continuousAt.eventually (Ioi_mem_nhds hy0)] with s (hs : 0 < h s)
-    rw [Gamma_add_natCast (ne_neg_natCast_of_pos hs),
+    rw [Gamma_add_natCast (Real.ne_neg_natCast_of_pos hs),
       mul_div_cancel_right₀ _ (Real.Gamma_pos_of_pos hs).ne']
   refine ((h1.div h2 hΓ).congr_of_eventuallyEq e).congr_deriv ?_
   simp only [Function.comp_apply]
-  rw [Gamma_add_natCast (ne_neg_natCast_of_pos hy0)]
+  rw [Gamma_add_natCast (Real.ne_neg_natCast_of_pos hy0)]
   field_simp
 
 /-- The derivative `U'(d)`. -/
@@ -143,9 +143,9 @@ private theorem hasDerivAt_funU_self (hd : 1 ≤ d) (L : ℕ) :
     exact hG
   have p1 : Real.digamma ((d : ℝ) / 2 + 1 + L) =
       Real.digamma ((d : ℝ) / 2 + L) + 1 / (d / 2 + L) := by
-    rw [add_right_comm, Real.digamma_apply_add_one (ne_neg_natCast_of_pos (by positivity))]
+    rw [add_right_comm, Real.digamma_apply_add_one (Real.ne_neg_natCast_of_pos (by positivity))]
   have p2 : Real.digamma ((d : ℝ) / 2 + 1) = Real.digamma ((d : ℝ) / 2) + 1 / (d / 2) := by
-    rw [Real.digamma_apply_add_one (ne_neg_natCast_of_pos h2)]
+    rw [Real.digamma_apply_add_one (Real.ne_neg_natCast_of_pos h2)]
   have h3 : 2 * (L : ℝ) + d ≠ 0 := by positivity
   have h4 : (d : ℝ) + 2 * L ≠ 0 := by positivity
   simp only [Pi.div_apply, hypF_self, p1, p2, sub_half, e1]
@@ -168,12 +168,12 @@ private theorem tendsto_integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
         ((normSurface d).prod (normSurface d)) := fun s hs ↦
     integrable_intensityTwo_harmonicKernel_div hd L hs
   have h0 : ∀ p : Sph d × Sph d, 0 ≤ intensityTwo (harmonicKernel d L) p := fun p ↦
-    sub_nonneg.2 ((isProjectionKernel_harmonicKernel hd L).norm_sq_le p.1 p.2)
+    intensityTwo_nonneg (isProjectionKernel_harmonicKernel hd L) p
   have hdiag : ∀ p : Sph d × Sph d, dist p.1 p.2 = 0 →
       intensityTwo (harmonicKernel d L) p = 0 := fun p hp ↦ by
-    have h1 := (eval_one_jacobiPoly_pos d L).ne'
-    rw [intensityTwo_harmonicKernel, dist_eq_zero.1 hp, sphInner_self,
-      div_self (pow_ne_zero 2 h1), sub_self, mul_zero]
+    obtain ⟨x, y⟩ := p
+    obtain rfl : x = y := dist_eq_zero.1 hp
+    exact intensityTwo_self (isProjectionKernel_harmonicKernel hd L) x
   refine tendsto_integral_filter_of_dominated_convergence
     (fun p ↦ intensityTwo (harmonicKernel d L) p / dist p.1 p.2 ^ (d : ℝ) +
       intensityTwo (harmonicKernel d L) p / dist p.1 p.2 ^ (0 : ℝ)) ?_ ?_
@@ -203,7 +203,7 @@ private theorem tendsto_integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
       (Real.rpow_pos_of_pos h _).ne').mono_left nhdsWithin_le_nhds
 
 /-- The exact value of the expected energy for `s = d`, from the proof of Theorem 4. -/
-theorem integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
+private theorem integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
     ∫ x, rieszEnergy d x ∂harmonicEnsemble d L =
       sphereArea (d - 1) / sphereArea d * (dimPoly d L : ℝ) ^ 2 *
         (deriv (hypF d L) d + (Real.digamma ((d : ℝ) / 2 + L) - Real.digamma ((d : ℝ) / 2) +

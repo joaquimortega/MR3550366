@@ -84,7 +84,7 @@ private theorem angDeriv_angDeriv (i j : Fin (d + 1)) (q : MvPolynomial (Fin (d 
     ring
 
 /-- The angular Laplacian on harmonic homogeneous polynomials. -/
-theorem sum_angDeriv_angDeriv {l : ℕ} {q : MvPolynomial (Fin (d + 1)) ℂ}
+private theorem sum_angDeriv_angDeriv {l : ℕ} {q : MvPolynomial (Fin (d + 1)) ℂ}
     (hq : q ∈ MvPolynomial.harmonicSubmodule (Fin (d + 1)) ℂ l) :
     ∑ i, ∑ j, angDeriv i j (angDeriv i j q) =
       MvPolynomial.C (-(2 * l * (l + d - 1)) : ℂ) * q := by
@@ -127,7 +127,7 @@ private theorem integrable_evalSph (p : MvPolynomial (Fin (d + 1)) ℂ) :
   (map_continuous (evalSph d p)).integrable_of_compactSpace
 
 /-- The integral of an angular derivative is zero. -/
-theorem integral_evalSph_angDeriv (i j : Fin (d + 1)) (q : MvPolynomial (Fin (d + 1)) ℂ) :
+private theorem integral_evalSph_angDeriv (i j : Fin (d + 1)) (q : MvPolynomial (Fin (d + 1)) ℂ) :
     ∫ u, evalSph d (angDeriv i j q) u ∂(surface d) = 0 := by
   by_cases hij : i = j
   · subst hij

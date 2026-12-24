@@ -80,7 +80,7 @@ private theorem pos_of_sum_mul_eq {B α β : ℕ → ℝ} (hBmono : StrictMono B
   exact hBmono hkj
 
 /-- The inequality `F(b) < F(a)` of the proof of Theorem 7. -/
-theorem energySum_lt_energySum (hd : 3 ≤ d) {a b : ℕ →₀ ℝ} (ha : IsIsotropicCoeff d n a)
+private theorem energySum_lt_energySum (hd : 3 ≤ d) {a b : ℕ →₀ ℝ} (ha : IsIsotropicCoeff d n a)
     (hb : IsIsotropicCoeff d n b) (hab : ∀ i j, i < j → a i = 0 → 0 < a j → b i = 0)
     (hne : a ≠ b) : energySum d b < energySum d a := by
   set B : ℕ → ℝ := fun k ↦ ((d + k - 2).choose k : ℝ)

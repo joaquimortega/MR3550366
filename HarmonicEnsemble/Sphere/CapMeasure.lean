@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.Surface
-public import TauCeti.Algebra.MvPolynomial.Degrees
+import TauCeti.Algebra.MvPolynomial.Degrees
 
 /-!
 # Isometries of the sphere and the measure of the caps (M02)
@@ -35,12 +35,12 @@ instance isProbabilityMeasure_normSurface (d : ℕ) : IsProbabilityMeasure (norm
   infer_instance
 
 /-- `σ̃(s) = σ(s) / σ(𝕊^d)`. -/
-theorem normSurface_real_eq (s : Set (Sph d)) :
+private theorem normSurface_real_eq (s : Set (Sph d)) :
     (normSurface d).real s = (surface d).real s / (surface d).real univ := by
   simp [normSurface, measureReal_def, div_eq_inv_mul]
 
 /-- The surface measure of the sphere is positive. -/
-theorem surface_real_univ_pos (d : ℕ) : 0 < (surface d).real univ := by
+private theorem surface_real_univ_pos (d : ℕ) : 0 < (surface d).real univ := by
   have : NeZero (surface d) := ⟨surface_ne_zero d⟩
   exact measureReal_univ_pos
 
@@ -53,6 +53,12 @@ theorem sphMap_symm_sphMap
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (u : Sph d) :
     sphMap T.symm (sphMap T u) = u :=
   Subtype.ext (T.symm_apply_apply _)
+
+/-- Isometries preserve the scalar product. -/
+theorem sphInner_sphMap
+    (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (x y : Sph d) :
+    sphInner (sphMap T x) (sphMap T y) = sphInner x y :=
+  T.inner_map_map _ _
 
 /-- Isometries preserve the surface measure. -/
 theorem measurePreserving_sphMap

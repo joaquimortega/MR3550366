@@ -191,8 +191,9 @@ theorem isLittleO_integral_logEnergy (hd : 1 ≤ d) :
   have hsum : ∑ k ∈ Finset.Icc 1 L, 1 / ((d : ℝ) / 2 + k) =
       Real.digamma (L + ((d : ℝ) / 2 + 1)) - Real.digamma ((d : ℝ) / 2) - 2 / d := by
     have h1 := Real.digamma_apply_add_nat
-      (ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2 + 1)) L
-    have h2 := Real.digamma_apply_add_one (ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2))
+      (Real.ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2 + 1)) L
+    have h2 := Real.digamma_apply_add_one
+      (Real.ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2))
     have h3 : ∑ k ∈ Finset.Icc 1 L, 1 / ((d : ℝ) / 2 + k) =
         ∑ k ∈ Finset.range L, ((d : ℝ) / 2 + 1 + k)⁻¹ := by
       rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, add_tsub_cancel_right]

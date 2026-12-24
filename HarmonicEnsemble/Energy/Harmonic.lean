@@ -71,9 +71,7 @@ private theorem one_sub_sq_div_nonneg (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (ht : t
     0 ≤ 1 - (jacobiPoly d L).eval t ^ 2 / (jacobiPoly d L).eval 1 ^ 2 := by
   obtain ⟨v⟩ := nonempty_sph d
   obtain ⟨γ, -, hγ⟩ := exists_continuous_sphInner_eq hd v
-  have h1 := (isProjectionKernel_harmonicKernel hd L).norm_sq_le (γ t) v
-  rw [← sub_nonneg] at h1
-  change 0 ≤ intensityTwo (harmonicKernel d L) (γ t, v) at h1
+  have h1 := intensityTwo_nonneg (isProjectionKernel_harmonicKernel hd L) (γ t, v)
   rw [intensityTwo_harmonicKernel, hγ t ht] at h1
   have hπ : (0 : ℝ) < dimPoly d L := Nat.cast_pos.2 (dimPoly_pos d L)
   exact nonneg_of_mul_nonneg_right h1 (by positivity)
@@ -282,7 +280,8 @@ theorem integrable_intensityTwo_harmonicKernel_div (hd : 1 ≤ d) (L : ℕ) {s :
   exact integrableOn_energyIntegrand hd L hs
 
 /-- The expected energy, before the evaluation of the integral. -/
-theorem integral_rieszEnergy_harmonicEnsemble_eq_sub (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hsd : s < d) :
+private theorem integral_rieszEnergy_harmonicEnsemble_eq_sub (hd : 1 ≤ d) (L : ℕ)
+    {s : ℝ} (hsd : s < d) :
     ∫ x, rieszEnergy s x ∂harmonicEnsemble d L =
       (dimPoly d L : ℝ) ^ 2 * contEnergy d s -
         (dimPoly d L : ℝ) ^ 2 * sphereArea (d - 1) /

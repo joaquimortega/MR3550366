@@ -37,10 +37,11 @@ theorem nonempty_sph (d : ℕ) : Nonempty (Sph d) :=
   (NormedSpace.sphere_nonempty.2 zero_le_one).to_subtype
 
 /-- The orthogonal complement of the line through a point of `𝕊^d` has dimension `d`. -/
-theorem finrank_orthogonal_sph (u : Sph d) : Module.finrank ℝ (ℝ ∙ (u : 𝔼 d))ᗮ = d := by
+private theorem finrank_orthogonal_sph (u : Sph d) : Module.finrank ℝ (ℝ ∙ (u : 𝔼 d))ᗮ = d := by
   have : Fact (Module.finrank ℝ (𝔼 d) = d + 1) := ⟨finrank_euclideanSpace_fin⟩
   exact Submodule.finrank_orthogonal_span_singleton (ne_zero_of_mem_unit_sphere u)
 
+/-- `|⟨u, v⟩| ≤ 1` for points of the sphere. -/
 private theorem abs_inner_le_one (u v : Sph d) : |inner ℝ (u : 𝔼 d) (v : 𝔼 d)| ≤ 1 := by
   simpa using abs_real_inner_le_norm (u : 𝔼 d) (v : 𝔼 d)
 
@@ -49,13 +50,15 @@ theorem cos_geoDist (u v : Sph d) :
     Real.cos (geoDist u v) = inner ℝ (u : 𝔼 d) (v : 𝔼 d) :=
   Real.cos_arccos (abs_le.1 (abs_inner_le_one u v)).1 (abs_le.1 (abs_inner_le_one u v)).2
 
+/-- The geodesic distance is the angle between the two vectors. -/
 private theorem geoDist_eq_angle (u v : Sph d) :
     geoDist u v = InnerProductGeometry.angle (u : 𝔼 d) (v : 𝔼 d) := by
   simp [geoDist, InnerProductGeometry.angle]
 
-private theorem dist_sq_eq (u v : Sph d) :
-    dist u v ^ 2 = 2 - 2 * inner ℝ (u : 𝔼 d) (v : 𝔼 d) := by
-  rw [Subtype.dist_eq, dist_eq_norm, norm_sub_sq_real, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]
+/-- `‖x - y‖² = 2 - 2⟨x, y⟩`. -/
+theorem dist_sq_eq (x y : Sph d) : dist x y ^ 2 = 2 - 2 * sphInner x y := by
+  rw [Subtype.dist_eq, dist_eq_norm, norm_sub_sq_real, norm_eq_of_mem_sphere x,
+    norm_eq_of_mem_sphere y, sphInner]
   ring
 
 /-- The geodesic distance is nonnegative. -/
@@ -81,7 +84,7 @@ theorem continuous_geoDist (u : Sph d) : Continuous (geoDist u) := by
   fun_prop
 
 /-- The chord of an arc. -/
-theorem dist_eq_two_mul_sin (u v : Sph d) : dist u v = 2 * Real.sin (geoDist u v / 2) := by
+private theorem dist_eq_two_mul_sin (u v : Sph d) : dist u v = 2 * Real.sin (geoDist u v / 2) := by
   have h0 := geoDist_nonneg u v
   have h1 := geoDist_le_pi u v
   have hsin : 0 ≤ Real.sin (geoDist u v / 2) :=
@@ -89,7 +92,7 @@ theorem dist_eq_two_mul_sin (u v : Sph d) : dist u v = 2 * Real.sin (geoDist u v
   refine (sq_eq_sq₀ dist_nonneg (by linarith)).1 ?_
   have hc := Real.cos_two_mul' (geoDist u v / 2)
   rw [mul_div_cancel₀ _ (two_ne_zero' ℝ), cos_geoDist] at hc
-  rw [dist_sq_eq, hc]
+  rw [dist_sq_eq, sphInner, hc]
   linear_combination (-2 : ℝ) * Real.sin_sq_add_cos_sq (geoDist u v / 2)
 
 /-- The chord is shorter than the arc. -/
@@ -125,7 +128,7 @@ theorem cap_subset_ball (u : Sph d) (δ : ℝ) : cap u δ ⊆ ball u δ := by
   exact (dist_le_geoDist u v).trans_lt hv
 
 /-- The chordal ball of radius `δ` is contained in the geodesic ball of radius `2δ`. -/
-theorem ball_subset_cap (u : Sph d) (δ : ℝ) : ball u δ ⊆ cap u (2 * δ) := by
+private theorem ball_subset_cap (u : Sph d) (δ : ℝ) : ball u δ ⊆ cap u (2 * δ) := by
   intro v hv
   rw [mem_ball, dist_comm] at hv
   exact (geoDist_le_two_mul_dist u v).trans_lt (by linarith)
@@ -143,6 +146,7 @@ structure IsONPair (a b : 𝔼 d) : Prop where
   /-- The two vectors are orthogonal. -/
   inner_eq_zero : inner ℝ a b = 0
 
+/-- For `d ≥ 1` every point `u` of the sphere has a unit vector orthogonal to it. -/
 private theorem exists_unit_orthogonal (hd : 1 ≤ d) (u : Sph d) :
     ∃ b : 𝔼 d, IsONPair (u : 𝔼 d) b := by
   have hfin := finrank_orthogonal_sph u

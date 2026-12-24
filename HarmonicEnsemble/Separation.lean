@@ -118,8 +118,7 @@ private theorem integrable_intensityTwo_mul (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (
   simp_rw [intensityTwo_mul_indicator L ht]
   refine (integrable_const ((dimPoly d L : ℝ) ^ 2)).mono' hm.aestronglyMeasurable
     (.of_forall fun p ↦ ?_)
-  have h0 : 0 ≤ intensityTwo (harmonicKernel d L) p :=
-    sub_nonneg.2 (hK.norm_sq_le p.1 p.2)
+  have h0 : 0 ≤ intensityTwo (harmonicKernel d L) p := intensityTwo_nonneg hK p
   have h1 : intensityTwo (harmonicKernel d L) p ≤ (dimPoly d L : ℝ) ^ 2 := by
     rw [intensityTwo_harmonicKernel]
     exact mul_le_of_le_one_right (sq_nonneg _)

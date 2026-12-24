@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Zonal
-public import HarmonicEnsemble.Special.JacobiIntegral
+import HarmonicEnsemble.Special.JacobiIntegral
 
 /-!
 # The continuous energies of the sphere

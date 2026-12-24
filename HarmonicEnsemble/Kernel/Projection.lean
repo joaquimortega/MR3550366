@@ -200,35 +200,6 @@ theorem IsProjectionKernel.exists_orthonormal (hK : IsProjectionKernel K) (hn : 
     exact ⟨φ, h1, h2, h3, h4⟩
   exact key _ hm φ (fun i ↦ measurable_inner_kvec hK _) hL hon hsum
 
-/-- The kernel of a finite orthonormal system is a projection kernel. -/
-theorem isProjectionKernel_of_orthonormal {φ : Fin n → Sph d → ℂ} (hm : ∀ i, Measurable (φ i))
-    (hφ : ∀ i, MemLp (φ i) 2 (normSurface d))
-    (ho : ∀ i j, ∫ x, φ i x * star (φ j x) ∂normSurface d = if i = j then 1 else 0) :
-    IsProjectionKernel (fun x y ↦ ∑ i, φ i x * star (φ i y)) ∧
-      HasTrace (fun x y ↦ ∑ i, φ i x * star (φ i y)) n := by
-  have hint : ∀ i j, Integrable (fun x ↦ φ i x * star (φ j x)) (normSurface d) := fun i j ↦
-    (hφ i).integrable_mul (hφ j).star
-  refine ⟨⟨?_, fun x ↦ ?_, fun x y ↦ ?_, fun x y ↦ ?_⟩, ?_, ?_⟩
-  · refine Finset.measurable_fun_sum _ fun i _ ↦ ?_
-    exact ((hm i).comp measurable_fst).mul
-      (continuous_star.measurable.comp ((hm i).comp measurable_snd))
-  · exact memLp_finsetSum _ fun i _ ↦ (hφ i).star.const_mul (φ i x)
-  · simp [map_sum, mul_comm]
-  · have h : ∀ z, (∑ i, φ i x * star (φ i z)) * (∑ j, φ j z * star (φ j y)) =
-        ∑ i, ∑ j, (φ i x * star (φ j y)) * (φ j z * star (φ i z)) := fun z ↦ by
-      rw [Finset.sum_mul_sum]
-      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-    simp only [h]
-    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ (hint j i).const_mul _]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun j _ ↦ (hint j i).const_mul _]
-    simp only [integral_const_mul, ho, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, ite_true]
-  · exact integrable_finsetSum _ fun i _ ↦ hint i i
-  · rw [integral_finsetSum _ fun i _ ↦ hint i i]
-    simp only [ho, ite_true, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul, mul_one]
-
 /-- The diagonal of a projection kernel is real and nonnegative. -/
 theorem IsProjectionKernel.apply_self_nonneg (hK : IsProjectionKernel K) (x : Sph d) :
     0 ≤ (K x x).re ∧ (K x x).im = 0 := by

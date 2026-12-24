@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.Geodesic
-public import TauCeti.Algebra.MvPolynomial.PDeriv
 
 /-!
 # Polynomials on the sphere and rotations (M04)
@@ -113,6 +112,7 @@ private theorem rotVec_eq (a b : 𝔼 d) (t : ℝ) (x : 𝔼 d) :
   rw [rotVec]
   module
 
+/-- The component along `a` of the rotated vector. -/
 private theorem inner_rotVec_left {a b : 𝔼 d} (h : IsONPair a b) (t : ℝ) (x : 𝔼 d) :
     inner ℝ (rotVec a b t x) a = Real.cos t * inner ℝ x a - Real.sin t * inner ℝ x b := by
   have hba : inner ℝ b a = 0 := by rw [real_inner_comm]; exact h.inner_eq_zero
@@ -120,6 +120,7 @@ private theorem inner_rotVec_left {a b : 𝔼 d} (h : IsONPair a b) (t : ℝ) (x
     real_inner_self_eq_norm_sq, h.norm_left]
   ring
 
+/-- The component along `b` of the rotated vector. -/
 private theorem inner_rotVec_right {a b : 𝔼 d} (h : IsONPair a b) (t : ℝ) (x : 𝔼 d) :
     inner ℝ (rotVec a b t x) b = Real.sin t * inner ℝ x a + Real.cos t * inner ℝ x b := by
   rw [rotVec_eq, inner_add_left, inner_add_left, real_inner_smul_left, real_inner_smul_left,

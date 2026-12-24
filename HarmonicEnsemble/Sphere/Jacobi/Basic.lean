@@ -37,15 +37,18 @@ variable {d : ℕ}
 /-- `(a + 1)_n / n!`, the value at `1` of `P_n^{(a, b)}`. -/
 private def pochRatio (a : ℝ) (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval (a + 1) / n.factorial
 
+/-- `(a + 1)_n / n!` is positive for `a > -1`. -/
 private lemma pochRatio_pos {a : ℝ} (ha : -1 < a) (n : ℕ) : 0 < pochRatio a n :=
   div_pos (ascPochhammer_pos _ _ (by linarith)) (by positivity)
 
+/-- The recurrence in `n` of `(a + 1)_n / n!`. -/
 private lemma pochRatio_succ (a : ℝ) (n : ℕ) :
     pochRatio a (n + 1) = pochRatio a n * ((a + 1 + n) / (n + 1)) := by
   rw [pochRatio, pochRatio, ascPochhammer_succ_eval, Nat.factorial_succ]
   push_cast
   field_simp
 
+/-- `(a + 1)_n / n!` increases with `a > -1`. -/
 private lemma pochRatio_mono {a b : ℝ} (hb : -1 < b) (hab : b ≤ a) (n : ℕ) :
     pochRatio b n ≤ pochRatio a n := by
   induction n with
@@ -73,6 +76,7 @@ private lemma tendsto_pochRatio_div_rpow (a : ℝ) :
   push_cast
   rfl
 
+/-- `(a + 1)_n / n!` is comparable with `n ^ a` for `n ≥ 1`. -/
 private lemma exists_pochRatio_bounds {a : ℝ} (ha : -1 < a) : ∃ c C : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n →
     c * (n : ℝ) ^ a ≤ pochRatio a n ∧ pochRatio a n ≤ C * (n : ℝ) ^ a := by
   have hG : (Real.Gamma (a + 1))⁻¹ ≠ 0 :=
@@ -88,6 +92,7 @@ private lemma exists_pochRatio_bounds {a : ℝ} (ha : -1 < a) : ∃ c C : ℝ, 0
   refine ⟨(le_div_iff₀ hna).1 ?_, (div_le_iff₀ hna).1 (hC ⟨n, rfl⟩)⟩
   exact inv_le_of_inv_le₀ (hpos n hn) (hB ⟨n, rfl⟩)
 
+/-- `P_n(1) = (d/2 + 1)_n / n!`. -/
 private lemma eval_one_jacobiPoly (d n : ℕ) :
     (jacobiPoly d n).eval 1 = pochRatio ((d : ℝ) / 2) n := by
   rw [jacobiPoly, Polynomial.eval_one_jacobi, ← Polynomial.eval_eq_smeval, pochRatio,
@@ -95,6 +100,7 @@ private lemma eval_one_jacobiPoly (d n : ℕ) :
   push_cast
   ring
 
+/-- `|P_n(-1)| = (d/2)_n / n!`. -/
 private lemma abs_eval_neg_one_jacobiPoly (hd : 1 ≤ d) (n : ℕ) :
     |(jacobiPoly d n).eval (-1)| = pochRatio ((d : ℝ) / 2 - 1) n := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -130,6 +136,7 @@ lemma eval_one_jacobiPoly_pos (d n : ℕ) : 0 < (jacobiPoly d n).eval 1 := by
   have : (0 : ℝ) ≤ d := d.cast_nonneg
   linarith
 
+/-- `|P_n(-1)| ≤ P_n(1)`. -/
 private lemma abs_eval_neg_one_le_eval_one (hd : 1 ≤ d) (n : ℕ) :
     |(jacobiPoly d n).eval (-1)| ≤ (jacobiPoly d n).eval 1 := by
   have : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -153,6 +160,7 @@ def sonin (d n : ℕ) (x : ℝ) : ℝ :=
   n * (n + d) * (jacobiPoly d n).eval x ^ 2 +
     (1 - x ^ 2) * (jacobiPoly d n).derivative.eval x ^ 2
 
+/-- The derivative of Sonin's function is `2 (1 + d x) P_n'(x)²`. -/
 private lemma hasDerivAt_sonin (d n : ℕ) (x : ℝ) :
     HasDerivAt (sonin d n) (2 * (1 + d * x) * (jacobiPoly d n).derivative.eval x ^ 2) x := by
   have h0 := (jacobiPoly d n).hasDerivAt x
@@ -176,6 +184,7 @@ lemma sonin_le_neg_one (hd : 1 ≤ d) (n : ℕ) {x : ℝ} (hx : -1 ≤ x) (hx' :
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _)
   exact h (left_mem_Icc.2 (hx.trans hx')) ⟨hx, hx'⟩ hx
 
+/-- Sonin's function increases on `[-1/d, 1]`. -/
 private lemma sonin_le_one (hd : 1 ≤ d) (n : ℕ) {x : ℝ} (hx : -1 / d ≤ x) (hx' : x ≤ 1) :
     sonin d n x ≤ sonin d n 1 := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
@@ -188,6 +197,7 @@ private lemma sonin_le_one (hd : 1 ≤ d) (n : ℕ) {x : ℝ} (hx : -1 / d ≤ x
     exact mul_nonneg (by linarith) (sq_nonneg _)
   exact h ⟨hx, hx'⟩ (right_mem_Icc.2 (hx.trans hx')) hx'
 
+/-- Sonin's function at `1`. -/
 private lemma sonin_one (d n : ℕ) : sonin d n 1 = n * (n + d) * (jacobiPoly d n).eval 1 ^ 2 := by
   simp [sonin]
 

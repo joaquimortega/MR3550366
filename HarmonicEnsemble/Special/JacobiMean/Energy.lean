@@ -97,7 +97,7 @@ lemma meanG_mul_sq_le_meanE (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
     (meanG_nonneg d h0 hπ)
 
 /-- `E ≥ 0` on `[0, π]`. -/
-lemma meanE_nonneg (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) : 0 ≤ meanE d L t :=
+private lemma meanE_nonneg (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) : 0 ≤ meanE d L t :=
   (mul_nonneg (meanG_nonneg d h0 hπ) (sq_nonneg _)).trans (meanG_mul_sq_le_meanE h0 hπ)
 
 /-- `E(π/2) ≥ 0`. -/
@@ -123,7 +123,7 @@ lemma abs_meanGVZ_le (hd : 1 ≤ d) (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
   exact (mul_le_mul_of_nonneg_left h hG).trans_eq (by ring)
 
 /-- `|E'| ≤ Q E / (L m²)`. -/
-lemma abs_deriv_meanE_le (hd : 1 ≤ d) (hL : 1 ≤ L) (h0 : 0 < t) (hπ : t < Real.pi) :
+private lemma abs_deriv_meanE_le (hd : 1 ≤ d) (hL : 1 ≤ L) (h0 : 0 < t) (hπ : t < Real.pi) :
     |(-2 * meanQ d t * (meanG d t * meanV d L t * meanZ d L t) / meanN d L ^ 2)| ≤
       meanBigQ d / L / meanDist t ^ 2 * meanE d L t := by
   have hN := meanN_pos (L := L) hd
@@ -191,7 +191,7 @@ lemma mem_Icc_facts (hL : 2 ≤ L) (ht : t ∈ Icc (1 / (L : ℝ)) (Real.pi - 1 
   rwa [div_le_iff₀' hL'] at h
 
 /-- `E x ≤ E(π/2) e^{Q/(L m x)}` and `E(π/2) ≤ E x e^{Q/(L m x)}`. -/
-lemma meanE_le_mul_exp (hd : 1 ≤ d) (hL : 2 ≤ L)
+private lemma meanE_le_mul_exp (hd : 1 ≤ d) (hL : 2 ≤ L)
     (ht : t ∈ Icc (1 / (L : ℝ)) (Real.pi - 1 / L)) :
     meanE d L t ≤ meanE d L (Real.pi / 2) * Real.exp (meanBigQ d / L / meanDist t) ∧
       meanE d L (Real.pi / 2) ≤ meanE d L t * Real.exp (meanBigQ d / L / meanDist t) := by

@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Special.JacobiIntegral
-public import TauCeti.Analysis.SpecialFunctions.Hypergeometric.GaussSummation
+import TauCeti.Analysis.SpecialFunctions.Hypergeometric.GaussSummation
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
@@ -134,7 +134,7 @@ theorem hypRatio_succ_lt {L k : ℕ} (hk : k < L) {s : ℝ} (hs : 0 < s) (hsd : 
     (hypRatio_factor_mem hk hs hsd).2
 
 /-- The quotient (20) tends to `1` when `L → ∞`. -/
-theorem tendsto_hypRatio (d k : ℕ) (s : ℝ) :
+private theorem tendsto_hypRatio (d k : ℕ) (s : ℝ) :
     Tendsto (fun L ↦ hypRatio d L s k) atTop (𝓝 1) := by
   induction k with
   | zero => simp [hypRatio_zero]

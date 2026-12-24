@@ -29,12 +29,6 @@ namespace HarmonicEnsemble
 
 variable {d : ℕ}
 
-/-- `‖x - y‖² = 2 - 2⟨x, y⟩`. -/
-theorem dist_sq_eq (x y : Sph d) : dist x y ^ 2 = 2 - 2 * sphInner x y := by
-  rw [Subtype.dist_eq, dist_eq_norm, norm_sub_sq_real, norm_eq_of_mem_sphere x,
-    norm_eq_of_mem_sphere y, sphInner]
-  ring
-
 /-- The scalar product is symmetric. -/
 theorem sphInner_comm (x y : Sph d) : sphInner x y = sphInner y x :=
   real_inner_comm _ _

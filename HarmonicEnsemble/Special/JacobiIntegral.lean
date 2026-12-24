@@ -8,7 +8,7 @@ module
 public import HarmonicEnsemble.Kernel.Reproducing
 public import HarmonicEnsemble.Zonal
 public import HarmonicEnsemble.Special.Gamma
-public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric.Saalschutz
+import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric.Saalschutz
 public import TauCeti.RingTheory.Polynomial.Jacobi.Derivative
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
@@ -39,13 +39,6 @@ theorem genHypergeometric_neg_natCast (n : ℕ) (a b : List ℝ) (z : ℝ) :
     omega
   simp [ascPochhammer_eval_neg_natCast_of_lt hnk]
 
-
-/-- `P_n^{(α,β)}(1) = (α + 1)_n / n!`, as real numbers. -/
-theorem eval_one_jacobi_eq_div (α β : ℝ) (n : ℕ) :
-    (jacobi α β n).eval 1 = (ascPochhammer ℝ n).eval (α + 1) / n.factorial := by
-  rw [eval_one_jacobi, ← eval_eq_smeval, Rat.smul_def]
-  push_cast
-  ring
 
 /-- The Taylor coefficient of a Jacobi polynomial at `1`, in hypergeometric form. -/
 private theorem taylor_one_coeff_jacobi {α : ℝ} (hα : -1 < α) (β : ℝ) {n k : ℕ} (hk : k ≤ n) :
@@ -96,7 +89,7 @@ theorem jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) :
 
 
 /-- The expansion of a Jacobi polynomial at `t = 1`. -/
-theorem eval_jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (t : ℝ) :
+private theorem eval_jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (t : ℝ) :
     (jacobi α β n).eval t = (jacobi α β n).eval 1 * ∑ k ∈ Finset.range (n + 1),
       (ascPochhammer ℝ k).eval (-(n : ℝ)) * (ascPochhammer ℝ k).eval (n + α + β + 1) /
         ((ascPochhammer ℝ k).eval (α + 1) * k.factorial) * ((1 - t) / 2) ^ k := by

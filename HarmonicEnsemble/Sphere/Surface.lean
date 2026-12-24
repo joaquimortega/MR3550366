@@ -6,8 +6,8 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.SpherePoly
-public import TauCeti.Analysis.Normed.Module.Normalize
-public import TauCeti.MeasureTheory.Constructions.HaarToSphere
+import TauCeti.Analysis.Normed.Module.Normalize
+import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # The surface measure: size of the balls and invariance under rotations (M13a)

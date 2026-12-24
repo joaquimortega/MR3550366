@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.Harmonics
-public import TauCeti.Analysis.MvPolynomial.Sphere
+import TauCeti.Analysis.MvPolynomial.Sphere
 
 /-!
 # The dimension of `Π_L` (M01)
@@ -63,7 +63,7 @@ theorem dimPoly_zero (d : ℕ) : dimPoly d 0 = 1 := by
 
 /-- The restrictions to the sphere of the harmonic polynomials of degree `ℓ` form a space of the
 same dimension. -/
-theorem finrank_harmonicSpace (d l : ℕ) : finrank ℂ (harmonicSpace d l) =
+private theorem finrank_harmonicSpace (d l : ℕ) : finrank ℂ (harmonicSpace d l) =
     finrank ℂ (MvPolynomial.harmonicSubmodule (Fin (d + 1)) ℂ l) := by
   have h1 : evalSph d = MvPolynomial.sphereEval (σ := Fin (d + 1)) (R := ℂ) := by
     refine MvPolynomial.algHom_ext fun i ↦ ?_
@@ -76,13 +76,17 @@ theorem finrank_harmonicSpace (d l : ℕ) : finrank ℂ (harmonicSpace d l) =
     simp [MvPolynomial.harmonicSphereRestriction_coe]
   rw [h2, MvPolynomial.finrank_range_harmonicSphereRestriction]
 
-theorem finiteDimensional_harmonicSpace (d l : ℕ) :
-    FiniteDimensional ℂ (harmonicSpace d l) := by
-  have h : harmonicSpace d l ≤ polySpace d l := by
-    rw [polySpace_eq_iSup]
-    exact le_iSup₂_of_le l le_rfl le_rfl
-  exact Submodule.finiteDimensional_of_le h
+/-- `ℋ_l ⊆ Π_l`. -/
+theorem harmonicSpace_le_polySpace (d l : ℕ) : harmonicSpace d l ≤ polySpace d l := by
+  rw [polySpace_eq_iSup]
+  exact le_iSup₂_of_le (f := fun j (_ : j ≤ l) ↦ harmonicSpace d j) l le_rfl le_rfl
 
+/-- `ℋ_l` is finite-dimensional. -/
+theorem finiteDimensional_harmonicSpace (d l : ℕ) :
+    FiniteDimensional ℂ (harmonicSpace d l) :=
+  Submodule.finiteDimensional_of_le (harmonicSpace_le_polySpace d l)
+
+/-- `ℋ_l` is stable under complex conjugation. -/
 theorem star_mem_harmonicSpace {l : ℕ} {Q : C(Sph d, ℂ)} (hQ : Q ∈ harmonicSpace d l) :
     star Q ∈ harmonicSpace d l := by
   rw [harmonicSpace_eq_map] at hQ ⊢

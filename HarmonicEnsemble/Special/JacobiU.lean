@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Sphere.Jacobi.Basic
-public import TauCeti.Analysis.SpecialFunctions.Jacobi.Orthogonality
+import TauCeti.Analysis.SpecialFunctions.Jacobi.Orthogonality
 
 /-!
 # The function `u(θ) = sin(θ/2)^{(d+1)/2} cos(θ/2)^{(d-1)/2} P_L^{(1+λ,λ)}(cos θ)`

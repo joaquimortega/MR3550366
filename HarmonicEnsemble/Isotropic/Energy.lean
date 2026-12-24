@@ -5,10 +5,10 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Dpp
-public import HarmonicEnsemble.Energy.Basic
+import HarmonicEnsemble.Dpp
+import HarmonicEnsemble.Energy.Basic
 public import HarmonicEnsemble.Isotropic.Kernel
-public import HarmonicEnsemble.Special.ContinuousEnergy
+import HarmonicEnsemble.Special.ContinuousEnergy
 public import HarmonicEnsemble.Special.JacobiIntegral
 
 /-!
@@ -180,14 +180,10 @@ theorem integral_gegenbauerPoly_mul_div (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) (h
     genHypergeometric_neg_natCast]
   have hP : (Polynomial.jacobi ((d : ℝ) / 2 - 1) ((d : ℝ) / 2 - 1) k).eval 1 =
       (ascPochhammer ℝ k).eval ((d : ℝ) / 2) / k.factorial := by
-    rw [Polynomial.eval_one_jacobi, ← Polynomial.eval_eq_smeval, Rat.smul_def,
-      sub_add_cancel]
-    push_cast
-    ring
+    rw [eval_one_jacobi_eq_div, sub_add_cancel]
   have hG : ∀ (x : ℝ), 0 < x → ∀ m : ℕ,
       Real.Gamma (x + m) = (ascPochhammer ℝ m).eval x * Real.Gamma x := fun x hx m ↦
-    Gamma_add_natCast (fun i h ↦ by
-      linarith) m
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos hx) m
   have hd1' : (0 : ℝ) < (d : ℝ) - 1 := by linarith
   have hds : (0 : ℝ) < (d - s) / 2 := by linarith
   have hdsj : (0 : ℝ) < d - s / 2 + j := by
@@ -238,7 +234,7 @@ theorem integral_gegenbauerPoly_mul_div (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) (h
     ((gegenbauerPoly d k).eval t * (gegenbauerPoly d j).eval t)
 
 /-- `Q_{0,0} = 2^{d-2} B(d/2, d/2-1)`. -/
-theorem integralQ_zero_zero (hd : 3 ≤ d) : integralQ d 0 0 =
+private theorem integralQ_zero_zero (hd : 3 ≤ d) : integralQ d 0 0 =
     2 ^ ((d : ℝ) - 2) * ProbabilityTheory.beta ((d : ℝ) / 2) ((d : ℝ) / 2 - 1) := by
   have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have h := integral_one_sub_rpow_mul_jacobi (α := 0) (β := (d : ℝ) / 2 - 1)
@@ -499,7 +495,7 @@ theorem integralQ_eq (hd : 3 ≤ d) {k j : ℕ} (hkj : k ≤ j) :
     (a l + 2 * ∑ j ∈ a.support with l < j, a j)
 
 /-- The double sum with the minimum is `energySum`. -/
-theorem sum_sum_min (s : Finset ℕ) (x B : ℕ → ℝ) :
+private theorem sum_sum_min (s : Finset ℕ) (x B : ℕ → ℝ) :
     ∑ k ∈ s, ∑ j ∈ s, x k * x j * B (min k j) =
       ∑ l ∈ s, x l * B l * (x l + 2 * ∑ j ∈ s with l < j, x j) := by
   induction s using Finset.induction_on_max with

@@ -5,8 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Kernel.Reproducing
-public import HarmonicEnsemble.Special.Gamma
+import HarmonicEnsemble.Kernel.Reproducing
 public import HarmonicEnsemble.Special.JacobiU
 public import HarmonicEnsemble.Sphere.Jacobi.Sonin
 import HarmonicEnsemble.Sphere.Jacobi

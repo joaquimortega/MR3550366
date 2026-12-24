@@ -5,7 +5,6 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Dpp
 public import HarmonicEnsemble.Energy.Harmonic
 public import HarmonicEnsemble.Special.JacobiBounds
 import HarmonicEnsemble.Linear.Constant

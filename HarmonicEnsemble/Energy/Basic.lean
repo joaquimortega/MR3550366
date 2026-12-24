@@ -5,9 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Sphere.Dimension
+import HarmonicEnsemble.Sphere.Dimension
 public import HarmonicEnsemble.Sphere.Geodesic
-public import HarmonicEnsemble.Zonal
 
 /-!
 # Auxiliary facts for the energies and the linear statistics
@@ -24,11 +23,6 @@ open MeasureTheory Set Filter Topology
 namespace HarmonicEnsemble
 
 variable {d : ℕ}
-
-/-- A positive real number is not the opposite of a natural number: the side condition of the
-formulas for `Γ` and `ψ`. -/
-theorem ne_neg_natCast_of_pos {x : ℝ} (hx : 0 < x) (m : ℕ) : x ≠ -(m : ℝ) :=
-  ((neg_nonpos.2 (Nat.cast_nonneg m)).trans_lt hx).ne'
 
 /-- `c L^d ≤ π_L ≤ C L^d` for `L ≥ 1`. -/
 theorem exists_dimPoly_bounds_pow (hd : 1 ≤ d) : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ L : ℕ, 1 ≤ L →

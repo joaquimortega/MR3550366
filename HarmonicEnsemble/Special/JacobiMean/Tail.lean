@@ -26,17 +26,18 @@ variable {d L : ℕ} {t θ : ℝ}
 @[expose] noncomputable def meanWeight (t : ℝ) : ℝ := (Real.sin (t / 2) ^ 2)⁻¹
 
 /-- `g ≥ 0`. -/
-lemma meanWeight_nonneg (t : ℝ) : 0 ≤ meanWeight t := inv_nonneg.2 (sq_nonneg _)
+private lemma meanWeight_nonneg (t : ℝ) : 0 ≤ meanWeight t := inv_nonneg.2 (sq_nonneg _)
 
 /-- `g ≤ π² / t²` on `(0, π]`. -/
-lemma meanWeight_le (h0 : 0 < t) (hπ : t ≤ Real.pi) : meanWeight t ≤ Real.pi ^ 2 / t ^ 2 := by
+private lemma meanWeight_le (h0 : 0 < t) (hπ : t ≤ Real.pi) :
+    meanWeight t ≤ Real.pi ^ 2 / t ^ 2 := by
   have h := (div_pi_le_sin_half_and_cos_half h0.le hπ).1
   have h' := pow_le_pow_left₀ (div_nonneg h0.le Real.pi_pos.le) h 2
   refine (inv_anti₀ (pow_pos (div_pos h0 Real.pi_pos) 2) h').trans_eq ?_
   rw [div_pow, inv_div]
 
 /-- `g ≤ 2` on `[π/2, π]`. -/
-lemma meanWeight_le_two (h0 : Real.pi / 2 ≤ t) (hπ : t ≤ Real.pi) : meanWeight t ≤ 2 := by
+private lemma meanWeight_le_two (h0 : Real.pi / 2 ≤ t) (hπ : t ≤ Real.pi) : meanWeight t ≤ 2 := by
   have hpi := Real.pi_pos
   have h : Real.sin (Real.pi / 4) ≤ Real.sin (t / 2) :=
     Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith) (by linarith) (by linarith)
@@ -47,14 +48,14 @@ lemma meanWeight_le_two (h0 : Real.pi / 2 ≤ t) (hπ : t ≤ Real.pi) : meanWei
   norm_num
 
 /-- `g' = -cos(t/2) / sin³(t/2)`. -/
-lemma hasDerivAt_meanWeight (hs : Real.sin (t / 2) ≠ 0) :
+private lemma hasDerivAt_meanWeight (hs : Real.sin (t / 2) ≠ 0) :
     HasDerivAt meanWeight (-(Real.cos (t / 2) / Real.sin (t / 2) ^ 3)) t := by
   refine (((hasDerivAt_sin_half t).pow 2).inv (pow_ne_zero 2 hs)).congr_deriv ?_
   simp only [Pi.pow_apply, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   field_simp
 
 /-- `|g'| ≤ π³ / t³` on `(0, π]`. -/
-lemma abs_deriv_meanWeight_le (h0 : 0 < t) (hπ : t ≤ Real.pi) :
+private lemma abs_deriv_meanWeight_le (h0 : 0 < t) (hπ : t ≤ Real.pi) :
     |(-(Real.cos (t / 2) / Real.sin (t / 2) ^ 3))| ≤ Real.pi ^ 3 * (t ^ 3)⁻¹ := by
   have h := (div_pi_le_sin_half_and_cos_half h0.le hπ).1
   have hst : 0 < Real.sin (t / 2) := (div_pos h0 Real.pi_pos).trans_le h
@@ -65,7 +66,7 @@ lemma abs_deriv_meanWeight_le (h0 : 0 < t) (hπ : t ≤ Real.pi) :
   rw [div_pow, one_div_div, div_eq_mul_inv]
 
 /-- `∫_θ^b g ≤ 2 cot(θ/2)`. -/
-lemma integral_meanWeight_le {b : ℝ} (h0 : 0 < θ) (hθb : θ ≤ b) (hb : b < Real.pi) :
+private lemma integral_meanWeight_le {b : ℝ} (h0 : 0 < θ) (hθb : θ ≤ b) (hb : b < Real.pi) :
     ∫ t in θ..b, meanWeight t ≤ 2 * (Real.cos (θ / 2) / Real.sin (θ / 2)) := by
   have hs : ∀ t ∈ Icc θ b, 0 < Real.sin (t / 2) ∧ 0 < Real.cos (t / 2) := fun t ht =>
     sin_cos_half_pos (h0.trans_le ht.1) (ht.2.trans_lt hb)
@@ -89,7 +90,7 @@ lemma integral_meanWeight_le {b : ℝ} (h0 : 0 < θ) (hθb : θ ≤ b) (hb : b <
   linarith
 
 /-- `∫_θ^c t^{-(k+2)} ≤ θ^{-(k+1)} / (k+1)`. -/
-lemma integral_inv_pow_le (k : ℕ) {c : ℝ} (h0 : 0 < θ) (hθc : θ ≤ c) :
+private lemma integral_inv_pow_le (k : ℕ) {c : ℝ} (h0 : 0 < θ) (hθc : θ ≤ c) :
     ∫ t in θ..c, (t ^ (k + 2))⁻¹ ≤ (θ ^ (k + 1))⁻¹ / (k + 1) := by
   have hpos : ∀ t ∈ Icc θ c, 0 < t := fun t ht => h0.trans_le ht.1
   have hd : ∀ t ∈ uIcc θ c,

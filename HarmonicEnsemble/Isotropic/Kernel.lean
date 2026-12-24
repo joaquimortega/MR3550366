@@ -5,8 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Kernel.Projection
-public import HarmonicEnsemble.Kernel.Reproducing
+import HarmonicEnsemble.Kernel.Projection
+import HarmonicEnsemble.Kernel.Reproducing
 public import HarmonicEnsemble.Sphere.CapMeasure
 public import HarmonicEnsemble.Sphere.Harmonics
 
@@ -85,12 +85,6 @@ private theorem one_le_dim (hd : 2 ≤ d) (l : ℕ) :
   rw [one_le_div (by linarith)]
   linarith [Nat.cast_nonneg (α := ℝ) l]
 
-/-- `ℋ_l ⊆ Π_l`. -/
-private theorem mem_polySpace_of_mem_harmonicSpace {l : ℕ} {Q : C(Sph d, ℂ)}
-    (hQ : Q ∈ harmonicSpace d l) : Q ∈ polySpace d l := by
-  rw [polySpace_eq_iSup]
-  exact le_iSup₂_of_le (f := fun j (_ : j ≤ l) ↦ harmonicSpace d j) l le_rfl le_rfl hQ
-
 /-- `Z_l Z_m = δ_{lm} Z_l` as integral operators. -/
 private theorem integral_zk_mul_zk (hd : 2 ≤ d) (l m : ℕ) (x y : Sph d) :
     ∫ z, zk d l x z * zk d m z y ∂normSurface d = if l = m then zk d l x y else 0 := by
@@ -105,8 +99,8 @@ private theorem integral_zk_mul_zk (hd : 2 ≤ d) (l m : ℕ) (x y : Sph d) :
   simp only [hR', ← hQz]
   rcases lt_or_gt_of_ne h with h | h
   · simp only [mul_comm (R _)]
-    exact integral_mul_eq_zero_of_lt hd1 h hQ (mem_polySpace_of_mem_harmonicSpace hR)
-  · exact integral_mul_eq_zero_of_lt hd1 h hR (mem_polySpace_of_mem_harmonicSpace hQ)
+    exact integral_mul_eq_zero_of_lt hd1 h hQ (harmonicSpace_le_polySpace d l hR)
+  · exact integral_mul_eq_zero_of_lt hd1 h hR (harmonicSpace_le_polySpace d m hQ)
 
 /-! ### Sums of zonal harmonics -/
 
@@ -164,12 +158,6 @@ private theorem isProjectionKernel_sum_zk (hd : 2 ≤ d) (s : Finset ℕ) :
 
 /-! ### Invariance under isometries -/
 
-/-- Isometries preserve the scalar product. -/
-private theorem sphInner_sphMap
-    (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (x y : Sph d) :
-    sphInner (sphMap T x) (sphMap T y) = sphInner x y :=
-  T.inner_map_map _ _
-
 /-- `Z_l` is invariant under the isometries. -/
 private theorem zk_sphMap
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (l : ℕ)
@@ -193,7 +181,7 @@ private noncomputable def sphEquiv
 private theorem measurePreserving_sphEquiv
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) :
     MeasurePreserving (sphEquiv T) (normSurface d) (normSurface d) :=
-  (measurePreserving_sphMap T).smul_measure _
+  measurePreserving_sphMap_normSurface T
 
 /-! ### A projection kernel commutes with the zonal harmonics -/
 
@@ -241,7 +229,7 @@ private theorem exists_eq_mul_gegenbauerPoly (hd : 2 ≤ d) {l : ℕ} {f : C(Sph
   have hd1 : 1 ≤ d := by omega
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   obtain ⟨p, hp, hfp⟩ :=
-    exists_polynomial_of_zonal hd1 y (mem_polySpace_of_mem_harmonicSpace hf) hz hr
+    exists_polynomial_of_zonal hd1 y (harmonicSpace_le_polySpace d _ hf) hz hr
   set G := gegenbauerPoly d l with hG
   have hGdeg : G.natDegree ≤ l ∧ G.coeff l ≠ 0 := by
     have hq : (ascPochhammer ℝ l).eval ((d : ℝ) - 1) / (ascPochhammer ℝ l).eval ((d : ℝ) / 2)
@@ -306,8 +294,7 @@ private theorem exists_eq_mul_gegenbauerPoly (hd : 2 ≤ d) {l : ℕ} {f : C(Sph
     have h2 := (integral_eq_zero_iff_of_nonneg
       (f := fun x : Sph d ↦ r.eval (sphInner x y) ^ 2) (fun x ↦ sq_nonneg _)
       ((hcont.pow 2).integrable_of_compactSpace)).1 h1
-    have : (normSurface d).IsOpenPosMeasure :=
-      Measure.isOpenPosMeasure_smul _ (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
+    have := isOpenPosMeasure_normSurface d
     have h3 := ((hcont.pow 2).ae_eq_iff_eq (normSurface d) continuous_const).1 h2
     intro x
     exact pow_eq_zero_iff two_ne_zero |>.1 (congrFun h3 x)

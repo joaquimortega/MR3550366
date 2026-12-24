@@ -12,7 +12,9 @@ public import HarmonicEnsemble.Sphere.Jacobi.Sonin
 # The differential equation of `u`, for all `d ≥ 1`
 
 `u'' + (N² + q) u = 0` with `N = L + d/2`, written with natural powers only: `u² = G v²` and
-`u u' = G v z`, where `v = P_L(cos t)`, `v' = z - W v` and `G' = 2 W G`.
+`u u' = G v z`, where `v = P_L(cos t)`, `v' = z - W v` and `G' = 2 W G`. These functions and their
+derivatives are in `HarmonicEnsemble.Sphere.Jacobi.Sonin`; here are the derivatives of the energy
+`E = G (v² + z²/N²)` and of `G v z`.
 -/
 
 public section
@@ -20,30 +22,6 @@ public section
 open Set
 
 namespace HarmonicEnsemble.JacobiMean
-
-/-- `G = sin(t/2)^{d+1} cos(t/2)^{d-1}`. -/
-@[expose] noncomputable def meanG (d : ℕ) (t : ℝ) : ℝ :=
-  Real.sin (t / 2) ^ (d + 1) * Real.cos (t / 2) ^ (d - 1)
-
-/-- `v = P_L(cos t)`. -/
-@[expose] noncomputable def meanV (d L : ℕ) (t : ℝ) : ℝ := (jacobiPoly d L).eval (Real.cos t)
-
-/-- `W`, the logarithmic derivative of `√G`. -/
-@[expose] noncomputable def meanW (d : ℕ) (t : ℝ) : ℝ :=
-  (((d : ℝ) + 1) / 2 * Real.cos (t / 2) / Real.sin (t / 2) -
-    ((d : ℝ) - 1) / 2 * Real.sin (t / 2) / Real.cos (t / 2)) / 2
-
-/-- `z = u' / √G`. -/
-@[expose] noncomputable def meanZ (d L : ℕ) (t : ℝ) : ℝ :=
-  -Real.sin t * (jacobiPoly d L).derivative.eval (Real.cos t) + meanW d t * meanV d L t
-
-/-- The potential `q` of the equation `u'' + (N² + q) u = 0`. -/
-@[expose] noncomputable def meanQ (d : ℕ) (t : ℝ) : ℝ :=
-  (1 / 4 - ((d : ℝ) / 2) ^ 2) / (4 * Real.sin (t / 2) ^ 2) +
-    (1 / 4 - ((d : ℝ) / 2 - 1) ^ 2) / (4 * Real.cos (t / 2) ^ 2)
-
-/-- `N = L + d/2`. -/
-@[expose] noncomputable def meanN (d L : ℕ) : ℝ := L + (d : ℝ) / 2
 
 /-- The energy `E = u² + u'²/N²`. -/
 @[expose] noncomputable def meanE (d L : ℕ) (t : ℝ) : ℝ :=
@@ -65,78 +43,6 @@ lemma natCast_le_meanN (d L : ℕ) : (L : ℝ) ≤ meanN d L :=
 lemma jacobiU_sq (hd : 1 ≤ d) (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
     jacobiU d L t ^ 2 = meanG d t * meanV d L t ^ 2 :=
   _root_.HarmonicEnsemble.jacobiU_sq hd L h0 hπ
-
-/-- `G' = 2 W G`. -/
-lemma hasDerivAt_meanG (hd : 1 ≤ d) (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :
-    HasDerivAt (meanG d) (2 * meanW d t * meanG d t) t := by
-  obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
-  have hG : meanG (m + 1) = fun t => Real.sin (t / 2) ^ (m + 2) * Real.cos (t / 2) ^ m := by
-    funext t
-    rw [meanG, Nat.add_sub_cancel]
-  rw [hG]
-  refine (((hasDerivAt_sin_half t).pow (m + 2)).mul
-    ((hasDerivAt_cos_half t).pow m)).congr_deriv ?_
-  rcases m with _ | m
-  · simp only [meanW, Pi.pow_apply, pow_zero, mul_one, Nat.cast_zero, zero_mul, mul_zero,
-      add_zero, zero_add]
-    push_cast
-    field_simp
-    ring
-  · simp only [meanW, Pi.pow_apply, show m + 1 + 2 - 1 = m + 2 from rfl, Nat.add_sub_cancel,
-      pow_succ]
-    push_cast
-    field_simp
-    ring
-
-/-- `v' = z - W v`. -/
-lemma hasDerivAt_meanV : HasDerivAt (meanV d L) (meanZ d L t - meanW d t * meanV d L t) t :=
-  (hasDerivAt_eval_cos _ t).congr_deriv (by rw [meanZ, meanV]; ring)
-
-/-- The derivative of `W`. -/
-lemma hasDerivAt_meanW (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :
-    HasDerivAt (meanW d) (-(1 / 4) * (((d : ℝ) + 1) / 2 / Real.sin (t / 2) ^ 2 +
-      ((d : ℝ) - 1) / 2 / Real.cos (t / 2) ^ 2)) t := by
-  refine (((((hasDerivAt_cos_half t).const_mul (((d : ℝ) + 1) / 2)).div
-    (hasDerivAt_sin_half t) hs).sub (((hasDerivAt_sin_half t).const_mul
-    (((d : ℝ) - 1) / 2)).div (hasDerivAt_cos_half t) hk)).div_const 2).congr_deriv ?_
-  have h1 := Real.sin_sq_add_cos_sq (t / 2)
-  field_simp
-  linear_combination (-(4 * ((d : ℝ) + 1) * Real.cos (t / 2) ^ 2) -
-    4 * ((d : ℝ) - 1) * Real.sin (t / 2) ^ 2) * h1
-
-/-- The equation `u'' + (N² + q) u = 0`, written for `z`. -/
-lemma hasDerivAt_meanZ (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :
-    HasDerivAt (meanZ d L) (-meanW d t * meanZ d L t -
-      (meanN d L ^ 2 + meanQ d t) * meanV d L t) t := by
-  set p := jacobiPoly d L with hp
-  have hz : meanZ d L = fun t => -Real.sin t * p.derivative.eval (Real.cos t) +
-      meanW d t * p.eval (Real.cos t) := rfl
-  rw [hz]
-  refine (((Real.hasDerivAt_sin t).neg.mul (hasDerivAt_eval_cos p.derivative t)).add
-    ((hasDerivAt_meanW hs hk).mul (hasDerivAt_eval_cos p t))).congr_deriv ?_
-  obtain ⟨hsin, hcos, h1⟩ := sin_cos_eq_half_angle t
-  have hS : Real.sin t ^ 2 = 1 - Real.cos t ^ 2 := Real.sin_sq t
-  have hwS : 2 * meanW d t * Real.sin t = 1 + (d : ℝ) * Real.cos t := by
-    have h2 : 2 * meanW d t * (2 * Real.sin (t / 2) * Real.cos (t / 2)) =
-        (d + 1) * Real.cos (t / 2) ^ 2 - (d - 1) * Real.sin (t / 2) ^ 2 := by
-      rw [meanW]
-      field_simp
-    rw [hsin, h2, hcos]
-    linear_combination h1
-  have ode := jacobiPoly_ode d L (Real.cos t)
-  rw [← hp] at ode
-  have hpot : meanN d L ^ 2 + meanQ d t = L * (L + d) -
-      (-(1 / 4) * (((d : ℝ) + 1) / 2 / Real.sin (t / 2) ^ 2 +
-        ((d : ℝ) - 1) / 2 / Real.cos (t / 2) ^ 2)) - meanW d t ^ 2 := by
-    have h := potential_identity L d _ _ _ _ hs hk h1 (rfl : ((d : ℝ) + 1) / 2 = _)
-      (rfl : ((d : ℝ) - 1) / 2 = _)
-    rw [meanW, h, meanN, meanQ]
-    field_simp
-    ring
-  rw [hpot]
-  simp only [meanV, ← hp, Pi.neg_apply]
-  linear_combination ode + p.derivative.derivative.eval (Real.cos t) * hS -
-    p.derivative.eval (Real.cos t) * hwS
 
 /-- `E' = -2 q G v z / N²`. -/
 lemma hasDerivAt_meanE (hd : 1 ≤ d) (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :

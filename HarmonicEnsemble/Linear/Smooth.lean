@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Dpp
-public import HarmonicEnsemble.Energy.Harmonic
+import HarmonicEnsemble.Energy.Harmonic
 import HarmonicEnsemble.Linear.Constant
 
 /-!
@@ -148,7 +148,7 @@ theorem sum_variance_coord (hd : 1 ≤ d) (L : ℕ) :
   ring
 
 /-- **Proposition 3**, for the functions of Lipschitz. -/
-theorem variance_linStat_le_of_lipschitz (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧
+private theorem variance_linStat_le_of_lipschitz (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧
     ∀ (M : NNReal) (φ : Sph d → ℝ), LipschitzWith M φ → ∀ L : ℕ, 1 ≤ L →
       variance (linStat φ) (harmonicEnsemble d L) ≤ C * M ^ 2 * (L : ℝ) ^ (d - 1) := by
   obtain ⟨c, C, -, hC, hb⟩ := exists_dimPoly_bounds_pow hd
@@ -260,10 +260,8 @@ private theorem variance_linStat_coord_eq (hd : 1 ≤ d) (L : ℕ) (i j : Fin (d
     simpa [sphMap, EuclideanSpace.inner_single_left] using this
   have hinv : ∀ x y : Sph d, ‖harmonicKernel d L (sphMap T x) (sphMap T y)‖ ^ 2 =
       ‖harmonicKernel d L x y‖ ^ 2 := fun x y ↦ by
-    have : sphInner (sphMap T x) (sphMap T y) = sphInner x y := T.inner_map_map _ _
-    rw [norm_sq_harmonicKernel, norm_sq_harmonicKernel, this]
-  have hmp : MeasurePreserving (sphMap T) (normSurface d) (normSurface d) :=
-    (measurePreserving_sphMap T).smul_measure _
+    rw [norm_sq_harmonicKernel, norm_sq_harmonicKernel, sphInner_sphMap]
+  have hmp := measurePreserving_sphMap_normSurface (d := d) T
   have hmp2 := hmp.prod hmp
   rw [variance_linStat_eq hd L (continuous_coordSph j),
     variance_linStat_eq hd L (continuous_coordSph i)]

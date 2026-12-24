@@ -5,8 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import HarmonicEnsemble.Kernel.Reproducing
-public import HarmonicEnsemble.Special.Gamma
+import HarmonicEnsemble.Kernel.Reproducing
+import HarmonicEnsemble.Special.Gamma
 public import HarmonicEnsemble.Sphere.Dimension
 
 /-!
@@ -57,7 +57,7 @@ theorem dimPoly_div_eval_one (hd : 1 ≤ d) (L : ℕ) :
   field_simp
 
 /-- `ω_{d-1} / ω_d = Γ(d) / (2^{d-1} Γ(d/2)²)`. -/
-theorem sphereArea_div_eq_Gamma (hd : 1 ≤ d) : sphereArea (d - 1) / sphereArea d =
+private theorem sphereArea_div_eq_Gamma (hd : 1 ≤ d) : sphereArea (d - 1) / sphereArea d =
     Real.Gamma d / (2 ^ (d - 1) * Real.Gamma ((d : ℝ) / 2) ^ 2) := by
   have g2 : Real.Gamma ((d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have hs : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'

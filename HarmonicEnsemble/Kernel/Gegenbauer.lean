@@ -60,8 +60,8 @@ theorem eval_one_gegenbauerPoly (hd : 2 ≤ d) (k : ℕ) :
   push_cast
   field_simp
 
-/-- The value at `1` of the Jacobi polynomial, with the rising factorial evaluated. -/
-private theorem eval_one_jacobi_real (α β : ℝ) (k : ℕ) :
+/-- `P_k^{(α,β)}(1) = (α + 1)_k / k!`, as real numbers. -/
+theorem eval_one_jacobi_eq_div (α β : ℝ) (k : ℕ) :
     (Polynomial.jacobi α β k).eval 1 = (ascPochhammer ℝ k).eval (α + 1) / k.factorial := by
   rw [Polynomial.eval_one_jacobi, ← Polynomial.eval_eq_smeval, Rat.smul_def]
   push_cast
@@ -131,7 +131,7 @@ private theorem gegenbauer_eq_jacobi (k : ℕ) : ∀ lam : ℝ, -(1 / 2) < lam �
     have h1 : (Polynomial.gegenbauer lam (k + 1) -
         Polynomial.C c * Polynomial.jacobi (lam - 1 / 2) (lam - 1 / 2) (k + 1)).eval 1 = 0 := by
       rw [Polynomial.eval_sub, Polynomial.eval_C_mul, eval_one_gegenbauer_real,
-        eval_one_jacobi_real, show lam - 1 / 2 + 1 = lam + 1 / 2 by ring, hc]
+        eval_one_jacobi_eq_div, show lam - 1 / 2 + 1 = lam + 1 / 2 by ring, hc]
       rw [div_mul_div_cancel₀ (hpos (k + 1)).ne', sub_self]
     rw [hC, Polynomial.eval_C] at h1
     rw [h1, map_zero, sub_eq_zero] at hC

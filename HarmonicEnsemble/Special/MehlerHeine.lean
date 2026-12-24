@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Special.JacobiIntegral
-public import TauCeti.Analysis.SpecialFunctions.Bessel.J.Basic
+import TauCeti.Analysis.SpecialFunctions.Bessel.J.Basic
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
@@ -56,11 +56,6 @@ theorem besselJ_eq (ν : ℝ) (z : ℂ) :
     rw [← Complex.ofNat_mul_cpow, mul_div_cancel₀ _ two_ne_zero]
   rw [Complex.besselJ_eq_cpow_mul_besselJEntire, besselEntire_eq, h]
   ring
-
-/-- `besselEntire ν` is an entire function. -/
-theorem differentiable_besselEntire (ν : ℝ) : Differentiable ℂ (besselEntire ν) := by
-  rw [funext (besselEntire_eq ν)]
-  exact ((Complex.differentiable_besselJEntire _).comp (differentiable_pow 2)).const_mul _
 
 /-- For `‖w‖ ≤ 1`: `‖sin w - w‖ ≤ ‖w‖³` and `‖sin w‖ ≤ 2 ‖w‖`. -/
 private lemma norm_sin_le_two_mul {w : ℂ} (hw : ‖w‖ ≤ 1) :

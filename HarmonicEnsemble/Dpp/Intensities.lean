@@ -6,9 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Kernel.Projection
-public import HarmonicEnsemble.Zonal
 public import TauCeti.Probability.Determinantal.LinearStatistic
-import TauCeti.Data.Fin.Tuple.Embedding
 
 /-!
 # The determinantal process of a projection kernel and its joint intensities

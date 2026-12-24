@@ -256,18 +256,6 @@ private theorem minRieszEnergy_of_le_one (d : ℕ) (s : ℝ) {n : ℕ} (hn : n �
     exact absurd (Subsingleton.elim j i) (Finset.mem_filter.1 hj).2
   simp only [minRieszEnergy, h, Real.iInf_const_zero]
 
-/-- The minimal energy `ℰ(s, n)` increases with `n`. -/
-theorem minRieszEnergy_mono (hd : 1 ≤ d) (s : ℝ) :
-    Monotone (minRieszEnergy d s) := by
-  refine monotone_nat_of_le_succ fun n ↦ ?_
-  rcases le_or_gt n 1 with hn | hn
-  · rw [minRieszEnergy_of_le_one d s hn]
-    exact minRieszEnergy_nonneg d s _
-  have h := minRieszEnergy_step hd s n hn
-  have h0 := minRieszEnergy_nonneg d s (n + 1)
-  refine le_of_mul_le_mul_left (h.trans ?_) (by positivity : (0 : ℝ) < n + 1)
-  exact mul_le_mul_of_nonneg_right (by linarith) h0
-
 /-- `ℰ(s, n) / (n (n - 1))` increases with `n`. -/
 theorem minRieszEnergy_mul_le (hd : 1 ≤ d) (s : ℝ) {m n : ℕ} (hmn : m ≤ n) :
     (n : ℝ) * (n - 1) * minRieszEnergy d s m ≤ (m : ℝ) * (m - 1) * minRieszEnergy d s n := by

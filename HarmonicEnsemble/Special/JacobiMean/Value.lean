@@ -23,7 +23,7 @@ namespace HarmonicEnsemble.JacobiMean
 variable {d L : ℕ} {t : ℝ}
 
 /-- `∫₀^π u² ≤ 1/(2L)`, by the log-convexity of `Γ`. -/
-lemma integral_jacobiU_sq_le (hd : 1 ≤ d) (hL : 1 ≤ L) :
+private lemma integral_jacobiU_sq_le (hd : 1 ≤ d) (hL : 1 ≤ L) :
     ∫ θ in (0 : ℝ)..Real.pi, jacobiU d L θ ^ 2 ≤ 1 / (2 * L) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
@@ -51,7 +51,7 @@ lemma integral_jacobiU_sq_le (hd : 1 ≤ d) (hL : 1 ≤ L) :
   exact div_le_div_of_nonneg_right ((div_le_one (mul_pos h1 h2)).2 hconv) (by positivity)
 
 /-- `∫_{1/L}^{π-1/L} h(m(t)) dt = 2 ∫_{1/L}^{π/2} h`. -/
-lemma integral_comp_meanDist (hL : 2 ≤ L) {h : ℝ → ℝ}
+private lemma integral_comp_meanDist (hL : 2 ≤ L) {h : ℝ → ℝ}
     (hh : ContinuousOn h (Icc (1 / (L : ℝ)) (Real.pi / 2))) :
     ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), h (meanDist t) =
       2 * ∫ t in (1 / (L : ℝ))..(Real.pi / 2), h t := by
@@ -92,7 +92,7 @@ lemma log_pi_div_two_mul_le (hL : 2 ≤ L) : Real.log (Real.pi / 2 * L) ≤ 2 * 
   rwa [Real.log_pow, Nat.cast_ofNat] at h
 
 /-- `∫_I 1/m ≤ 4 log L`. -/
-lemma integral_inv_meanDist_le (hL : 2 ≤ L) :
+private lemma integral_inv_meanDist_le (hL : 2 ≤ L) :
     ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), (meanDist t)⁻¹ ≤ 4 * Real.log L := by
   obtain ⟨h1, _⟩ := one_div_natCast_mem hL
   rw [integral_comp_meanDist hL (h := fun t => t⁻¹)
@@ -101,7 +101,7 @@ lemma integral_inv_meanDist_le (hL : 2 ≤ L) :
   linarith [log_pi_div_two_mul_le hL]
 
 /-- `∫_I 1/m² ≤ 2 L`. -/
-lemma integral_inv_meanDist_sq_le (hL : 2 ≤ L) :
+private lemma integral_inv_meanDist_sq_le (hL : 2 ≤ L) :
     ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), (meanDist t ^ 2)⁻¹ ≤ 2 * L := by
   have hpi := Real.pi_gt_three
   obtain ⟨h1, h2⟩ := one_div_natCast_mem hL
