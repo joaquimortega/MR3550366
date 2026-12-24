@@ -15,6 +15,8 @@ namespace Asymptotics
 end Asymptotics
 namespace Complex
 end Complex
+namespace ComplexOrder
+end ComplexOrder
 namespace ContDiff
 end ContDiff
 namespace ENNReal
@@ -41,6 +43,8 @@ namespace ProbabilityTheory
 end ProbabilityTheory
 namespace Set
 end Set
+namespace TauCeti
+end TauCeti
 namespace Topology
 end Topology
 
@@ -374,7 +378,9 @@ public section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
-open scoped ENNReal
+open scoped ENNReal ComplexOrder
+
+open TauCeti
 
 namespace HarmonicEnsemble
 
@@ -609,7 +615,7 @@ section
 
 public section
 
-open MeasureTheory Set Filter Topology
+open MeasureTheory Set Filter Topology Module
 
 namespace HarmonicEnsemble
 
@@ -681,7 +687,9 @@ public section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
-open scoped ENNReal
+open scoped ENNReal ComplexOrder
+
+open TauCeti
 
 namespace HarmonicEnsemble
 
@@ -770,7 +778,7 @@ section
 
 public section
 
-open MeasureTheory Set Filter Topology Module
+open MeasureTheory Set Filter Topology Module Polynomial
 
 namespace HarmonicEnsemble
 
@@ -872,13 +880,17 @@ theorem contEnergy_eq_beta (hd : 1 ≤ d) {s : ℝ} (hs : s < d) : contEnergy d 
       ProbabilityTheory.beta (((d : ℝ) - 2) / 2 + 1) (((d : ℝ) - 2) / 2 + 1 - s / 2) := by
   sorry
 
+/-- Formula (11): `V_log(𝕊^d)` is the derivative of `V_s(𝕊^d)` at `s = 0`. -/
+theorem hasDerivAt_contEnergy (hd : 1 ≤ d) : HasDerivAt (contEnergy d) (contLogEnergy d) 0 := by
+  sorry
+
 /-- The continuous logarithmic energy. -/
 theorem contLogEnergy_eq (hd : 1 ≤ d) :
     contLogEnergy d = 1 / 2 * (Real.digamma d - Real.digamma ((d : ℝ) / 2)) - Real.log 2 := by
   sorry
 
-/-- Formula (11): `V_log(𝕊^d)` is the derivative of `V_s(𝕊^d)` at `s = 0`. -/
-theorem hasDerivAt_contEnergy (hd : 1 ≤ d) : HasDerivAt (contEnergy d) (contLogEnergy d) 0 := by
+/-- The continuous logarithmic energy of the circle is `0`. -/
+theorem contLogEnergy_one : contLogEnergy 1 = 0 := by
   sorry
 
 end HarmonicEnsemble
@@ -903,7 +915,7 @@ namespace HarmonicEnsemble
 variable {d : ℕ}
 
 /-- **Lemma 4**, the lower bound. It holds for `0 ≤ s ≤ 2`. -/
-theorem le_eval_one_sub_jacobiPoly (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
+theorem le_eval_one_sub_jacobiPoly (d L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
     1 - (L ^ 2 + L * d) / (d + 2) * s ≤
       (jacobiPoly d L).eval (1 - s) / (jacobiPoly d L).eval 1 := by
   sorry
@@ -915,7 +927,7 @@ theorem eval_one_sub_jacobiPoly_le (hd : 1 ≤ d) (L : ℕ) : ∃ k₀ : ℝ, 0 
   sorry
 
 /-- **Lemma 4**, last part, the upper bound. -/
-theorem one_sub_sq_jacobiPoly_le (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
+theorem one_sub_sq_jacobiPoly_le (d L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
     1 - (jacobiPoly d L).eval (1 - s) ^ 2 / (jacobiPoly d L).eval 1 ^ 2 ≤
       2 * (L ^ 2 + L * d) / (d + 2) * s := by
   sorry
@@ -1153,6 +1165,10 @@ theorem isLittleO_integral_logEnergy (hd : 1 ≤ d) :
 theorem constLog_two : constLog 2 = 1 / 2 + Real.log 2 - Real.eulerMascheroniConstant := by
   sorry
 
+/-- **Corollary 3** for `d = 1`: `C_1 = 1 - γ`. -/
+theorem constLog_one : constLog 1 = 1 - Real.eulerMascheroniConstant := by
+  sorry
+
 end HarmonicEnsemble
 
 end
@@ -1219,6 +1235,8 @@ public section
 
 open MeasureTheory Set Filter Topology
 
+open scoped ENNReal
+
 namespace HarmonicEnsemble
 
 variable {d n : ℕ}
@@ -1228,6 +1246,12 @@ theorem IsIsotropicCoeff.isProjectionKernel (hd : 2 ≤ d) {a : ℕ →₀ ℝ}
     (ha : IsIsotropicCoeff d n a) :
     IsProjectionKernel (isotropicKernel d a) ∧ HasTrace (isotropicKernel d a) n := by
   sorry
+
+namespace IsIsotropicKernel
+
+variable {K : Sph d → Sph d → ℂ}
+
+end IsIsotropicKernel
 
 /-- An isotropic projection kernel with trace `n` has the form (13), with (14) and (15). -/
 theorem IsProjectionKernel.exists_isIsotropicCoeff (hd : 2 ≤ d) {K : Sph d → Sph d → ℂ}
@@ -1265,10 +1289,11 @@ namespace HarmonicEnsemble
 
 variable {d n : ℕ}
 
-/-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel. -/
+/-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel, for
+all `s < d`. -/
 theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → ℂ}
     (hK : IsProjectionKernel K) (hn : HasTrace K n) {g : ℝ → ℂ}
-    (hg : ∀ x y, K x y = g (sphInner x y)) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
+    (hg : ∀ x y, K x y = g (sphInner x y)) {s : ℝ} (hsd : s < d) :
     ∫ x, rieszEnergy s x ∂dppMeasure K n = contEnergy d s * (n : ℝ) ^ 2 -
       sphereArea (d - 1) / (sphereArea d * 2 ^ (s / 2)) * ∫ t in Ioo (-1 : ℝ) 1,
         ‖g t‖ ^ 2 * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) / (1 - t) ^ (s / 2) := by
@@ -1462,6 +1487,13 @@ namespace HarmonicEnsemble
 
 variable {d : ℕ}
 
+/-- The sum of the variances of the coordinate functions, exactly. -/
+theorem sum_variance_coord (hd : 1 ≤ d) (L : ℕ) :
+    ∑ i, variance (linStat fun u : Sph d ↦ (u : EuclideanSpace ℝ (Fin (d + 1))) i)
+        (harmonicEnsemble d L) =
+      dimPoly d L * (d : ℝ) / (2 * L + d) := by
+  sorry
+
 /-- **Proposition 3**, first part: `Var(𝒳(φ)) ≲ L^{d-1}` for `φ ∈ 𝒞¹(𝕊^d)`. -/
 theorem variance_linStat_le (hd : 1 ≤ d) {φ : Sph d → ℝ}
     (hφ : ContMDiff (𝓡 d) 𝓘(ℝ, ℝ) 1 φ) : ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 1 ≤ L →
@@ -1613,15 +1645,6 @@ theorem tendsto_integral_jacobiPoly_sq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
         (√Real.pi * Real.Gamma (1 + s / 2) * Real.Gamma (1 + (s + d) / 2)))) := by
   sorry
 
-/-- **Proposition 6**, second equality: the integral of the tables. -/
-theorem integral_besselJ_sq_div {s : ℝ} (hs : 0 < s) (hsd : s < d) :
-    2 ^ (s / 2 + d) *
-        ∫ x in Ioi (0 : ℝ), (Complex.besselJ ((d : ℝ) / 2 : ℝ) x).re ^ 2 / x ^ (1 + s) =
-      2 ^ (s / 2 - 1) * Real.Gamma ((d - s) / 2) /
-        (Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) *
-          genHypergeometric [((d : ℝ) - s) / 2, ((d : ℝ) + 1) / 2] [(d : ℝ) + 1] 1 := by
-  sorry
-
 /-- **Proposition 6**, third equality. -/
 theorem genHypergeometric_besselJ_eq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     2 ^ (s / 2 - 1) * Real.Gamma ((d - s) / 2) /
@@ -1629,6 +1652,15 @@ theorem genHypergeometric_besselJ_eq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
           genHypergeometric [((d : ℝ) - s) / 2, ((d : ℝ) + 1) / 2] [(d : ℝ) + 1] 1 =
       2 ^ (d + s / 2 - 1) * (Real.Gamma ((d - s) / 2) * Real.Gamma ((1 + s) / 2)) /
         (√Real.pi * Real.Gamma (1 + s / 2) * Real.Gamma (1 + (s + d) / 2)) := by
+  sorry
+
+/-- **Proposition 6**, second equality: the integral of the tables. -/
+theorem integral_besselJ_sq_div {s : ℝ} (hs : 0 < s) (hsd : s < d) :
+    2 ^ (s / 2 + d) *
+        ∫ x in Ioi (0 : ℝ), (Complex.besselJ ((d : ℝ) / 2 : ℝ) x).re ^ 2 / x ^ (1 + s) =
+      2 ^ (s / 2 - 1) * Real.Gamma ((d - s) / 2) /
+        (Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) *
+          genHypergeometric [((d : ℝ) - s) / 2, ((d : ℝ) + 1) / 2] [(d : ℝ) + 1] 1 := by
   sorry
 
 end HarmonicEnsemble
