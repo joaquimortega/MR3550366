@@ -24,3 +24,10 @@ Tau Ceti has the theory for a finite orthonormal system: `Probability/Determinan
 `1+(e^t-1)p ≤ exp(p(e^t-1))` is not enough; use `log 𝔼e^{t(B-p)} ≤ t²p(1-p)` for a Bernoulli variable, `|t| ≤ 1`: `𝔼e^{tY} ≤ 1+𝔼(e^{tY}-1-tY) ≤ 1+t²𝔼Y²` as `|tY| ≤ 1`
 (`Real.abs_exp_sub_one_sub_id_le`). So `𝔼e^{t(n_A-𝔼n_A)} ≤ exp(t²∑p_i(1-p_i))`, and `∑p_i(1-p_i) = tr G - tr G² = Var n_A` (derivative, or (34)).
 Markov (`measure_ge_le_exp_mul_mgf`) for `±t`.
+
+## Implementation notes
+* Everything is in `Dpp.lean`; `Count` and `SecondMoment` of Tau Ceti are not used.
+* `0 ≤ G ≤ 1` is proved by writing the matrices of `A` and of `Aᶜ` as Gram matrices (`Matrix.posSemidef_gram`), their sum being `1`.
+* `∑p_i(1-p_i) = Var n_A` is obtained from `variance_sum_apply_determinantalEnsemble` (referee rv3, C1), not by differentiation.
+* Corollary 1 for the Riesz energy is the particular case of a lemma for every measurable nonnegative function of two points.
+* NOTEBOOK: the last part of Corollary 1 needs `g(s₀) < ∞` for some `s₀ > 0` (already in the statement `hasDerivAt_integral_rieszEnergy`); the paper does not say it.
