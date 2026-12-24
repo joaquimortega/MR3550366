@@ -10,7 +10,7 @@ The harmonic ensemble is the determinantal point process in the sphere `𝕊^d` 
 
 ## What is proved
 
-@@STATUS@@
+All the numbered results of the paper, with complete proofs: no `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`, and **no result of the literature as a hypothesis**. The results that the paper quotes and uses are proved too: the existence of the process and its joint intensities, the reproducing kernels, the integral transforms of the tables, the formulas of Mehler–Heine, the bounds of Szegő, and the argument of Beck for the discrepancy. The constant of Theorem 4 and the hypotheses of Proposition 4 are corrected, see below.
 
 | Paper | Lean (namespace `HarmonicEnsemble`) |
 |---|---|
@@ -60,7 +60,10 @@ The harmonic ensemble is the determinantal point process in the sphere `𝕊^d` 
 
 ## Checks
 
-@@CHECKS@@
+- `lake build HarmonicEnsemble`: no `sorry`, no warning with the Mathlib standard linter set. `#lint`: @@LINT@@.
+- The 84 main theorems use only the axioms `propext`, `Classical.choice`, `Quot.sound`.
+- `lake comparator` accepts the 84 theorems ([`comparator/last_run.log`](comparator/last_run.log)): their statements are those of [`HarmonicEnsembleChallenge.lean`](HarmonicEnsembleChallenge.lean), which imports only Mathlib, and the kernel accepts the proofs.
+- The definitions, the statements and the proof documents were reviewed by three independent agents before the implementation, and the final statements and texts by a fourth one ([`reviews/`](reviews)).
 
 ## Building
 
