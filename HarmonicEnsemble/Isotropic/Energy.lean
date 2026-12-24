@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Dpp
+public import HarmonicEnsemble.Energy.Basic
 public import HarmonicEnsemble.Isotropic.Kernel
 public import HarmonicEnsemble.Special.ContinuousEnergy
 public import HarmonicEnsemble.Special.JacobiIntegral
@@ -41,39 +42,10 @@ private theorem exists_measurable_eq (hd : 1 ≤ d) {K : Sph d → Sph d → ℂ
     (hK : Measurable (Function.uncurry K)) {g : ℝ → ℂ} (hg : ∀ x y, K x y = g (sphInner x y)) :
     ∃ g' : ℝ → ℂ, Measurable g' ∧ ∀ x y, K x y = g' (sphInner x y) := by
   obtain ⟨e⟩ := nonempty_sph d
-  obtain ⟨f, ⟨he, hf, hef⟩, -⟩ := exists_isONPair hd e e
-  set τ : ℝ → ℝ := fun t ↦ (projIcc (-1 : ℝ) 1 (by norm_num) t : ℝ) with hτ
-  have hτc : Continuous τ := continuous_subtypeVal.comp continuous_projIcc
-  set v : ℝ → EuclideanSpace ℝ (Fin (d + 1)) := fun t ↦
-    τ t • (e : EuclideanSpace ℝ (Fin (d + 1))) + √(1 - τ t ^ 2) • f with hv
-  have hτ1 : ∀ t, τ t ^ 2 ≤ 1 := fun t ↦ by
-    have := (projIcc (-1 : ℝ) 1 (by norm_num) t).property
-    exact (sq_le_one_iff_abs_le_one _).2 (abs_le.2 this)
-  have hvn : ∀ t, ‖v t‖ = 1 := fun t ↦ by
-    have h : ‖v t‖ ^ 2 = 1 := by
-      rw [hv, norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, hef, norm_smul,
-        norm_smul, he, hf, mul_pow, mul_pow, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs,
-        Real.sq_sqrt (sub_nonneg.2 (hτ1 t))]
-      ring
-    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h
-  set γ : ℝ → Sph d := fun t ↦ ⟨v t, mem_sphere_zero_iff_norm.2 (hvn t)⟩
-  have hγ : Continuous γ := by
-    refine Continuous.subtype_mk ?_ _
-    exact (hτc.smul continuous_const).add
-      ((continuous_const.sub (hτc.pow 2)).sqrt.smul continuous_const)
+  obtain ⟨γ, hγ, hγe⟩ := exists_continuous_sphInner_eq hd e
   refine ⟨fun t ↦ K (γ t) e, hK.comp (hγ.measurable.prodMk measurable_const), fun x y ↦ ?_⟩
-  have hinner : sphInner (γ (sphInner x y)) e = sphInner x y := by
-    have h1 : τ (sphInner x y) = sphInner x y := by
-      rw [hτ]
-      exact congrArg Subtype.val (projIcc_of_mem _ (sphInner_mem_Icc x y))
-    change inner ℝ (v (sphInner x y)) (e : EuclideanSpace ℝ (Fin (d + 1))) = sphInner x y
-    rw [hv]
-    dsimp only
-    rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
-      he, real_inner_comm, hef, h1]
-    ring
   change K x y = K (γ (sphInner x y)) e
-  rw [hg, hg, hinner]
+  rw [hg, hg, hγe _ (sphInner_mem_Icc x y)]
 
 /-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel, for
 all `s < d`. -/
@@ -86,11 +58,7 @@ theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → �
   obtain ⟨e⟩ := nonempty_sph d
   set μ := normSurface d
   obtain ⟨g', hg'm, hg'⟩ := exists_measurable_eq hd hK.measurable hg
-  have hdiag : ∀ x, K x x = n := fun x ↦ by
-    have h : ∀ x, K x x = g 1 := fun x ↦ by rw [hg, sphInner_self]
-    have h2 := hn.2
-    simp only [h, integral_const, probReal_univ, one_smul] at h2
-    rw [h, h2]
+  have hdiag : ∀ x, K x x = n := hn.apply_self_of_zonal hg
   have hbound : ∀ x y, ‖K x y‖ ^ 2 ≤ (n : ℝ) ^ 2 := fun x y ↦ by
     have h := hK.norm_sq_le x y
     rwa [hdiag, hdiag, Complex.natCast_re, ← sq] at h
@@ -123,21 +91,8 @@ theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → �
     congr 1
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
     have h1t : 0 < 1 - t := by linarith [ht.2]
-    obtain ⟨y, hy⟩ : ∃ y : Sph d, sphInner y e = t := by
-      obtain ⟨f, ⟨he, hf, hef⟩, -⟩ := exists_isONPair hd e e
-      have ht2 : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-      have h : ‖t • (e : EuclideanSpace ℝ (Fin (d + 1))) + √(1 - t ^ 2) • f‖ ^ 2 = 1 := by
-        rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, hef, norm_smul,
-          norm_smul, he, hf, mul_pow, mul_pow, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs,
-          Real.sq_sqrt ht2]
-        ring
-      refine ⟨⟨_, mem_sphere_zero_iff_norm.2
-        ((pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h)⟩, ?_⟩
-      change inner ℝ (t • (e : EuclideanSpace ℝ (Fin (d + 1))) + √(1 - t ^ 2) • f)
-        (e : EuclideanSpace ℝ (Fin (d + 1))) = t
-      rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
-        he, real_inner_comm, hef]
-      ring
+    obtain ⟨γ, -, hγ⟩ := exists_continuous_sphInner_eq hd e
+    obtain ⟨y, hy⟩ : ∃ y : Sph d, sphInner y e = t := ⟨γ t, hγ t (Ioo_subset_Icc_self ht)⟩
     have hgg : g' t = g t := by rw [← hy, ← hg', hg]
     have h2 : F t = 1 / (2 : ℝ) ^ (s / 2) / (1 - t) ^ (s / 2) := by
       rw [hF]
@@ -160,19 +115,8 @@ theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → �
 /-- `(x - i)_i = (-1)^i (1 - x)_i`. -/
 private theorem ascPochhammer_eval_sub_natCast (x : ℝ) (i : ℕ) :
     (ascPochhammer ℝ i).eval (x - i) = (-1) ^ i * (ascPochhammer ℝ i).eval (1 - x) := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    have h : (ascPochhammer ℝ (i + 1)).eval (x - (i + 1 : ℕ)) =
-        (x - (i + 1 : ℕ)) * (ascPochhammer ℝ i).eval (x - i) := by
-      rw [ascPochhammer_succ_left, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_comp,
-        Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-      congr 2
-      push_cast
-      ring
-    rw [h, ih, ascPochhammer_succ_eval, pow_succ]
-    push_cast
-    ring
+  rw [← neg_sub, ascPochhammer_eval_neg_eq_descPochhammer, descPochhammer_eval_eq_ascPochhammer,
+    sub_sub_cancel_left, neg_add_eq_sub]
 
 /-- `(x - i)_j (1 - x - j)_i = (x)_j (1 - x)_i`. -/
 private theorem ascPochhammer_eval_shift (x : ℝ) (i j : ℕ) :
@@ -243,12 +187,10 @@ theorem integral_gegenbauerPoly_mul_div (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) (h
   have hG : ∀ (x : ℝ), 0 < x → ∀ m : ℕ,
       Real.Gamma (x + m) = (ascPochhammer ℝ m).eval x * Real.Gamma x := fun x hx m ↦
     Gamma_add_natCast (fun i h ↦ by
-      have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
       linarith) m
   have hd1' : (0 : ℝ) < (d : ℝ) - 1 := by linarith
   have hds : (0 : ℝ) < (d - s) / 2 := by linarith
   have hdsj : (0 : ℝ) < d - s / 2 + j := by
-    have : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     linarith
   have hs2 : (0 : ℝ) < s / 2 := by linarith
   have hd2 : (0 : ℝ) < (d : ℝ) / 2 := by linarith
@@ -346,7 +288,6 @@ theorem contEnergy_two (hd : 3 ≤ d) :
       rw [eq_div_iff (by linarith : (d : ℝ) / 2 - 1 ≠ 0), ← hdup, h2]
       ring
     have hy : (2 : ℝ) ^ (2 - (d : ℝ)) ≠ 0 := (Real.rpow_pos_of_pos two_pos _).ne'
-    have : (d : ℝ) / 2 - 1 ≠ 0 := by linarith
     rw [h1, mul_assoc x, key, eq_div_of_mul_eq hy h3, hx]
     rw [show (2 : ℝ) * d - 4 = 4 * (d / 2 - 1) by ring]
     field_simp
@@ -364,9 +305,11 @@ private theorem choose_rec (hd : 2 ≤ d) (m : ℕ) :
   push_cast at h'
   linear_combination (-1 : ℝ) * h'
 
+/-- `Q_{k,j}` is symmetric in `k, j`. -/
 private theorem integralQ_comm (d k j : ℕ) : integralQ d k j = integralQ d j k := by
   simp only [integralQ, mul_comm ((gegenbauerPoly d k).eval _)]
 
+/-- `Q_{k,j}` as an integral for the Jacobi measure. -/
 private theorem integralQ_eq_jacobiMeasure (d k j : ℕ) : integralQ d k j =
     ∫ t, (gegenbauerPoly d k * gegenbauerPoly d j).eval t
       ∂Polynomial.jacobiMeasure ((d : ℝ) / 2 - 2) ((d : ℝ) / 2 - 1) := by
@@ -415,7 +358,6 @@ private theorem integral_one_sub_mul_gegenbauer (hd : 3 ≤ d) (m j : ℕ) :
   split_ifs
   · have h3 : (d : ℝ) - 2 ≠ 0 := by linarith
     have h6 : (2 : ℝ) * m + d - 1 ≠ 0 := by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
       exact (show (0 : ℝ) < 2 * m + d - 1 by linarith).ne'
     rw [show sphereArea (d - 1) / sphereArea d * ((d - 2) / (2 * m + d - 1) *
           ((d + m - 2).choose m : ℝ) * integralQ d 0 0) =
@@ -483,7 +425,6 @@ private theorem integralQ_add_two (hd : 3 ≤ d) (m j : ℕ) :
       push_cast
       ring
     have h4 : (2 : ℝ) * m + d + 1 ≠ 0 := by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
       exact (show (0 : ℝ) < 2 * m + d + 1 by linarith).ne'
     rw [h3]
     field_simp
@@ -587,6 +528,26 @@ theorem sum_sum_min (s : Finset ℕ) (x B : ℕ → ℝ) :
       Finset.sum_empty]
     ring
 
+/-- `energySum` as a double sum over any set containing the support. -/
+theorem energySum_eq_sum_sum (a : ℕ →₀ ℝ) {s : Finset ℕ} (hs : a.support ⊆ s) :
+    energySum d a = ∑ k ∈ s, ∑ j ∈ s,
+      a k * a j * ((d + min k j - 2).choose (min k j) : ℝ) := by
+  have h := sum_sum_min a.support (fun k ↦ a k) (fun m ↦ ((d + m - 2).choose m : ℝ))
+  rw [energySum, ← h]
+  have h0 : ∀ k ∉ a.support, a k = 0 := fun k hk ↦ Finsupp.notMem_support_iff.1 hk
+  refine Finset.sum_subset_zero_on_sdiff hs (fun k hk ↦ ?_) fun k _ ↦ ?_
+  · exact Finset.sum_eq_zero fun j _ ↦ by rw [h0 k (Finset.mem_sdiff.1 hk).2]; ring
+  · exact Finset.sum_subset hs fun j _ hj ↦ by rw [h0 j hj]; ring
+
+/-- `energySum` for the coefficients of the harmonic kernel. -/
+private theorem energySum_harmonicCoeff (hd : 2 ≤ d) (L : ℕ) :
+    energySum d (harmonicCoeff d L) = ∑ k ∈ Finset.range (L + 1), ∑ j ∈ Finset.range (L + 1),
+      (2 * (k : ℝ) + d - 1) / (d - 1) * ((2 * (j : ℝ) + d - 1) / (d - 1)) *
+        ((d + min k j - 2).choose (min k j) : ℝ) := by
+  rw [energySum_eq_sum_sum _ (support_harmonicCoeff hd L).subset]
+  exact Finset.sum_congr rfl fun k hk ↦ Finset.sum_congr rfl fun j hj ↦ by
+    rw [harmonicCoeff_of_mem d hk, harmonicCoeff_of_mem d hj]
+
 /-- **Theorem 6.** The expected energy for `s = 2` and `d ≥ 3`. -/
 theorem integral_rieszEnergy_two (hd : 3 ≤ d) {a : ℕ →₀ ℝ} (ha : IsIsotropicCoeff d n a) :
     ∫ x, rieszEnergy 2 x ∂dppMeasure (isotropicKernel d a) n =
@@ -654,26 +615,18 @@ theorem integral_rieszEnergy_two_harmonicEnsemble (hd : 3 ≤ d) (L : ℕ) :
         ((2 * l + d - 1) / (d - 1) +
           2 * ∑ j ∈ Finset.Icc (l + 1) L, (2 * (j : ℝ) + d - 1) / (d - 1))) := by
   have hd2 : 2 ≤ d := by omega
-  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   rw [harmonicEnsemble, ← isotropicKernel_harmonicCoeff hd2,
     integral_rieszEnergy_two hd (isIsotropicCoeff_harmonicCoeff hd2 L), energySum]
-  have hv : ∀ l ∈ Finset.range (L + 1), harmonicCoeff d L l = (2 * l + d - 1) / (d - 1) :=
-    fun l hl ↦ by rw [harmonicCoeff, Finsupp.indicator_of_mem hl]
-  have hs : (harmonicCoeff d L).support = Finset.range (L + 1) := by
-    refine Finset.Subset.antisymm (Finsupp.support_indicator_subset _ _) fun l hl ↦ ?_
-    have : (0 : ℝ) ≤ l := Nat.cast_nonneg l
-    rw [Finsupp.mem_support_iff, hv l hl]
-    exact (div_pos (by linarith) (by linarith)).ne'
-  rw [hs]
+  rw [support_harmonicCoeff hd2]
   congr 2
   refine Finset.sum_congr rfl fun l hl ↦ ?_
   have hf : (Finset.range (L + 1)).filter (fun j ↦ l < j) = Finset.Icc (l + 1) L := by
     ext j
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
     omega
-  rw [hv l hl, hf]
+  rw [harmonicCoeff_of_mem d hl, hf]
   congr 3
-  refine Finset.sum_congr rfl fun j hj ↦ hv j ?_
+  refine Finset.sum_congr rfl fun j hj ↦ harmonicCoeff_of_mem d ?_
   rw [Finset.mem_range]
   have := (Finset.mem_Icc.1 hj).2
   omega
@@ -818,7 +771,6 @@ private theorem tendsto_sum_sum_min (hd : 3 ≤ d) :
     rw [one_pow, mul_one] at h
     refine h.congr' ?_
     filter_upwards [eventually_ne_atTop 0] with n hn
-    have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
     rw [div_pow]
     field_simp
   refine tendsto_div_pow_of_increment d (by simp) ?_
@@ -851,29 +803,14 @@ theorem isLittleO_integral_rieszEnergy_two (hd : 3 ≤ d) :
   set D : ℝ := 4 / ((d + 2) * (d - 1)) * ((d.factorial : ℝ) / 2) ^ (2 / (d : ℝ)) with hD
   have hE : ∀ L, ∫ x, rieszEnergy 2 x ∂harmonicEnsemble d L =
       contEnergy d 2 * ((dimPoly d L : ℝ) ^ 2 - S L) := fun L ↦ by
-    have hv : ∀ l ∈ Finset.range (L + 1), harmonicCoeff d L l = c l :=
-      fun l hl ↦ by rw [harmonicCoeff, Finsupp.indicator_of_mem hl]
-    have hs : (harmonicCoeff d L).support = Finset.range (L + 1) := by
-      refine Finset.Subset.antisymm (Finsupp.support_indicator_subset _ _) fun l hl ↦ ?_
-      have : (0 : ℝ) ≤ l := Nat.cast_nonneg l
-      rw [Finsupp.mem_support_iff, hv l hl]
-      exact (div_pos (by linarith) (by linarith)).ne'
     rw [harmonicEnsemble, ← isotropicKernel_harmonicCoeff hd2,
-      integral_rieszEnergy_two hd (isIsotropicCoeff_harmonicCoeff hd2 L), energySum, hs, hS]
-    dsimp only
-    rw [sum_sum_min (Finset.range (L + 1)) c fun m ↦ ((d + m - 2).choose m : ℝ)]
-    congr 2
-    refine Finset.sum_congr rfl fun l hl ↦ ?_
-    rw [hv l hl, Finset.sum_congr rfl fun j hj ↦ hv j (Finset.mem_filter.1 hj).1]
+      integral_rieszEnergy_two hd (isIsotropicCoeff_harmonicCoeff hd2 L),
+      energySum_harmonicCoeff hd2]
   have hS1 : Tendsto (fun L : ℕ ↦ S L / ((L : ℝ) + 1) ^ (d + 2)) atTop (𝓝 A) := by
     refine ((tendsto_add_atTop_iff_nat 1).2 (tendsto_sum_sum_min hd)).congr fun L ↦ ?_
     simp only [hS, hc, Nat.cast_add, Nat.cast_one]
   have hr : Tendsto (fun L : ℕ ↦ ((L : ℝ) + 1) / L) atTop (𝓝 1) := by
-    have h := (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).const_add 1
-    rw [add_zero] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_ne_atTop 0] with n hn
-    rw [add_div, div_self (Nat.cast_ne_zero.2 hn)]
+    simpa using (tendsto_natCast_div_add_atTop (1 : ℝ)).inv₀ one_ne_zero
   have h2f : (0 : ℝ) < 2 / d.factorial := by positivity
   have hπ := (tendsto_dimPoly_div_pow (d := d) hd1).rpow_const (p := p) (Or.inl h2f.ne')
   have hlim : Tendsto (fun L : ℕ ↦ S L / (dimPoly d L : ℝ) ^ p) atTop

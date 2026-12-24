@@ -8,6 +8,7 @@ module
 public import HarmonicEnsemble.Defs
 public import HarmonicEnsemble.Dpp
 public import HarmonicEnsemble.Energy.Asymptotic
+public import HarmonicEnsemble.Energy.Basic
 public import HarmonicEnsemble.Energy.Harmonic
 public import HarmonicEnsemble.Energy.Logarithmic
 public import HarmonicEnsemble.Energy.Singular

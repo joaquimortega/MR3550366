@@ -43,36 +43,39 @@ variable {d n : ℕ}
 private noncomputable def zk (d l : ℕ) (x y : Sph d) : ℂ :=
   (((2 * l + d - 1) / (d - 1) * (gegenbauerPoly d l).eval (sphInner x y) : ℝ) : ℂ)
 
+/-- `Z_l` is the reproducing kernel of `ℋ_l`. -/
 private theorem isReproducingKernel_zk (hd : 2 ≤ d) (l : ℕ) :
     IsReproducingKernel (harmonicSpace d l) (zk d l) :=
   (isReproducingKernel_harmonicSpace_iff hd l).2 rfl
 
+/-- `Z_l` is symmetric. -/
 private theorem zk_comm (l : ℕ) (x y : Sph d) : zk d l x y = zk d l y x := by
   rw [zk, zk, sphInner_comm]
 
+/-- `Z_l` is continuous. -/
 private theorem continuous_zk (l : ℕ) : Continuous (Function.uncurry (zk d l)) :=
   Complex.continuous_ofReal.comp
     (continuous_const.mul ((gegenbauerPoly d l).continuous.comp continuous_sphInner))
 
+/-- `Z_l(·, y)` is continuous. -/
 private theorem continuous_zk_left (l : ℕ) (y : Sph d) : Continuous fun x ↦ zk d l x y :=
   (continuous_zk l).comp (Continuous.prodMk_left y)
 
+/-- `Z_l(x, ·)` is continuous. -/
 private theorem continuous_zk_right (l : ℕ) (x : Sph d) : Continuous (zk d l x) :=
   (continuous_zk l).comp (Continuous.prodMk_right x)
 
+/-- `Z_l(x, x)` is the dimension of `ℋ_l`, in the form `(2l+d-1)/(d-1) binom(d+l-2, l)`. -/
 private theorem zk_self (hd : 2 ≤ d) (l : ℕ) (x : Sph d) :
     zk d l x x = (((2 * l + d - 1) / (d - 1) * ((d + l - 2).choose l : ℝ) : ℝ) : ℂ) := by
   rw [zk, sphInner_self, eval_one_gegenbauerPoly hd]
 
-private theorem integrable_of_continuous {F : Sph d → ℂ} (hF : Continuous F) :
-    Integrable F (normSurface d) :=
-  hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-private theorem coeff_pos (hd : 2 ≤ d) (l : ℕ) : (0 : ℝ) < (2 * l + d - 1) / (d - 1) := by
+/-- The coefficients `(2l+d-1)/(d-1)` of the zonal harmonics are positive. -/
+theorem isotropicCoeff_pos (hd : 2 ≤ d) (l : ℕ) : (0 : ℝ) < (2 * l + d - 1) / (d - 1) := by
   have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ l := Nat.cast_nonneg l
   exact div_pos (by linarith) (by linarith)
 
+/-- `Z_l(x, x) ≥ 1`. -/
 private theorem one_le_dim (hd : 2 ≤ d) (l : ℕ) :
     (1 : ℝ) ≤ (2 * l + d - 1) / (d - 1) * ((d + l - 2).choose l : ℝ) := by
   have h2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
@@ -82,11 +85,13 @@ private theorem one_le_dim (hd : 2 ≤ d) (l : ℕ) :
   rw [one_le_div (by linarith)]
   linarith [Nat.cast_nonneg (α := ℝ) l]
 
+/-- `ℋ_l ⊆ Π_l`. -/
 private theorem mem_polySpace_of_mem_harmonicSpace {l : ℕ} {Q : C(Sph d, ℂ)}
     (hQ : Q ∈ harmonicSpace d l) : Q ∈ polySpace d l := by
   rw [polySpace_eq_iSup]
   exact le_iSup₂_of_le (f := fun j (_ : j ≤ l) ↦ harmonicSpace d j) l le_rfl le_rfl hQ
 
+/-- `Z_l Z_m = δ_{lm} Z_l` as integral operators. -/
 private theorem integral_zk_mul_zk (hd : 2 ≤ d) (l m : ℕ) (x y : Sph d) :
     ∫ z, zk d l x z * zk d m z y ∂normSurface d = if l = m then zk d l x y else 0 := by
   have hd1 : 1 ≤ d := by omega
@@ -109,6 +114,7 @@ private theorem integral_zk_mul_zk (hd : 2 ≤ d) (l m : ℕ) (x y : Sph d) :
 private noncomputable def coeffOn (d : ℕ) (s : Finset ℕ) : ℕ →₀ ℝ :=
   Finsupp.indicator s fun k _ ↦ (2 * (k : ℝ) + d - 1) / (d - 1)
 
+/-- A sum over the coefficients `coeffOn d s` is a sum over `s`. -/
 private theorem sum_coeffOn (s : Finset ℕ) (f : ℕ → ℝ) :
     (coeffOn d s).sum (fun k c ↦ c * f k) = ∑ k ∈ s, (2 * (k : ℝ) + d - 1) / (d - 1) * f k := by
   rw [coeffOn, Finsupp.sum_of_support_subset _ (Finsupp.support_indicator_subset _ _) _
@@ -116,11 +122,13 @@ private theorem sum_coeffOn (s : Finset ℕ) (f : ℕ → ℝ) :
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [Finsupp.indicator_of_mem hk]
 
+/-- The kernel with coefficients `coeffOn d s` is `∑_{k ∈ s} Z_k`. -/
 private theorem isotropicKernel_coeffOn (s : Finset ℕ) (x y : Sph d) :
     isotropicKernel d (coeffOn d s) x y = ∑ k ∈ s, zk d k x y := by
   rw [isotropicKernel, isotropicFun, sum_coeffOn]
   simp only [zk, Complex.ofReal_sum]
 
+/-- `coeffOn d s` satisfies (14) and (15) if the dimensions of `ℋ_k`, `k ∈ s`, add up to `n`. -/
 private theorem isIsotropicCoeff_coeffOn (s : Finset ℕ)
     (h : ∑ k ∈ s, (2 * (k : ℝ) + d - 1) / (d - 1) * ((d + k - 2).choose k : ℝ) = n) :
     IsIsotropicCoeff d n (coeffOn d s) := by
@@ -129,17 +137,19 @@ private theorem isIsotropicCoeff_coeffOn (s : Finset ℕ)
   · exact Or.inr (by rw [coeffOn, Finsupp.indicator_of_mem hk])
   · exact Or.inl (by rw [coeffOn, Finsupp.indicator_of_notMem hk])
 
+/-- `∑_{k ∈ s} Z_k` is reproducing. -/
 private theorem integral_sum_zk_mul_sum_zk (hd : 2 ≤ d) (s : Finset ℕ) (x y : Sph d) :
     ∫ z, (∑ k ∈ s, zk d k x z) * (∑ k ∈ s, zk d k z y) ∂normSurface d =
       ∑ k ∈ s, zk d k x y := by
   have hint : ∀ k l, Integrable (fun z ↦ zk d k x z * zk d l z y) (normSurface d) := fun k l ↦
-    integrable_of_continuous ((continuous_zk_right k x).mul (continuous_zk_left l y))
+    ((continuous_zk_right k x).mul (continuous_zk_left l y)).integrable_of_compactSpace
   simp only [Finset.sum_mul_sum]
   rw [integral_finsetSum _ fun k _ ↦ integrable_finsetSum _ fun l _ ↦ hint k l]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [integral_finsetSum _ fun l _ ↦ hint k l]
   simp only [integral_zk_mul_zk hd, Finset.sum_ite_eq, hk, ite_true]
 
+/-- `∑_{k ∈ s} Z_k` is a projection kernel. -/
 private theorem isProjectionKernel_sum_zk (hd : 2 ≤ d) (s : Finset ℕ) :
     IsProjectionKernel fun x y : Sph d ↦ ∑ k ∈ s, zk d k x y := by
   have hc : Continuous (Function.uncurry fun x y : Sph d ↦ ∑ k ∈ s, zk d k x y) :=
@@ -154,11 +164,13 @@ private theorem isProjectionKernel_sum_zk (hd : 2 ≤ d) (s : Finset ℕ) :
 
 /-! ### Invariance under isometries -/
 
+/-- Isometries preserve the scalar product. -/
 private theorem sphInner_sphMap
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (x y : Sph d) :
     sphInner (sphMap T x) (sphMap T y) = sphInner x y :=
   T.inner_map_map _ _
 
+/-- `Z_l` is invariant under the isometries. -/
 private theorem zk_sphMap
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (l : ℕ)
     (x y : Sph d) : zk d l (sphMap T x) (sphMap T y) = zk d l x y := by
@@ -177,6 +189,7 @@ private noncomputable def sphEquiv
   measurable_invFun := (show Continuous (sphMap T.symm) from
     Continuous.subtype_mk (T.symm.continuous.comp continuous_subtypeVal) _).measurable
 
+/-- The isometries preserve the normalized surface measure. -/
 private theorem measurePreserving_sphEquiv
     (T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1))) :
     MeasurePreserving (sphEquiv T) (normSurface d) (normSurface d) :=
@@ -271,7 +284,7 @@ private theorem exists_eq_mul_gegenbauerPoly (hd : 2 ≤ d) {l : ℕ} {f : C(Sph
       rfl
     obtain ⟨Q, hQ, hQz⟩ := (isReproducingKernel_zk hd (m + 1)).2.1 y
     set a : ℝ := (2 * ((m + 1 : ℕ) : ℝ) + d - 1) / (d - 1) with ha
-    have ha0 : a ≠ 0 := (coeff_pos hd (m + 1)).ne'
+    have ha0 : a ≠ 0 := (isotropicCoeff_pos hd (m + 1)).ne'
     have hRH : f - ((c / a : ℝ) : ℂ) • Q = R := by
       ext x
       rw [sub_apply, smul_apply, smul_eq_mul, hfp, hQz, hRr', zk,
@@ -292,7 +305,7 @@ private theorem exists_eq_mul_gegenbauerPoly (hd : 2 ≤ d) {l : ℕ} {f : C(Sph
       r.continuous.comp (continuous_sphInner.comp (Continuous.prodMk_left y))
     have h2 := (integral_eq_zero_iff_of_nonneg
       (f := fun x : Sph d ↦ r.eval (sphInner x y) ^ 2) (fun x ↦ sq_nonneg _)
-      ((hcont.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).1 h1
+      ((hcont.pow 2).integrable_of_compactSpace)).1 h1
     have : (normSurface d).IsOpenPosMeasure :=
       Measure.isOpenPosMeasure_smul _ (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
     have h3 := ((hcont.pow 2).ae_eq_iff_eq (normSurface d) continuous_const).1 h2
@@ -390,8 +403,21 @@ private theorem ae_eq_zero_of_forall_polySpace {F : Sph d → ℂ} (hF : MemLp F
 @[expose] noncomputable def harmonicCoeff (d L : ℕ) : ℕ →₀ ℝ :=
   Finsupp.indicator (Finset.range (L + 1)) fun k _ ↦ (2 * (k : ℝ) + d - 1) / (d - 1)
 
+/-- `harmonicCoeff d L` is `coeffOn d {0, …, L}`. -/
 private theorem harmonicCoeff_eq_coeffOn (d L : ℕ) :
     harmonicCoeff d L = coeffOn d (Finset.range (L + 1)) := rfl
+
+/-- `a_k = (2k+d-1)/(d-1)` for the harmonic kernel and `k ≤ L`. -/
+theorem harmonicCoeff_of_mem (d : ℕ) {L k : ℕ} (hk : k ∈ Finset.range (L + 1)) :
+    harmonicCoeff d L k = (2 * k + d - 1) / (d - 1) := by
+  rw [harmonicCoeff, Finsupp.indicator_of_mem hk]
+
+/-- The coefficients of the harmonic kernel are supported on `{0, …, L}`. -/
+theorem support_harmonicCoeff (hd : 2 ≤ d) (L : ℕ) :
+    (harmonicCoeff d L).support = Finset.range (L + 1) := by
+  refine Finset.Subset.antisymm (Finsupp.support_indicator_subset _ _) fun k hk ↦ ?_
+  rw [Finsupp.mem_support_iff, harmonicCoeff_of_mem d hk]
+  exact (isotropicCoeff_pos hd k).ne'
 
 /-- The coefficients of the harmonic kernel satisfy (14) and (15) with `n = π_L`. -/
 theorem isIsotropicCoeff_harmonicCoeff (hd : 2 ≤ d) (L : ℕ) :
@@ -447,20 +473,24 @@ namespace IsIsotropicKernel
 
 variable {K : Sph d → Sph d → ℂ}
 
+/-- `K` is real. -/
 private theorem conj_eq (hK : IsIsotropicKernel n K) (x y : Sph d) :
     (starRingEnd ℂ) (K x y) = K x y := by
   rw [hK.proj.conj_apply, hK.comm]
 
+/-- `|K| ≤ n`. -/
 private theorem norm_le (hK : IsIsotropicKernel n K) (x y : Sph d) : ‖K x y‖ ≤ n := by
   have h := hK.proj.norm_sq_le x y
   rw [hK.diag, hK.diag, Complex.natCast_re, ← sq] at h
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (Nat.cast_nonneg n) two_ne_zero).1 h
 
+/-- `K(x, ·) F` is integrable for continuous `F`. -/
 private theorem integrable_mul (hK : IsIsotropicKernel n K) (x : Sph d) {F : Sph d → ℂ}
     (hF : Continuous F) : Integrable (fun z ↦ K x z * F z) (normSurface d) :=
   ((hK.proj.memLp x).integrable one_le_two).mul_of_top_left
     (hF.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
 
+/-- `F K(·, x)` is integrable for continuous `F`. -/
 private theorem integrable_mul' (hK : IsIsotropicKernel n K) (x : Sph d) {F : Sph d → ℂ}
     (hF : Continuous F) : Integrable (fun z ↦ F z * K z x) (normSurface d) := by
   simpa only [hK.comm _ x, mul_comm (F _)] using hK.integrable_mul x hF
@@ -512,7 +542,7 @@ private theorem exists_integral_eq (hd : 2 ≤ d) (hK : IsIsotropicKernel n K) (
     refine ⟨c / ((2 * l + d - 1) / (d - 1)), fun x ↦ ?_⟩
     rw [← hfS, hc, zk, ← Complex.ofReal_mul]
     congr 1
-    have := (coeff_pos hd l).ne'
+    have := (isotropicCoeff_pos hd l).ne'
     generalize (2 * (l : ℝ) + d - 1) / (d - 1) = a at this ⊢
     field_simp
   choose c hc using key
@@ -603,7 +633,7 @@ private theorem card_le (hd : 2 ≤ d) (hK : IsIsotropicKernel n K) (s : Finset 
       (hK.proj.memLp e).integrable_mul (hK.proj.memLp e)
     have i2 := hK.integrable_mul e hPc
     have i3 : Integrable (fun z ↦ P z * P z) (normSurface d) :=
-      (hPc.mul hPc).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      (hPc.mul hPc).integrable_of_compactSpace
     simp only [e1]
     have i4 : Integrable (fun z ↦ K e z * K e z - K e z * P z) (normSurface d) := i1.sub i2
     have i5 : Integrable (fun z ↦ K e z * P z - P z * P z) (normSurface d) := i2.sub i3
@@ -656,16 +686,14 @@ private theorem exists_eq_sum (hd : 2 ≤ d) (hK : IsIsotropicKernel n K) :
     intro x w l
     have hPZ : ∫ z, P x z * zk d l z w ∂normSurface d = c l * zk d l x w := by
       have hi : ∀ m, Integrable (fun z ↦ zk d m x z * zk d l z w) (normSurface d) := fun m ↦
-        ((continuous_zk_right m x).mul (continuous_zk_left l w)).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _)
+        ((continuous_zk_right m x).mul (continuous_zk_left l w)).integrable_of_compactSpace
       simp only [hP, Finset.sum_mul]
       rw [integral_finsetSum _ fun m _ ↦ hi m]
       simp only [integral_zk_mul_zk hd, Finset.sum_ite_eq', hmem]
       rcases h01 l with h | h <;> simp [h]
     simp only [hR, sub_mul]
     have i1 : Integrable (fun z ↦ P x z * zk d l z w) (normSurface d) :=
-      ((hPc x).mul (continuous_zk_left l w)).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _)
+      ((hPc x).mul (continuous_zk_left l w)).integrable_of_compactSpace
     rw [integral_sub (hK.integrable_mul x (continuous_zk_left l w)) i1, hPZ, hc l, sub_self]
   have hR0 : R x =ᵐ[normSurface d] 0 :=
     ae_eq_zero_of_forall_polySpace (hRmemLp x) (hRreal x) fun L Q hQ ↦
@@ -690,7 +718,7 @@ private theorem exists_eq_sum (hd : 2 ≤ d) (hK : IsIsotropicKernel n K) :
     have i2 := hK.integrable_mul x (hPc' y)
     have i3 := hK.integrable_mul' y (hPc x)
     have i4 : Integrable (fun z ↦ P x z * P z y) (normSurface d) :=
-      ((hPc x).mul (hPc' y)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      ((hPc x).mul (hPc' y)).integrable_of_compactSpace
     have e1 : ∀ z, R x z * R z y =
         (K x z * K z y - K x z * P z y) - (P x z * K z y - P x z * P z y) := fun z ↦ by
       simp only [hR]
@@ -707,17 +735,21 @@ private theorem exists_eq_sum (hd : 2 ≤ d) (hK : IsIsotropicKernel n K) :
 
 end IsIsotropicKernel
 
+/-- A projection kernel with trace `n` that only depends on `⟨x, y⟩` is `n` on the diagonal. -/
+theorem HasTrace.apply_self_of_zonal {K : Sph d → Sph d → ℂ} (hn : HasTrace K n) {g : ℝ → ℂ}
+    (hg : ∀ x y, K x y = g (sphInner x y)) (x : Sph d) : K x x = n := by
+  have h : ∀ x, K x x = g 1 := fun x ↦ by rw [hg, sphInner_self]
+  have h2 := hn.2
+  simp only [h, integral_const, probReal_univ, one_smul] at h2
+  rw [h, h2]
+
 /-- An isotropic projection kernel with trace `n` has the form (13), with (14) and (15). -/
 theorem IsProjectionKernel.exists_isIsotropicCoeff (hd : 2 ≤ d) {K : Sph d → Sph d → ℂ}
     (hK : IsProjectionKernel K) (hn : HasTrace K n) {g : ℝ → ℂ}
     (hg : ∀ x y, K x y = g (sphInner x y)) :
     ∃ a : ℕ →₀ ℝ, IsIsotropicCoeff d n a ∧ K = isotropicKernel d a := by
   obtain ⟨e⟩ := nonempty_sph d
-  have hdiag : ∀ x, K x x = n := fun x ↦ by
-    have h : ∀ x, K x x = g 1 := fun x ↦ by rw [hg, sphInner_self]
-    have h2 := hn.2
-    simp only [h, integral_const, probReal_univ, one_smul] at h2
-    rw [h, h2]
+  have hdiag : ∀ x, K x x = n := hn.apply_self_of_zonal hg
   have hiso : IsIsotropicKernel n K :=
     { proj := hK
       trace := hn

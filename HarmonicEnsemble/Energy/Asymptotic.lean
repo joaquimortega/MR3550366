@@ -47,7 +47,6 @@ private theorem constRiesz_eq (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (hsd : s < d
       (1 / (2 / d.factorial) ^ (s / d)) *
       (Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s) /
         (Real.Gamma (1 + s / 2) * Real.Gamma (1 + (d + s) / 2))) := by
-  have : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
   have hd2 : (0 : ℝ) < d / 2 := by linarith
   have hf : (0 : ℝ) < d.factorial := Nat.cast_pos.2 (Nat.factorial_pos d)
   have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
@@ -68,9 +67,6 @@ private theorem constRiesz_eq (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (hsd : s < d
     show (d : ℝ) / 2 + 1 = 1 + d / 2 by ring, show 1 + (s + (d : ℝ)) / 2 = 1 + (d + s) / 2 by ring,
     h2, h1]
   have h3 := (Real.Gamma_pos_of_pos hd2).ne'
-  have := (Real.Gamma_pos_of_pos (by linarith : (0 : ℝ) < d - s / 2)).ne'
-  have := (Real.Gamma_pos_of_pos (by linarith : (0 : ℝ) < 1 + s / 2)).ne'
-  have := (Real.Gamma_pos_of_pos (by linarith : (0 : ℝ) < 1 + (d + s) / 2)).ne'
   have h7 : (d.factorial : ℝ) ^ (s / d) ≠ 0 := (Real.rpow_pos_of_pos hf _).ne'
   have h8 : (2 : ℝ) ^ (s / d) ≠ 0 := (Real.rpow_pos_of_pos two_pos _).ne'
   field_simp
@@ -83,9 +79,7 @@ private theorem tendsto_energy_quotient (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (h
       ((dimPoly d L : ℝ) / (jacobiPoly d L).eval 1 ^ 2) *
       (constL s d L / (dimPoly d L : ℝ) ^ (s / d)) * hypF d L s) atTop
       (𝓝 (constRiesz s d)) := by
-  have : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
   have hd0 : (0 : ℝ) < d := by linarith
-  have : 0 < Real.Gamma ((d : ℝ) / 2 + 1) := Real.Gamma_pos_of_pos (by positivity)
   have hf : (0 : ℝ) < 2 / d.factorial := by positivity
   have hπ := tendsto_dimPoly_div_pow hd
   have hP : Tendsto (fun L : ℕ ↦ (jacobiPoly d L).eval 1 / (L : ℝ) ^ ((d : ℝ) / 2)) atTop
@@ -171,9 +165,11 @@ private theorem rieszEnergy_nonneg {n : ℕ} (s : ℝ) (x : Fin n → Sph d) : 0
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
     inv_nonneg.2 (Real.rpow_nonneg dist_nonneg s)
 
+/-- The minimal energy is nonnegative. -/
 private theorem minRieszEnergy_nonneg (d : ℕ) (s : ℝ) (n : ℕ) : 0 ≤ minRieszEnergy d s n :=
   Real.iInf_nonneg fun x ↦ rieszEnergy_nonneg s x.val
 
+/-- The minimal energy is at most the energy of any configuration of distinct points. -/
 private theorem minRieszEnergy_le {n : ℕ} (s : ℝ) {x : Fin n → Sph d}
     (hx : Function.Injective x) : minRieszEnergy d s n ≤ rieszEnergy s x :=
   ciInf_le ⟨0, by rintro _ ⟨y, rfl⟩; exact rieszEnergy_nonneg s y.val⟩
@@ -186,7 +182,7 @@ private theorem nonempty_injective (hd : 1 ≤ d) (n : ℕ) :
     have h1 : (1 : Cardinal) < Module.rank ℝ (EuclideanSpace ℝ (Fin (d + 1))) := by
       rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
       exact_mod_cast Nat.succ_lt_succ hd
-    obtain ⟨v⟩ : Nonempty (Sph d) := (NormedSpace.sphere_nonempty.2 zero_le_one).to_subtype
+    obtain ⟨v⟩ := nonempty_sph d
     refine Set.infinite_coe_iff.2 ((isPreconnected_sphere h1 _ _).infinite_of_nontrivial ?_)
     refine ⟨v, v.property, -v, by simp, fun h ↦ ?_⟩
     exact ne_neg_of_mem_unit_sphere ℝ v (Subtype.ext h)
@@ -268,7 +264,6 @@ theorem minRieszEnergy_mono (hd : 1 ≤ d) (s : ℝ) :
   · rw [minRieszEnergy_of_le_one d s hn]
     exact minRieszEnergy_nonneg d s _
   have h := minRieszEnergy_step hd s n hn
-  have : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have h0 := minRieszEnergy_nonneg d s (n + 1)
   refine le_of_mul_le_mul_left (h.trans ?_) (by positivity : (0 : ℝ) < n + 1)
   exact mul_le_mul_of_nonneg_right (by linarith) h0
@@ -309,13 +304,8 @@ private theorem exists_dimPoly_ge (hd : 1 ≤ d) :
     ∃ l : ℕ → ℕ, (∀ n, n ≤ dimPoly d (l n)) ∧ Tendsto l atTop atTop ∧
       Tendsto (fun n : ℕ ↦ (dimPoly d (l n) : ℝ) / n) atTop (𝓝 1) := by
   have hex : ∀ n : ℕ, ∃ L, n ≤ dimPoly d L := fun n ↦ by
-    obtain ⟨c, C, hc, -, h⟩ := exists_dimPoly_bounds hd
-    obtain ⟨L, hL⟩ := exists_nat_ge ((n : ℝ) / c)
-    refine ⟨L, Nat.cast_le.1 (le_trans ?_ (h L).1)⟩
-    rw [div_le_iff₀' hc] at hL
-    refine hL.trans (mul_le_mul_of_nonneg_left ?_ hc.le)
-    exact (le_add_of_nonneg_right zero_le_one).trans
-      (le_self_pow₀ (le_add_of_nonneg_left (Nat.cast_nonneg L)) (by omega))
+    obtain ⟨L, hL⟩ := ((tendsto_dimPoly_atTop hd).eventually_ge_atTop (n : ℝ)).exists
+    exact ⟨L, Nat.cast_le.1 hL⟩
   set l : ℕ → ℕ := fun n ↦ Nat.find (hex n)
   have hspec : ∀ n, n ≤ dimPoly d (l n) := fun n ↦ Nat.find_spec (hex n)
   have hltop : Tendsto l atTop atTop := by
@@ -326,13 +316,7 @@ private theorem exists_dimPoly_ge (hd : 1 ≤ d) :
   refine ⟨l, hspec, hltop, ?_⟩
   have hratio : Tendsto (fun L : ℕ ↦ (dimPoly d (L + 1) : ℝ) / dimPoly d L) atTop (𝓝 1) := by
     have h : Tendsto (fun L : ℕ ↦ ((L + 1 : ℕ) : ℝ) / L) atTop (𝓝 1) := by
-      have h1 := (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).const_add 1
-      rw [add_zero] at h1
-      refine h1.congr' ?_
-      filter_upwards [eventually_gt_atTop 0] with L hL
-      have : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hL.ne'
-      push_cast
-      field_simp
+      simpa using (tendsto_natCast_div_add_atTop (1 : ℝ)).inv₀ one_ne_zero
     simpa using tendsto_dimPoly_div hd one_pos h
   have hpred : Tendsto (fun n ↦ l n - 1) atTop atTop :=
     (tendsto_sub_atTop_nat 1).comp hltop

@@ -39,28 +39,35 @@ variable {d : ℕ}
 @[expose] noncomputable def constVar (d : ℕ) : ℝ :=
   4 / (2 ^ d * Real.pi * Real.Gamma ((d : ℝ) / 2) ^ 2)
 
+/-- The constant of Proposition 2 is nonnegative. -/
+private theorem constVar_nonneg (d : ℕ) : 0 ≤ constVar d := by
+  unfold constVar
+  positivity
+
+/-- `log (L θ) ≤ log π + log L` for `θ ≤ π`. -/
+private theorem log_mul_le_log_pi_add {L θ : ℝ} (hL : 0 < L) (hθ0 : 0 < θ) (hθ : θ ≤ Real.pi) :
+    Real.log (L * θ) ≤ Real.log Real.pi + Real.log L := by
+  rw [← Real.log_mul Real.pi_pos.ne' hL.ne', mul_comm Real.pi]
+  exact Real.log_le_log (mul_pos hL hθ0) (mul_le_mul_of_nonneg_left hθ hL.le)
+
 /-! ### The variance as a double integral -/
 
 /-- `Var(n_A) = ∫_A ∫_{Aᶜ} |K_L(x, y)|²`. -/
 private theorem variance_cap_eq (hd : 1 ≤ d) (L : ℕ) {A : Set (Sph d)} (hA : MeasurableSet A) :
     variance (countIn A) (harmonicEnsemble d L) =
       ∫ x in A, ∫ y in Aᶜ, ‖harmonicKernel d L x y‖ ^ 2 ∂normSurface d ∂normSurface d := by
-  have : NeZero d := ⟨by omega⟩
   unfold harmonicEnsemble
   rw [variance_countIn_dppMeasure (isProjectionKernel_harmonicKernel hd L)
     (hasTrace_harmonicKernel d L) hA]
-  have hc : Continuous fun p : Sph d × Sph d ↦ ‖harmonicKernel d L p.1 p.2‖ ^ 2 :=
-    (continuous_harmonicKernel d L).norm.pow 2
-  exact setIntegral_prod _ (hc.integrable_of_hasCompactSupport (.of_compactSpace _)).integrableOn
+  exact setIntegral_prod _
+    (continuous_norm_sq_harmonicKernel d L).integrable_of_compactSpace.integrableOn
 
 /-- `Var(n_A) ≤ 𝔼 n_A = π_L μ(A)`. -/
 private theorem variance_cap_le_mul (hd : 1 ≤ d) (L : ℕ) {A : Set (Sph d)}
     (hA : MeasurableSet A) :
     variance (countIn A) (harmonicEnsemble d L) ≤ dimPoly d L * (normSurface d).real A := by
-  have : NeZero d := ⟨by omega⟩
   have hK := isProjectionKernel_harmonicKernel hd L
-  have hc : Continuous fun p : Sph d × Sph d ↦ ‖harmonicKernel d L p.1 p.2‖ ^ 2 :=
-    (continuous_harmonicKernel d L).norm.pow 2
+  have hc := continuous_norm_sq_harmonicKernel d L
   -- `∫ |K(x, y)|² dμ(y) = K(x, x) = π_L`
   have htot (x : Sph d) : ∫ y, ‖harmonicKernel d L x y‖ ^ 2 ∂normSurface d = dimPoly d L := by
     have h := hK.integral_mul x x
@@ -77,8 +84,7 @@ private theorem variance_cap_le_mul (hd : 1 ≤ d) (L : ℕ) {A : Set (Sph d)}
           (.of_forall fun x ↦ integral_nonneg fun y ↦ sq_nonneg _) (integrable_const _) ?_
         refine .of_forall fun x ↦ (htot x) ▸ setIntegral_le_integral ?_
           (.of_forall fun y ↦ sq_nonneg _)
-        exact (hc.comp (Continuous.prodMk_right x)).integrable_of_hasCompactSupport
-          (.of_compactSpace _)
+        exact (hc.comp (Continuous.prodMk_right x)).integrable_of_compactSpace
     _ = dimPoly d L * (normSurface d).real A := by
         rw [setIntegral_const, smul_eq_mul, mul_comm]
 
@@ -88,11 +94,13 @@ private theorem variance_cap_le_mul (hd : 1 ≤ d) (L : ℕ) {A : Set (Sph d)}
 private noncomputable def radialTail (d L : ℕ) (ρ : ℝ) : ℝ :=
   ∫ t in ρ..Real.pi, (jacobiPoly d L).eval (Real.cos t) ^ 2 * Real.sin t ^ (d - 1)
 
+/-- The integrand of `radialTail` is continuous. -/
 private theorem continuous_radialIntegrand (d L : ℕ) :
     Continuous fun t ↦ (jacobiPoly d L).eval (Real.cos t) ^ 2 * Real.sin t ^ (d - 1) :=
   (((jacobiPoly d L).continuous.comp Real.continuous_cos).pow 2).mul
     (Real.continuous_sin.pow _)
 
+/-- `I(ρ)` is continuous in `ρ`. -/
 private theorem continuous_radialTail (d L : ℕ) : Continuous (radialTail d L) := by
   have h : radialTail d L = fun ρ ↦ -∫ t in Real.pi..ρ,
       (jacobiPoly d L).eval (Real.cos t) ^ 2 * Real.sin t ^ (d - 1) :=
@@ -101,10 +109,12 @@ private theorem continuous_radialTail (d L : ℕ) : Continuous (radialTail d L) 
   exact (intervalIntegral.continuous_primitive
     (fun a b ↦ (continuous_radialIntegrand d L).intervalIntegrable a b) _).neg
 
+/-- The integrand of `radialTail` is nonnegative on `[0, π]`. -/
 private theorem radialIntegrand_nonneg (d L : ℕ) {t : ℝ} (ht : t ∈ Icc 0 Real.pi) :
     0 ≤ (jacobiPoly d L).eval (Real.cos t) ^ 2 * Real.sin t ^ (d - 1) :=
   mul_nonneg (sq_nonneg _) (pow_nonneg (Real.sin_nonneg_of_mem_Icc ht) _)
 
+/-- `I(ρ) ≥ 0` for `0 ≤ ρ ≤ π`. -/
 private theorem radialTail_nonneg (d L : ℕ) {ρ : ℝ} (h0 : 0 ≤ ρ) (hπ : ρ ≤ Real.pi) :
     0 ≤ radialTail d L ρ :=
   intervalIntegral.integral_nonneg hπ fun _ ht ↦
@@ -155,7 +165,6 @@ private theorem variance_cap_le_radial (hd : 1 ≤ d) (L : ℕ) (z : Sph d) {θ 
         ∫ η in (0 : ℝ)..θ, radialTail d L (θ - η) * Real.sin η ^ (d - 1) := by
   set B : ℝ := (dimPoly d L : ℝ) / (jacobiPoly d L).eval 1
   set κ : ℝ := sphereArea (d - 1) / sphereArea d with hκ
-  have : NeZero d := ⟨by omega⟩
   have hA : MeasurableSet (cap z θ) := (isOpen_cap z θ).measurableSet
   set g : ℝ → ℝ := (Iio θ).indicator fun η ↦ B ^ 2 * κ * radialTail d L (θ - η) with hg
   have hgm : Measurable g := (continuous_const.mul ((continuous_radialTail d L).comp
@@ -230,6 +239,7 @@ private theorem radialIntegrand_eq (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (h0 : 0 < 
   have := hs.ne'
   field_simp
 
+/-- `∫_a^b P_L(cos ϑ)² sin^{d-1} ϑ = 2^{d-1} ∫_a^b u² / sin²(ϑ/2)`. -/
 private theorem radialTail_eq_integral_jacobiU (hd : 1 ≤ d) (L : ℕ) {a b : ℝ} (ha : 0 < a)
     (hab : a ≤ b) (hb : b ≤ Real.pi) :
     ∫ t in a..b, (jacobiPoly d L).eval (Real.cos t) ^ 2 * Real.sin t ^ (d - 1) =
@@ -297,6 +307,7 @@ private noncomputable def tailBound (C : ℝ) (L : ℕ) (ρ : ℝ) : ℝ :=
   2 / (Real.pi * L) * ρ⁻¹ + C * (1 / (L : ℝ) ^ 2 * (ρ ^ 2)⁻¹ +
     Real.log L / (L : ℝ) ^ 2 * ρ⁻¹ + 1 / (L : ℝ) ^ 2)
 
+/-- `I(ρ) ≤ 2^{d-1} G(ρ)` for `1/L ≤ ρ ≤ π`, where `G` is `tailBound`. -/
 private theorem radialTail_le (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 2 ≤ L →
     ∀ ρ ∈ Icc (1 / (L : ℝ)) Real.pi, radialTail d L ρ ≤ 2 ^ (d - 1) * tailBound C L ρ := by
   obtain ⟨C₁, hC₁, hF⟩ := integral_jacobiU_sq_div_sin_sq_le hd
@@ -305,7 +316,6 @@ private theorem radialTail_le (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ L : �
   have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hL0 : (0 : ℝ) < L := by linarith
   have hρ0 : 0 < ρ := (one_div_pos.2 hL0).trans_le hρ.1
-  have : 0 ≤ Real.log L := Real.log_nonneg (by linarith)
   have hinv : 1 / (L : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos hL'
   have hpi := Real.pi_gt_three
   have hcot2 : 1 / (Real.pi * L) * (Real.cos (ρ / 2) / Real.sin (ρ / 2)) ≤
@@ -394,9 +404,7 @@ private theorem integral_tailBound_le {C : ℝ} (hC : 0 ≤ C) : ∃ C' : ℝ, 0
     rw [h]
     norm_num [zpow_neg_one]
     ring
-  have hlogle : Real.log (L * θ) ≤ Real.log Real.pi + Real.log L := by
-    rw [← Real.log_mul Real.pi_pos.ne' hL0.ne', mul_comm Real.pi]
-    exact Real.log_le_log (mul_pos hL0 hθ0) (mul_le_mul_of_nonneg_left hθ.2 hL0.le)
+  have hlogle := log_mul_le_log_pi_add hL0 hθ0 hθ.2
   have hsq : Real.log L * Real.log L ≤ 4 * L := by
     have h : Real.log L ≤ 2 * √L := by
       have h := Real.log_le_self (Real.sqrt_nonneg (L : ℝ))
@@ -437,7 +445,6 @@ private theorem integral_tailBound_le {C : ℝ} (hC : 0 ≤ C) : ∃ C' : ℝ, 0
       C * (1 + (4 + Real.log Real.pi) + Real.pi) / L := by ring
   have e5 : (C * (1 + (4 + Real.log Real.pi) + Real.pi) + 1) / (L : ℝ) =
       C * (1 + (4 + Real.log Real.pi) + Real.pi) / L + 1 / L := by ring
-  have : (0 : ℝ) ≤ 1 / L := by positivity
   linarith
 
 /-- `I(ρ) ≤ K₀` for `0 ≤ ρ ≤ 1/L`. -/
@@ -619,9 +626,6 @@ private theorem variance_cap_le_of_two_le (hd : 1 ≤ d) :
   obtain ⟨C₁, hC₁, hA⟩ := sq_const_le hd
   obtain ⟨C₂, hC₂, hI⟩ := integral_radialTail_le hd
   set D : ℝ := (2 ^ (d - 1)) ^ 2 * Real.Gamma ((d : ℝ) / 2) ^ 2 with hD
-  have : 0 < Real.Gamma ((d : ℝ) / 2) :=
-    Real.Gamma_pos_of_pos (by have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-                              positivity)
   have hD0 : 0 < D := by positivity
   have hcv : constVar d = 2 ^ d / (Real.pi * D) := by
     have e : (2 : ℝ) ^ d = 2 ^ (d - 1) * 2 := by rw [← pow_succ, Nat.sub_add_cancel hd]
@@ -664,9 +668,6 @@ private theorem variance_cap_le_of_two_le (hd : 1 ≤ d) :
     have h6 : C₁ / L * (C₂ / D) ≤ C₁ * (C₂ / D) :=
       mul_le_mul_of_nonneg_right (div_le_self hC₁.le (by linarith)) (by positivity)
     have e1 : (1 + C₁) * C₂ / D = C₂ / D + C₁ * (C₂ / D) := by ring
-    have : (1 + C₁ / L) * (constVar d * Real.log (L * θ) + C₂ / D) =
-        constVar d * Real.log (L * θ) + C₂ / D + C₁ / L * (constVar d * Real.log (L * θ)) +
-          C₁ / L * (C₂ / D) := by ring
     linarith
   refine (mul_le_mul_of_nonneg_left h4 (by positivity)).trans_eq ?_
   ring
@@ -678,9 +679,7 @@ theorem variance_countIn_cap_le (hd : 1 ≤ d) :
       variance (countIn (cap z θ)) (harmonicEnsemble d L) ≤
         constVar d * (L * θ) ^ (d - 1) * Real.log (L * θ) + C * (L * θ) ^ (d - 1) := by
   obtain ⟨C, hC, h⟩ := variance_cap_le_of_two_le hd
-  have hcv : 0 ≤ constVar d := by
-    unfold constVar
-    positivity
+  have hcv := constVar_nonneg d
   refine ⟨C + dimPoly d 1, by positivity, fun L hL z θ hθ ↦ ?_⟩
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL
   have hLθ : 1 ≤ L * θ := (div_le_iff₀' hL0).1 hθ.1
@@ -690,11 +689,8 @@ theorem variance_countIn_cap_le (hd : 1 ≤ d) :
     have := mul_nonneg (Nat.cast_nonneg (α := ℝ) (dimPoly d 1)) (zero_le_one.trans hX)
     linarith
   subst h1
-  have : NeZero d := ⟨by omega⟩
   have h3 := variance_cap_le_mul hd 1 (isOpen_cap z θ).measurableSet
-  have h4 : (normSurface d).real (cap z θ) ≤ 1 := by
-    have : IsProbabilityMeasure (normSurface d) := inferInstance
-    exact measureReal_le_one
+  have h4 : (normSurface d).real (cap z θ) ≤ 1 := measureReal_le_one
   have h5 := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg (α := ℝ) (dimPoly d 1))
   have h6 := mul_le_mul_of_nonneg_left hX
     (add_nonneg hC.le (Nat.cast_nonneg (α := ℝ) (dimPoly d 1)))
@@ -706,17 +702,15 @@ theorem variance_countIn_cap_le_log (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ 
     ∀ (z : Sph d) (θ : ℝ), variance (countIn (cap z θ)) (harmonicEnsemble d L) ≤
       C * (L : ℝ) ^ (d - 1) * Real.log L := by
   obtain ⟨C₀, hC₀, h⟩ := variance_countIn_cap_le hd
-  obtain ⟨c₁, C₁, -, hC₁, hdim⟩ := exists_dimPoly_bounds hd
+  obtain ⟨c₁, C₁, -, hC₁, hdim⟩ := exists_dimPoly_bounds_pow hd
   obtain ⟨c₂, C₂, -, hC₂, hcap⟩ := exists_normSurface_cap_bounds hd
   have hpi := Real.pi_gt_three
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hlogπ : 0 ≤ Real.log Real.pi := Real.log_nonneg (by linarith)
-  have hcv : 0 ≤ constVar d := by
-    unfold constVar
-    positivity
+  have hcv := constVar_nonneg d
   set K₁ : ℝ := Real.pi ^ (d - 1) * (constVar d * (Real.log Real.pi / Real.log 2 + 1) +
     C₀ / Real.log 2) with hK₁
-  set K₂ : ℝ := C₁ * C₂ * 2 ^ d / Real.log 2 with hK₂
+  set K₂ : ℝ := C₁ * C₂ / Real.log 2 with hK₂
   have hK₁0 : 0 ≤ K₁ := by positivity
   have hK₂0 : 0 ≤ K₂ := by positivity
   refine ⟨K₁ + K₂ + 1, by positivity, fun L hL z θ ↦ ?_⟩
@@ -741,25 +735,19 @@ theorem variance_countIn_cap_le_log (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ 
   rcases lt_or_ge θ (1 / (L : ℝ)) with hθ' | hθ'
   · have hsub : (normSurface d).real (cap z θ) ≤ C₂ * (1 / (L : ℝ)) ^ d := by
       have ha : (0 : ℝ) < 1 / L := one_div_pos.2 hL0
-      have : NeZero d := ⟨by omega⟩
       have ha4 : 1 / (L : ℝ) ≤ 4 :=
         (one_div_le_one_div_of_le two_pos hL').trans (by norm_num)
       refine le_trans (measureReal_mono ?_) (hcap z _ ha ha4).2
       intro w hw
       have hw' : geoDist z w < θ := hw
       exact hw'.trans hθ'
-    have h3 : (dimPoly d L : ℝ) * (normSurface d).real (cap z θ) ≤ C₁ * C₂ * 2 ^ d := by
-      refine (mul_le_mul (hdim L).2 hsub measureReal_nonneg (by positivity)).trans ?_
-      have h4 : ((L : ℝ) + 1) * (1 / L) ≤ 2 := by
-        rw [mul_one_div, div_le_iff₀ hL0]
-        linarith
-      have h5 := pow_le_pow_left₀ (by positivity) h4 d
-      rw [mul_pow] at h5
-      have := mul_le_mul_of_nonneg_left h5 (mul_nonneg hC₁.le hC₂.le)
-      linarith
-    have h6 : C₁ * C₂ * 2 ^ d ≤ K₂ * Y := by
+    have h3 : (dimPoly d L : ℝ) * (normSurface d).real (cap z θ) ≤ C₁ * C₂ := by
+      refine (mul_le_mul (hdim L (by omega)).2 hsub measureReal_nonneg (by positivity)).trans_eq ?_
+      rw [one_div, inv_pow]
+      field_simp
+    have h6 : C₁ * C₂ ≤ K₂ * Y := by
       have := mul_le_mul_of_nonneg_left hlogY hK₂0
-      have e : K₂ * Real.log 2 = C₁ * C₂ * 2 ^ d := by
+      have e : K₂ * Real.log 2 = C₁ * C₂ := by
         rw [hK₂]; field_simp
       linarith
     linarith
@@ -770,9 +758,7 @@ theorem variance_countIn_cap_le_log (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ 
       rw [← mul_pow, mul_comm Real.pi]
       exact pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hθ hL0.le) _
     have h5 : Real.log (L * θ) ≤ (Real.log Real.pi / Real.log 2 + 1) * Real.log L := by
-      have h6 : Real.log (L * θ) ≤ Real.log Real.pi + Real.log L := by
-        rw [← Real.log_mul Real.pi_pos.ne' hL0.ne', mul_comm Real.pi]
-        exact Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left hθ hL0.le)
+      have h6 := log_mul_le_log_pi_add hL0 hθ0 hθ
       have h7 : Real.log Real.pi ≤ Real.log Real.pi / Real.log 2 * Real.log L := by
         have := mul_le_mul_of_nonneg_left hlogL (div_nonneg hlogπ hlog2.le)
         rwa [div_mul_cancel₀ _ hlog2.ne'] at this
@@ -802,9 +788,7 @@ theorem variance_countIn_cap_asymptotic (hd : 1 ≤ d) {θ : ℕ → ℝ} {θ₀
     ∀ᶠ L : ℕ in atTop, variance (countIn (cap (z L) (θ L))) (harmonicEnsemble d L) ≤
       (constVar d * θ₀ ^ (d - 1) + ε) * ((L : ℝ) ^ (d - 1) * Real.log L) := by
   obtain ⟨C, _, h⟩ := variance_countIn_cap_le hd
-  have hcv : 0 ≤ constVar d := by
-    unfold constVar
-    positivity
+  have hcv := constVar_nonneg d
   have hlog : Tendsto (fun L : ℕ ↦ Real.log L) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hlim' : Tendsto (fun L : ℕ ↦ θ L ^ (d - 1) *
@@ -821,9 +805,7 @@ theorem variance_countIn_cap_asymptotic (hd : 1 ≤ d) {θ : ℕ → ℝ} {θ₀
   have hlogL : 0 < Real.log L := Real.log_pos (by linarith)
   have hθ0 : 0 < θ L := pos_of_mul_pos_right (zero_lt_one.trans_le hLθ) hL0.le
   have h1 := h L (by omega) (z L) (θ L) ⟨(div_le_iff₀' hL0).2 hLθ, (hθ L).2.le⟩
-  have h2 : Real.log (L * θ L) ≤ Real.log Real.pi + Real.log L := by
-    rw [← Real.log_mul Real.pi_pos.ne' hL0.ne', mul_comm Real.pi]
-    exact Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left (hθ L).2.le hL0.le)
+  have h2 := log_mul_le_log_pi_add hL0 hθ0 (hθ L).2.le
   have h3 := mul_le_mul_of_nonneg_left h2
     (mul_nonneg hcv (pow_nonneg (zero_le_one.trans hLθ) (d - 1)))
   have h4 := mul_le_mul_of_nonneg_right hL

@@ -34,17 +34,6 @@ private theorem strictMono_choose (hd : 3 ≤ d) :
   rw [show d + (k + 1) - 2 = d + k - 2 + 1 by omega, Nat.choose_succ_succ']
   exact Nat.lt_add_of_pos_right (Nat.choose_pos (by omega))
 
-/-- `energySum` as a double sum over any set containing the support. -/
-private theorem energySum_eq_sum_sum (a : ℕ →₀ ℝ) {s : Finset ℕ} (hs : a.support ⊆ s) :
-    energySum d a = ∑ k ∈ s, ∑ j ∈ s,
-      a k * a j * ((d + min k j - 2).choose (min k j) : ℝ) := by
-  have h := sum_sum_min a.support (fun k ↦ a k) (fun m ↦ ((d + m - 2).choose m : ℝ))
-  rw [energySum, ← h]
-  have h0 : ∀ k ∉ a.support, a k = 0 := fun k hk ↦ Finsupp.notMem_support_iff.1 hk
-  refine Finset.sum_subset_zero_on_sdiff hs (fun k hk ↦ ?_) fun k _ ↦ ?_
-  · exact Finset.sum_eq_zero fun j _ ↦ by rw [h0 k (Finset.mem_sdiff.1 hk).2]; ring
-  · exact Finset.sum_subset hs fun j _ hj ↦ by rw [h0 j hj]; ring
-
 /-- The components of `M (a - b)`, `M_{kl} = B_{min(k,l)}`, are nonnegative, and positive on the
 support `I` of the positive part. They are a positive combination of those of the `M w_{ij}`,
 `w_{ij} = B_i⁻¹ e_i - B_j⁻¹ e_j`. -/
@@ -94,18 +83,13 @@ private theorem pos_of_sum_mul_eq {B α β : ℕ → ℝ} (hBmono : StrictMono B
 theorem energySum_lt_energySum (hd : 3 ≤ d) {a b : ℕ →₀ ℝ} (ha : IsIsotropicCoeff d n a)
     (hb : IsIsotropicCoeff d n b) (hab : ∀ i j, i < j → a i = 0 → 0 < a j → b i = 0)
     (hne : a ≠ b) : energySum d b < energySum d a := by
-  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   set B : ℕ → ℝ := fun k ↦ ((d + k - 2).choose k : ℝ)
   have hBmono : StrictMono B := strictMono_choose hd
   have hBpos : ∀ k, 0 < B k := fun k ↦ Nat.cast_pos.2 (Nat.choose_pos (by omega))
-  set c : ℕ → ℝ := fun k ↦ (2 * (k : ℝ) + d - 1) / (d - 1)
-  have hc : ∀ k, 0 < c k := fun k ↦ by
-    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    exact div_pos (by linarith) (by linarith)
   have hnonneg : ∀ {e : ℕ →₀ ℝ}, IsIsotropicCoeff d n e → ∀ k, 0 ≤ e k := fun {e} he k ↦ by
     rcases he.1 k with h | h
     · exact h.ge
-    · exact h ▸ (hc k).le
+    · exact h ▸ (isotropicCoeff_pos (by omega) k).le
   set S := a.support ∪ b.support with hS
   set I := S.filter fun k ↦ a k ≠ 0 ∧ b k = 0 with hI
   set J := S.filter fun k ↦ a k = 0 ∧ b k ≠ 0 with hJ
@@ -221,7 +205,6 @@ theorem integral_rieszEnergy_two_harmonicEnsemble_lt (hd : 3 ≤ d) (L : ℕ)
     ∫ x, rieszEnergy 2 x ∂harmonicEnsemble d L <
       ∫ x, rieszEnergy 2 x ∂dppMeasure K (dimPoly d L) := by
   have hd2 : 2 ≤ d := by omega
-  have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
   obtain ⟨b, hb, rfl⟩ := hK.exists_isIsotropicCoeff hd2 hn hg
   have hker := isotropicKernel_harmonicCoeff hd2 L
   have hab : ∀ i j, i < j → harmonicCoeff d L i = 0 → 0 < harmonicCoeff d L j → b i = 0 := by
@@ -230,9 +213,8 @@ theorem integral_rieszEnergy_two_harmonicEnsemble_lt (hd : 3 ≤ d) (L : ℕ)
       Finsupp.support_indicator_subset _ _ (Finsupp.mem_support_iff.2 hj.ne')
     have hiL : i ∈ Finset.range (L + 1) :=
       Finset.mem_range.2 (hij.trans (Finset.mem_range.1 hjL))
-    rw [harmonicCoeff, Finsupp.indicator_of_mem hiL] at hi
-    have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
-    exact absurd hi (div_pos (by linarith) (by linarith)).ne'
+    rw [harmonicCoeff_of_mem d hiL] at hi
+    exact absurd hi (isotropicCoeff_pos hd2 i).ne'
   have h := (integral_rieszEnergy_two_le hd (isIsotropicCoeff_harmonicCoeff hd2 L) hb hab).2
     fun h ↦ hne (h ▸ hker)
   rwa [hker] at h

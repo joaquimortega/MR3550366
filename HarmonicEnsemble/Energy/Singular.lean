@@ -52,20 +52,15 @@ private theorem integral_rieszEnergy_eq_mul (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (
     (hsd : s < d) :
     ∫ x, rieszEnergy s x ∂harmonicEnsemble d L =
       (dimPoly d L : ℝ) ^ 2 * (contEnergy d s * (1 - funU d L s)) := by
-  have : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
-  have : (0 : ℝ) < d := by linarith
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-  have hne : ∀ {x : ℝ}, 0 < x → ∀ m : ℕ, x ≠ -(m : ℝ) := fun hx m h ↦ by
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hs2 : 0 < s / 2 + 1 := by linarith
   have hds : 0 < (d : ℝ) - s / 2 := by linarith
   have e1 : Real.Gamma (L + s / 2 + 1) =
       (ascPochhammer ℝ L).eval (s / 2 + 1) * Real.Gamma (s / 2 + 1) := by
-    rw [← Gamma_add_natCast (hne hs2)]
+    rw [← Gamma_add_natCast (ne_neg_natCast_of_pos hs2)]
     ring_nf
   have e2 : Real.Gamma (L - s / 2 + d) =
       (ascPochhammer ℝ L).eval (d - s / 2) * Real.Gamma (d - s / 2) := by
-    rw [← Gamma_add_natCast (hne hds)]
+    rw [← Gamma_add_natCast (ne_neg_natCast_of_pos hds)]
     ring_nf
   have e3 : Real.Gamma (L + (d : ℝ) / 2 + 1) = (L + d / 2) * Real.Gamma (L + (d : ℝ) / 2) :=
     Real.Gamma_add_one (by positivity)
@@ -80,14 +75,8 @@ private theorem integral_rieszEnergy_eq_mul (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (
     show 1 + s / 2 = s / 2 + 1 by ring, e1, e2, e3, e4, e5]
   have h1 := (sphereArea_pos d).ne'
   have h2 := (Real.Gamma_pos_of_pos (by positivity : (0 : ℝ) < d / 2)).ne'
-  have := (Real.Gamma_pos_of_pos hs2).ne'
-  have := (Real.Gamma_pos_of_pos hds).ne'
-  have := (Real.Gamma_pos_of_pos (by positivity : (0 : ℝ) < L + (d : ℝ) / 2)).ne'
   have h6 := (Real.Gamma_pos_of_pos (by positivity : (0 : ℝ) < (L : ℝ) + 1)).ne'
-  have := (ascPochhammer_pos L _ hs2).ne'
-  have := (ascPochhammer_pos L _ hds).ne'
   have h9 : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
-  have : (L : ℝ) + d / 2 ≠ 0 := by positivity
   have h11 : 2 * (L : ℝ) + d ≠ 0 := by positivity
   field_simp
 
@@ -101,8 +90,8 @@ private theorem quotG_self (hd : 1 ≤ d) (L : ℕ) : quotG d L d = (2 * L + d) 
   rw [quotG, sub_half, div_eq_div_iff (ascPochhammer_pos L _ h2).ne' hd0.ne']
   linear_combination 2 * h
 
+/-- `U(d) = 1`. -/
 private theorem funU_self (hd : 1 ≤ d) (L : ℕ) : funU d L d = 1 := by
-  have : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   have : 2 * (L : ℝ) + d ≠ 0 := by positivity
   rw [funU, hypF_self, quotG_self hd]
   field_simp
@@ -112,8 +101,6 @@ private theorem hasDerivAt_ascPochhammer_comp {h : ℝ → ℝ} {c x y : ℝ} (L
     (hh : HasDerivAt h c x) (hy : h x = y) (hy0 : 0 < y) :
     HasDerivAt (fun s ↦ (ascPochhammer ℝ L).eval (h s))
       ((ascPochhammer ℝ L).eval y * ((Real.digamma (y + L) - Real.digamma y) * c)) x := by
-  have hne : ∀ {z : ℝ}, 0 < z → ∀ m : ℕ, z ≠ -(m : ℝ) := fun hz m h ↦ by
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hyL : (0 : ℝ) < y + L := add_pos_of_pos_of_nonneg hy0 (Nat.cast_nonneg L)
   subst hy
   have h1 := (hasDerivAt_Gamma_digamma hyL).comp x (hh.add_const (L : ℝ))
@@ -122,16 +109,17 @@ private theorem hasDerivAt_ascPochhammer_comp {h : ℝ → ℝ} {c x y : ℝ} (L
   have e : (fun s ↦ (ascPochhammer ℝ L).eval (h s)) =ᶠ[𝓝 x]
       fun s ↦ Real.Gamma (h s + L) / Real.Gamma (h s) := by
     filter_upwards [hh.continuousAt.eventually (Ioi_mem_nhds hy0)] with s (hs : 0 < h s)
-    rw [Gamma_add_natCast (hne hs), mul_div_cancel_right₀ _ (Real.Gamma_pos_of_pos hs).ne']
+    rw [Gamma_add_natCast (ne_neg_natCast_of_pos hs),
+      mul_div_cancel_right₀ _ (Real.Gamma_pos_of_pos hs).ne']
   refine ((h1.div h2 hΓ).congr_of_eventuallyEq e).congr_deriv ?_
   simp only [Function.comp_apply]
-  rw [Gamma_add_natCast (hne hy0)]
+  rw [Gamma_add_natCast (ne_neg_natCast_of_pos hy0)]
   field_simp
 
+/-- The derivative `U'(d)`. -/
 private theorem hasDerivAt_funU_self (hd : 1 ≤ d) (L : ℕ) :
     HasDerivAt (funU d L) (deriv (hypF d L) d + (Real.digamma ((d : ℝ) / 2 + L) -
       Real.digamma ((d : ℝ) / 2) + 1 / (d + 2 * L) - 1 / d)) d := by
-  have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   have h2 : (0 : ℝ) < d / 2 := by positivity
   have h21 : (0 : ℝ) < d / 2 + 1 := by positivity
   have hF : HasDerivAt (hypF d L) (deriv (hypF d L) d) d :=
@@ -153,22 +141,13 @@ private theorem hasDerivAt_funU_self (hd : 1 ≤ d) (L : ℕ) :
       (2 * L + d) / d * (ascPochhammer ℝ L).eval ((d : ℝ) / 2) := by
     rw [sub_half, div_eq_iff hA0] at hG
     exact hG
-  have : (d : ℝ) / 2 + L ≠ 0 := by positivity
   have p1 : Real.digamma ((d : ℝ) / 2 + 1 + L) =
       Real.digamma ((d : ℝ) / 2 + L) + 1 / (d / 2 + L) := by
-    rw [add_right_comm, Real.digamma_apply_add_one]
-    exact fun m h ↦ by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-      linarith
+    rw [add_right_comm, Real.digamma_apply_add_one (ne_neg_natCast_of_pos (by positivity))]
   have p2 : Real.digamma ((d : ℝ) / 2 + 1) = Real.digamma ((d : ℝ) / 2) + 1 / (d / 2) := by
-    rw [Real.digamma_apply_add_one]
-    exact fun m h ↦ by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      linarith
+    rw [Real.digamma_apply_add_one (ne_neg_natCast_of_pos h2)]
   have h3 : 2 * (L : ℝ) + d ≠ 0 := by positivity
   have h4 : (d : ℝ) + 2 * L ≠ 0 := by positivity
-  have : (d : ℝ) + L * 2 ≠ 0 := by positivity
   simp only [Pi.div_apply, hypF_self, p1, p2, sub_half, e1]
   field_simp
   ring
@@ -192,11 +171,7 @@ private theorem tendsto_integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
     sub_nonneg.2 ((isProjectionKernel_harmonicKernel hd L).norm_sq_le p.1 p.2)
   have hdiag : ∀ p : Sph d × Sph d, dist p.1 p.2 = 0 →
       intensityTwo (harmonicKernel d L) p = 0 := fun p hp ↦ by
-    have h1 : (jacobiPoly d L).eval 1 ≠ 0 := by
-      rw [eval_one_jacobiPoly_eq]
-      exact (div_pos (Real.Gamma_pos_of_pos (by positivity))
-        (mul_pos (Real.Gamma_pos_of_pos (by positivity))
-          (Real.Gamma_pos_of_pos (by positivity)))).ne'
+    have h1 := (eval_one_jacobiPoly_pos d L).ne'
     rw [intensityTwo_harmonicKernel, dist_eq_zero.1 hp, sphInner_self,
       div_self (pow_ne_zero 2 h1), sub_self, mul_zero]
   refine tendsto_integral_filter_of_dominated_convergence
@@ -257,7 +232,6 @@ theorem isLittleO_integral_rieszEnergy_self (hd : 1 ≤ d) :
           ((dimPoly d L : ℝ) ^ 2 * Real.log (dimPoly d L)) +
         constSingular d * (dimPoly d L : ℝ) ^ 2)) =o[atTop]
       fun L ↦ (dimPoly d L : ℝ) ^ 2 := by
-  have : (0 : ℝ) < d := Nat.cast_pos.2 (by omega)
   set κ : ℝ := sphereArea (d - 1) / sphereArea d with hκ
   set Δ : ℝ := Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1)
   set δ : ℕ → ℝ := fun L ↦ κ * ((deriv (hypF d L) d - 1 / 2 * Δ) +

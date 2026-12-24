@@ -35,7 +35,6 @@ variable {d : ℕ}
 private theorem integral_countIn_harmonic (hd : 1 ≤ d) (L : ℕ) {A : Set (Sph d)}
     (hA : MeasurableSet A) :
     ∫ x, countIn A x ∂harmonicEnsemble d L = dimPoly d L * (normSurface d).real A := by
-  have : NeZero d := ⟨by omega⟩
   set φ : Sph d → ℂ := A.indicator fun _ ↦ 1 with hφ
   have e : ∀ x : Fin (dimPoly d L) → Sph d, linStat φ x = (countIn A x : ℂ) := fun x ↦ by
     unfold countIn linStat
@@ -60,7 +59,6 @@ private theorem measure_countIn_dev_le (hd : 1 ≤ d) : ∃ C₁ : ℝ, 0 < C₁
         ENNReal.ofReal (2 * ((L : ℝ) ^ k)⁻¹) := by
   obtain ⟨C₁, hC₁, hV⟩ := variance_countIn_cap_le_log hd
   refine ⟨C₁, hC₁, fun L hL k z r ↦ ?_⟩
-  have : NeZero d := ⟨by omega⟩
   have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hL0 : (0 : ℝ) < L := by linarith
   have hA : MeasurableSet (cap z r) := (isOpen_cap z r).measurableSet
@@ -91,7 +89,6 @@ private theorem exists_net (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ,
     ∃ Z : Finset (Sph d), (Z.card : ℝ) ≤ C * (δ ^ d)⁻¹ ∧
       ∀ z : Sph d, ∃ z' ∈ Z, dist z z' ≤ δ / 2 := by
   classical
-  have : NeZero d := ⟨by omega⟩
   obtain ⟨c, C, hc, -, hcap⟩ := exists_normSurface_cap_bounds hd
   refine ⟨4 ^ d / c, by positivity, fun δ hδ hδ1 ↦ ?_⟩
   let P : ℕ → Prop := fun n ↦ ∃ Z : Finset (Sph d), Z.card = n ∧
@@ -146,7 +143,6 @@ private theorem exists_net (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ,
 private theorem normSurface_cap_le_add (hd : 1 ≤ d) (z : Sph d) {a b : ℝ} (hab : a ≤ b) :
     (normSurface d).real (cap z b) ≤
       (normSurface d).real (cap z a) + sphereArea (d - 1) / sphereArea d * (b - a) := by
-  have : NeZero d := ⟨by omega⟩
   set κ : ℝ := sphereArea (d - 1) / sphereArea d
   have hκ : 0 ≤ κ := div_nonneg (sphereArea_pos _).le (sphereArea_pos _).le
   set S : Set (Sph d) := {w | geoDist z w ∈ Ico a b}
@@ -175,6 +171,7 @@ private theorem normSurface_cap_le_add (hd : 1 ≤ d) (z : Sph d) {a b : ℝ} (h
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   linarith
 
+/-- The number of points of a set increases with the set. -/
 private theorem countIn_mono {n : ℕ} {A B : Set (Sph d)} (h : A ⊆ B) (x : Fin n → Sph d) :
     countIn A x ≤ countIn B x := by
   unfold countIn linStat
@@ -202,7 +199,6 @@ private theorem exists_caps_of_net {Z : Finset (Sph d)} {δ : ℝ} (hδ : 0 < δ
   set m : ℕ := ⌊ρ / δ⌋₊
   set M : ℕ := ⌈ρ / δ⌉₊
   have hm1 : (m : ℝ) * δ ≤ ρ := (le_div_iff₀ hδ).1 (Nat.floor_le (by positivity))
-  have : ρ < (m + 1) * δ := (div_lt_iff₀ hδ).1 (Nat.lt_floor_add_one _)
   have hM1 : ρ ≤ M * δ := (div_le_iff₀ hδ).1 (Nat.le_ceil _)
   have hmM : m ≤ M := Nat.floor_le_ceil _
   have hMm : M ≤ m + 1 := Nat.ceil_le_floor_add_one _
@@ -247,7 +243,6 @@ private theorem capDiscrepancy_le_of_net (hd : 1 ≤ d) {n : ℕ} (hn : 0 < n)
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   refine ciSup_le fun A ↦ ?_
   obtain ⟨z', hz', i, j, hij, hj, hwidth, hsub1, hsub2⟩ := exists_caps_of_net hδ hZ A.1 A.2
-  have : NeZero d := ⟨by omega⟩
   have h1 := abs_lt.1 (h z' hz' i (hij.trans hj))
   have h2 := abs_lt.1 (h z' hz' j hj)
   have c1 := countIn_mono hsub1 x
@@ -353,23 +348,21 @@ theorem measure_capDiscrepancy_gt_le (hd : 1 ≤ d) {M : ℝ} (hM : 0 < M) :
         ENNReal.ofReal ((dimPoly d L : ℝ) ^ (-M)) := by
   obtain ⟨C₁, hC₁, hdev⟩ := measure_countIn_dev_le hd
   obtain ⟨C₄, hC₄, hnet⟩ := exists_net hd
-  obtain ⟨c, C, hc, hC, hdim⟩ := exists_dimPoly_bounds hd
+  obtain ⟨c, C, hc, hC, hdim⟩ := exists_dimPoly_bounds_pow hd
   set κ : ℝ := sphereArea (d - 1) / sphereArea d
   have hκ : 0 ≤ κ := div_nonneg (sphereArea_pos _).le (sphereArea_pos _).le
-  set D : ℝ := C * 2 ^ d
   set C₃ : ℝ := C₄ * 7
-  obtain ⟨q, hq⟩ := pow_unbounded_of_one_lt (2 * C₃ * D ^ M) (one_lt_two (α := ℝ))
+  obtain ⟨q, hq⟩ := pow_unbounded_of_one_lt (2 * C₃ * C ^ M) (one_lt_two (α := ℝ))
   set p : ℕ := ⌈(d : ℝ) * M⌉₊
   set k : ℕ := (d + 1) * (d + 1) + p + q
   refine ⟨(C₁ + k) / c + 3 * κ / Real.log 2, by positivity, fun L hL ↦ ?_⟩
   have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
-  have hL0 : (0 : ℝ) < L := by linarith
   set δ : ℝ := ((L : ℝ) ^ (d + 1))⁻¹ with hδdef
   have hδ : 0 < δ := by positivity
   have hpow1 : (1 : ℝ) ≤ L ^ (d + 1) := one_le_pow₀ (by linarith)
   have hδ1 : δ ≤ 1 := inv_le_one_of_one_le₀ hpow1
   obtain ⟨Z, hZcard, hZ⟩ := hnet δ hδ hδ1
-  set u : ℝ := (C₁ + k) * (√((L : ℝ) ^ (d - 1)) * Real.log L) with hu
+  set u : ℝ := (C₁ + k) * (√((L : ℝ) ^ (d - 1)) * Real.log L)
   set F := Z ×ˢ Finset.range (⌈4 / δ⌉₊ + 2) with hF
   set B : Set (Fin (dimPoly d L) → Sph d) := ⋃ a ∈ F, {x | u ≤
     |countIn (cap a.1 (a.2 * δ)) x - dimPoly d L * (normSurface d).real (cap a.1 (a.2 * δ))|}
@@ -388,9 +381,7 @@ theorem measure_capDiscrepancy_gt_le (hd : 1 ≤ d) {M : ℝ} (hM : 0 < M) :
       refine hxB (mem_biUnion (x := (z', j)) ?_ (not_lt.1 hc'))
       exact Finset.mem_product.2 ⟨hz', Finset.mem_range.2 (by omega)⟩
     refine (capDiscrepancy_le_of_net hd hn0 hδ hZ x hgood).trans ?_
-    have hn : c * (L : ℝ) ^ d ≤ dimPoly d L :=
-      le_trans (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ hL0.le (by linarith) d) hc.le) (hdim L).1
+    have hn := (hdim L (by omega)).1
     exact scale_bound hd hL hc (by positivity) hκ hn (by exact_mod_cast hn0)
   -- the union bound
   have hcardF : (F.card : ℝ) ≤ C₃ * (L : ℝ) ^ ((d + 1) * (d + 1)) := by
@@ -405,12 +396,9 @@ theorem measure_capDiscrepancy_gt_le (hd : 1 ≤ d) {M : ℝ} (hM : 0 < M) :
     refine (mul_le_mul hZ' hN (Nat.cast_nonneg _) (by positivity)).trans_eq ?_
     rw [Nat.mul_succ (d + 1) d, pow_add]
     ring
-  have hN : (dimPoly d L : ℝ) ≤ D * (L : ℝ) ^ d := by
-    refine (hdim L).2.trans ?_
-    rw [mul_assoc, ← mul_pow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) d) hC.le
+  have hN := (hdim L (by omega)).2
   have hfinal := net_union_bound (L := L) (d := d) (q := q) (p := p) hL
-    (card := F.card) (N := dimPoly d L) (C₃ := C₃) (D := D) (M := M) (by positivity) hM
+    (card := F.card) (N := dimPoly d L) (C₃ := C₃) (D := C) (M := M) (by positivity) hM
     (Nat.cast_nonneg _) hcardF (by exact_mod_cast hn0) hN (Nat.le_ceil _) hq.le
   calc harmonicEnsemble d L _ ≤ harmonicEnsemble d L B := measure_mono hsub
     _ ≤ ∑ _a ∈ F, ENNReal.ofReal (2 * ((L : ℝ) ^ k)⁻¹) :=
@@ -422,10 +410,9 @@ theorem measure_capDiscrepancy_gt_le (hd : 1 ≤ d) {M : ℝ} (hM : 0 < M) :
     _ ≤ _ := ENNReal.ofReal_le_ofReal hfinal
 
 /-- The discrepancy is at most `1`. -/
-private theorem capDiscrepancy_le_one (hd : 1 ≤ d) {n : ℕ} (x : Fin n → Sph d) :
+private theorem capDiscrepancy_le_one {n : ℕ} (x : Fin n → Sph d) :
     capDiscrepancy x ≤ 1 := by
   have : Nonempty (Sph d) := nonempty_sph d
-  have : NeZero d := ⟨by omega⟩
   refine ciSup_le fun A ↦ ?_
   have h0 : 0 ≤ countIn (cap A.1 A.2) x := by
     unfold countIn linStat
@@ -447,32 +434,20 @@ theorem measure_capDiscrepancy_gt_le_dimPoly (hd : 1 ≤ d) {M : ℝ} (hM : 0 < 
             Real.log (dimPoly d L)) < capDiscrepancy x} ≤
         ENNReal.ofReal ((dimPoly d L : ℝ) ^ (-M)) := by
   obtain ⟨C₀, hC₀, h⟩ := measure_capDiscrepancy_gt_le hd hM
-  obtain ⟨c, C, hc, hC, hdim⟩ := exists_dimPoly_bounds hd
+  obtain ⟨c, C, hc, hC, hdim⟩ := exists_dimPoly_bounds_pow hd
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   set e : ℝ := 1 / 2 * (1 + 1 / (d : ℝ)) with he
   have he0 : 0 ≤ e := by positivity
-  set D : ℝ := C * 2 ^ d
   set K : ℝ := 1 + |Real.log c| / Real.log 2 with hK
-  have : 0 < K := by positivity
-  have htwo : ∀ L : ℕ, 1 ≤ L → 2 ≤ dimPoly d L := fun L hL ↦ by
-    have h1 : dimPoly d 0 < dimPoly d 1 := by
-      have e1 := dimPoly_eq hd 1
-      rw [Nat.add_sub_cancel, Nat.choose_one_right, Nat.cast_one, mul_one,
-        div_mul_cancel₀ _ (by positivity : (d : ℝ) ≠ 0)] at e1
-      rw [dimPoly_zero]
-      have : (1 : ℝ) < dimPoly d 1 := by rw [e1]; linarith
-      exact_mod_cast this
-    rw [dimPoly_zero] at h1
-    exact h1.trans_le (dimPoly_mono d hL)
   set n₁ : ℝ := (dimPoly d 1 : ℝ)
-  have hn₁2 : (2 : ℝ) ≤ n₁ := Nat.ofNat_le_cast.2 (htwo 1 le_rfl)
+  have hn₁2 : (2 : ℝ) ≤ n₁ := Nat.ofNat_le_cast.2 (two_le_dimPoly hd le_rfl)
   set Y : ℝ := n₁ ^ (-e) * Real.log n₁
   have hY0 : 0 < Y := mul_pos (Real.rpow_pos_of_pos (by linarith) _)
     (Real.log_pos (by linarith))
-  refine ⟨max (C₀ * (D ^ e * K)) Y⁻¹, lt_max_of_lt_right (inv_pos.2 hY0), fun L hL ↦ ?_⟩
+  refine ⟨max (C₀ * (C ^ e * K)) Y⁻¹, lt_max_of_lt_right (inv_pos.2 hY0), fun L hL ↦ ?_⟩
   set n : ℝ := (dimPoly d L : ℝ) with hn
-  have hn2 : (2 : ℝ) ≤ n := Nat.ofNat_le_cast.2 (htwo L hL)
+  have hn2 : (2 : ℝ) ≤ n := Nat.ofNat_le_cast.2 (two_le_dimPoly hd hL)
   have hn0 : 0 < n := by linarith
   have hlogn : Real.log 2 ≤ Real.log n := Real.log_le_log two_pos hn2
   have hZ0 : 0 ≤ n ^ (-e) * Real.log n :=
@@ -480,11 +455,11 @@ theorem measure_capDiscrepancy_gt_le_dimPoly (hd : 1 ≤ d) {M : ℝ} (hM : 0 < 
   rcases hL.lt_or_eq with h2 | h1
   swap
   · subst h1
-    have hemp : {x : Fin (dimPoly d 1) → Sph d | max (C₀ * (D ^ e * K)) Y⁻¹ *
+    have hemp : {x : Fin (dimPoly d 1) → Sph d | max (C₀ * (C ^ e * K)) Y⁻¹ *
         (n ^ (-e) * Real.log n) < capDiscrepancy x} = ∅ := by
       refine eq_empty_of_forall_notMem fun x hx ↦
         absurd (show _ < capDiscrepancy x from hx) (not_lt.2 ?_)
-      refine (capDiscrepancy_le_one hd x).trans ?_
+      refine (capDiscrepancy_le_one x).trans ?_
       have h3 : Y⁻¹ * Y = 1 := inv_mul_cancel₀ hY0.ne'
       exact h3.symm.le.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hZ0)
     rw [hemp, measure_empty]
@@ -495,16 +470,11 @@ theorem measure_capDiscrepancy_gt_le_dimPoly (hd : 1 ≤ d) {M : ℝ} (hM : 0 < 
   refine le_trans (measure_mono fun x hx ↦
     show _ < capDiscrepancy x from lt_of_le_of_lt ?_ hx) (h L h2)
   -- compare the two scales
-  have hup : n ≤ D * (L : ℝ) ^ d := by
-    refine (hdim L).2.trans ?_
-    rw [mul_assoc, ← mul_pow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) d) hC.le
-  have hlow : c * (L : ℝ) ^ d ≤ n :=
-    le_trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ hL0.le (by linarith) d) hc.le) (hdim L).1
+  have hup : n ≤ C * (L : ℝ) ^ d := (hdim L hL).2
+  have hlow : c * (L : ℝ) ^ d ≤ n := (hdim L hL).1
   have hde : (d : ℝ) * e = ((d : ℝ) + 1) / 2 := by
     rw [he]; field_simp
-  have h3 : (L : ℝ) ^ (-(((d : ℝ) + 1) / 2)) ≤ D ^ e * n ^ (-e) := by
+  have h3 : (L : ℝ) ^ (-(((d : ℝ) + 1) / 2)) ≤ C ^ e * n ^ (-e) := by
     have h4 := Real.rpow_le_rpow hn0.le hup he0
     rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast_mul hL0.le, hde] at h4
     rw [Real.rpow_neg hL0.le, Real.rpow_neg hn0.le, ← div_eq_mul_inv,
@@ -522,7 +492,7 @@ theorem measure_capDiscrepancy_gt_le_dimPoly (hd : 1 ≤ d) {M : ℝ} (hM : 0 < 
     rw [hK, add_mul, one_mul]
     linarith
   have h10 : (L : ℝ) ^ (-(((d : ℝ) + 1) / 2)) * Real.log L ≤
-      D ^ e * K * (n ^ (-e) * Real.log n) := by
+      C ^ e * K * (n ^ (-e) * Real.log n) := by
     refine (mul_le_mul h3 h5 hlogL (by positivity)).trans_eq ?_
     ring
   refine (mul_le_mul_of_nonneg_left h10 hC₀.le).trans ?_

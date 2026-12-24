@@ -40,7 +40,6 @@ private theorem integral_one_sub_rpow_mul_sq (hd : 1 ≤ d) (L : ℕ) :
       2 ^ d * (Real.Gamma (L + (d : ℝ) / 2 + 1) * Real.Gamma (L + (d : ℝ) / 2) /
         ((2 * L + d) * (L.factorial * Real.Gamma (L + d)))) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have h := Polynomial.integral_jacobi_mul_jacobi_jacobiMeasure (α := (d : ℝ) / 2)
     (β := (d : ℝ) / 2 - 1) (by linarith) (by linarith) L L
   rw [ite_eq_left rfl, Polynomial.integral_jacobiMeasure] at h
@@ -59,25 +58,14 @@ private theorem integral_one_sub_rpow_mul_sq (hd : 1 ≤ d) (L : ℕ) :
   rw [h']
   field_simp
 
-/-- A continuous function on the sphere, or on its square, is integrable. -/
-private theorem integrable_of_continuous {f : Sph d × Sph d → ℝ} (hf : Continuous f) :
-    Integrable f ((normSurface d).prod (normSurface d)) :=
-  hf.integrable_of_hasCompactSupport (.of_compactSpace f)
-
-private theorem continuous_norm_sq_harmonicKernel (d L : ℕ) :
-    Continuous fun p : Sph d × Sph d ↦ ‖harmonicKernel d L p.1 p.2‖ ^ 2 :=
-  (continuous_harmonicKernel d L).norm.pow 2
-
 /-- `∬ (1 - ⟨x, y⟩) |K_L(x, y)|² = π_L d / (2L + d)`. -/
 private theorem integral_one_sub_sphInner_mul_norm_sq (hd : 1 ≤ d) (L : ℕ) :
     ∫ p : Sph d × Sph d, (1 - sphInner p.1 p.2) * ‖harmonicKernel d L p.1 p.2‖ ^ 2
         ∂(normSurface d).prod (normSurface d) = dimPoly d L * (d : ℝ) / (2 * L + d) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   set B : ℝ := (dimPoly d L : ℝ) / (jacobiPoly d L).eval 1 with hB
   set g : ℝ → ℝ := fun t ↦ (1 - t) * (B ^ 2 * (jacobiPoly d L).eval t ^ 2) with hg
   have hgm : Measurable g := by
-    have := (jacobiPoly d L).continuous
     exact (by fun_prop : Continuous g).measurable
   obtain ⟨v⟩ := nonempty_sph d
   have e1 : ∀ p : Sph d × Sph d, (1 - sphInner p.1 p.2) * ‖harmonicKernel d L p.1 p.2‖ ^ 2 =
@@ -101,11 +89,9 @@ private theorem integral_one_sub_sphInner_mul_norm_sq (hd : 1 ≤ d) (L : ℕ) :
   rw [← hB] at hA
   have hB' : B = _ := dimPoly_div_eval_one hd L
   have : Real.Gamma ((d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  have : Real.Gamma (L + (d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have : Real.Gamma (L + (d : ℝ)) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have : Real.Gamma (d : ℝ) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have : (d : ℝ) ≠ 0 := by positivity
-  have : 2 * (L : ℝ) + d ≠ 0 := by positivity
   have : (L : ℝ) + d / 2 ≠ 0 := by positivity
   rw [show ∀ k I : ℝ, k * (B ^ 2 * I) = k * B * (B * I) from fun k I ↦ by ring, hA, hB',
     dimPoly_eq_Gamma hd, Real.Gamma_add_one (s := (L : ℝ) + d / 2) (by assumption),
@@ -115,6 +101,7 @@ private theorem integral_one_sub_sphInner_mul_norm_sq (hd : 1 ≤ d) (L : ℕ) :
   rw [e2d]
   field_simp
 
+/-- The coordinate functions are continuous. -/
 private theorem continuous_coordSph (i : Fin (d + 1)) :
     Continuous fun u : Sph d ↦ (u : EuclideanSpace ℝ (Fin (d + 1))) i := by fun_prop
 
@@ -123,7 +110,6 @@ private theorem variance_linStat_eq (hd : 1 ≤ d) (L : ℕ) {f : Sph d → ℝ}
     variance (linStat f) (harmonicEnsemble d L) =
       1 / 2 * ∫ p : Sph d × Sph d, (f p.1 - f p.2) ^ 2 * ‖harmonicKernel d L p.1 p.2‖ ^ 2
         ∂(normSurface d).prod (normSurface d) := by
-  have : NeZero d := ⟨by omega⟩
   obtain ⟨M, hM⟩ := (isCompact_range (continuous_abs.comp hf)).bddAbove
   have hM' : ∀ x, |f x| ≤ M := fun x ↦ hM (mem_range_self x)
   have hm : Measurable (linStat (n := dimPoly d L) f) :=
@@ -151,7 +137,7 @@ theorem sum_variance_coord (hd : 1 ≤ d) (L : ℕ) :
       ((p.1 : EuclideanSpace ℝ (Fin (d + 1))) i -
         (p.2 : EuclideanSpace ℝ (Fin (d + 1))) i) ^ 2 * ‖harmonicKernel d L p.1 p.2‖ ^ 2)
       ((normSurface d).prod (normSurface d)) := fun i ↦
-    integrable_of_continuous <| ((((continuous_coordSph i).comp continuous_fst).sub
+    Continuous.integrable_of_compactSpace <| ((((continuous_coordSph i).comp continuous_fst).sub
       ((continuous_coordSph i).comp continuous_snd)).pow 2).mul
       (continuous_norm_sq_harmonicKernel d L)
   simp_rw [variance_linStat_eq hd L (continuous_coordSph _)]
@@ -165,9 +151,9 @@ theorem sum_variance_coord (hd : 1 ≤ d) (L : ℕ) :
 theorem variance_linStat_le_of_lipschitz (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧
     ∀ (M : NNReal) (φ : Sph d → ℝ), LipschitzWith M φ → ∀ L : ℕ, 1 ≤ L →
       variance (linStat φ) (harmonicEnsemble d L) ≤ C * M ^ 2 * (L : ℝ) ^ (d - 1) := by
-  obtain ⟨c, C, -, hC, hb⟩ := exists_dimPoly_bounds hd
+  obtain ⟨c, C, -, hC, hb⟩ := exists_dimPoly_bounds_pow hd
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  refine ⟨C * 2 ^ d * d, by positivity, fun M φ hφ L hL ↦ ?_⟩
+  refine ⟨C * d, by positivity, fun M φ hφ L hL ↦ ?_⟩
   have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hle : variance (linStat φ) (harmonicEnsemble d L) ≤
       M ^ 2 * (dimPoly d L * (d : ℝ) / (2 * L + d)) := by
@@ -177,10 +163,9 @@ theorem variance_linStat_le_of_lipschitz (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧
     have h1 : Continuous fun p : Sph d × Sph d ↦ φ p.1 := hφ.continuous.comp continuous_fst
     have h2 : Continuous fun p : Sph d × Sph d ↦ φ p.2 := hφ.continuous.comp continuous_snd
     have hK := continuous_norm_sq_harmonicKernel d L
-    refine integral_mono (integrable_of_continuous
-        (continuous_const.mul (((h1.sub h2).pow 2).mul hK)))
-      (integrable_of_continuous
-        (continuous_const.mul ((continuous_const.sub hs).mul hK)))
+    refine integral_mono
+      (continuous_const.mul (((h1.sub h2).pow 2).mul hK)).integrable_of_compactSpace
+      (continuous_const.mul ((continuous_const.sub hs).mul hK)).integrable_of_compactSpace
       fun p ↦ ?_
     have h3 : (φ p.1 - φ p.2) ^ 2 ≤ M ^ 2 * (2 - 2 * sphInner p.1 p.2) := by
       rw [← dist_sq_eq, ← mul_pow, ← sq_abs (φ p.1 - φ p.2), ← Real.dist_eq]
@@ -189,20 +174,17 @@ theorem variance_linStat_le_of_lipschitz (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧
     linarith
   refine hle.trans ?_
   have hpow : (L : ℝ) ^ d = L ^ (d - 1) * L := by rw [← pow_succ, Nat.sub_add_cancel hd]
-  have hn : (dimPoly d L : ℝ) ≤ C * 2 ^ d * (L ^ (d - 1) * L) := by
-    refine (hb L).2.trans ?_
-    rw [← hpow, mul_assoc, ← mul_pow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) d) hC.le
-  have h2 : (dimPoly d L : ℝ) * d / (2 * L + d) ≤ C * 2 ^ d * d * L ^ (d - 1) := by
+  have hn : (dimPoly d L : ℝ) ≤ C * (L ^ (d - 1) * L) := hpow ▸ (hb L hL).2
+  have h2 : (dimPoly d L : ℝ) * d / (2 * L + d) ≤ C * d * L ^ (d - 1) := by
     rw [div_le_iff₀ (by positivity)]
-    calc (dimPoly d L : ℝ) * d ≤ C * 2 ^ d * (L ^ (d - 1) * L) * d :=
+    calc (dimPoly d L : ℝ) * d ≤ C * (L ^ (d - 1) * L) * d :=
           mul_le_mul_of_nonneg_right hn (by positivity)
-      _ = C * 2 ^ d * d * L ^ (d - 1) * L := by ring
-      _ ≤ C * 2 ^ d * d * L ^ (d - 1) * (2 * L + d) :=
+      _ = C * d * L ^ (d - 1) * L := by ring
+      _ ≤ C * d * L ^ (d - 1) * (2 * L + d) :=
           mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   calc (M : ℝ) ^ 2 * (dimPoly d L * (d : ℝ) / (2 * L + d))
-      ≤ M ^ 2 * (C * 2 ^ d * d * L ^ (d - 1)) := mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
-    _ = C * 2 ^ d * d * M ^ 2 * L ^ (d - 1) := by ring
+      ≤ M ^ 2 * (C * d * L ^ (d - 1)) := mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
+    _ = C * d * M ^ 2 * L ^ (d - 1) := by ring
 
 /-- A `𝒞¹` function on the sphere is Lipschitz for the chordal distance. -/
 private theorem exists_lipschitzWith_of_contMDiff {φ : Sph d → ℝ}
@@ -300,9 +282,9 @@ private theorem variance_linStat_coord_eq (hd : 1 ≤ d) (L : ℕ) (i j : Fin (d
 theorem variance_linStat_coord (hd : 1 ≤ d) (i : Fin (d + 1)) : ∃ c C : ℝ, 0 < c ∧ ∀ L : ℕ,
     1 ≤ L → variance (linStat fun u : Sph d ↦ (u : EuclideanSpace ℝ (Fin (d + 1))) i)
       (harmonicEnsemble d L) ∈ Icc (c * (L : ℝ) ^ (d - 1)) (C * (L : ℝ) ^ (d - 1)) := by
-  obtain ⟨c, C, hc, hC, hb⟩ := exists_dimPoly_bounds hd
+  obtain ⟨c, C, hc, hC, hb⟩ := exists_dimPoly_bounds_pow hd
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  refine ⟨c * d / ((d + 1) * (d + 2)), C * 2 ^ d * d, by positivity, fun L hL ↦ ?_⟩
+  refine ⟨c * d / ((d + 1) * (d + 2)), C * d, by positivity, fun L hL ↦ ?_⟩
   have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hsum : ((d : ℝ) + 1) * variance
       (linStat fun u : Sph d ↦ (u : EuclideanSpace ℝ (Fin (d + 1))) i) (harmonicEnsemble d L) =
@@ -317,14 +299,8 @@ theorem variance_linStat_coord (hd : 1 ≤ d) (i : Fin (d + 1)) : ∃ c C : ℝ,
     have h2 : 2 * (L : ℝ) + d ≠ 0 := by positivity
     rw [eq_div_iff h2] at hsum
     linear_combination hsum
-  have hn : (dimPoly d L : ℝ) ≤ C * 2 ^ d * (L ^ (d - 1) * L) := by
-    refine (hb L).2.trans ?_
-    rw [← hpow, mul_assoc, ← mul_pow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) d) hC.le
-  have hn' : c * (L ^ (d - 1) * L) ≤ (dimPoly d L : ℝ) := by
-    refine le_trans ?_ (hb L).1
-    rw [← hpow]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) d) hc.le
+  have hn : (dimPoly d L : ℝ) ≤ C * (L ^ (d - 1) * L) := hpow ▸ (hb L hL).2
+  have hn' : c * (L ^ (d - 1) * L) ≤ (dimPoly d L : ℝ) := hpow ▸ (hb L hL).1
   have hden : 0 < ((d : ℝ) + 1) * (2 * L + d) := by positivity
   constructor
   · refine le_of_mul_le_mul_right ?_ hden
@@ -338,10 +314,10 @@ theorem variance_linStat_coord (hd : 1 ≤ d) (i : Fin (d + 1)) : ∃ c C : ℝ,
   · refine le_of_mul_le_mul_right ?_ hden
     rw [hV]
     have h1 : (L : ℝ) ≤ (d + 1) * (2 * L + d) := by nlinarith
-    calc (dimPoly d L : ℝ) * d ≤ C * 2 ^ d * (L ^ (d - 1) * L) * d :=
+    calc (dimPoly d L : ℝ) * d ≤ C * (L ^ (d - 1) * L) * d :=
           mul_le_mul_of_nonneg_right hn (by positivity)
-      _ = C * 2 ^ d * d * L ^ (d - 1) * L := by ring
-      _ ≤ C * 2 ^ d * d * L ^ (d - 1) * ((d + 1) * (2 * L + d)) :=
+      _ = C * d * L ^ (d - 1) * L := by ring
+      _ ≤ C * d * L ^ (d - 1) * ((d + 1) * (2 * L + d)) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
 
 end HarmonicEnsemble

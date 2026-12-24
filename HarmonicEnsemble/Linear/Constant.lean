@@ -13,7 +13,7 @@ public import HarmonicEnsemble.Sphere.Dimension
 # The constants of the harmonic kernel
 
 The exact values of `π_L`, `π_L / P_L(1)`, `κ = ω_{d-1} / ω_d` and `A_{d,L} = κ π_L / P_L(1)`,
-used for the linear statistics.
+used for the linear statistics, and the square of the modulus of `K_L`.
 -/
 
 public section
@@ -44,14 +44,11 @@ theorem dimPoly_div_eval_one (hd : 1 ≤ d) (L : ℕ) :
       Real.Gamma (L + d) * Real.Gamma ((d : ℝ) / 2) /
         (Real.Gamma d * Real.Gamma (L + (d : ℝ) / 2)) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have h1 : (L : ℝ) + d / 2 ≠ 0 := by positivity
   have h2 : (d : ℝ) / 2 ≠ 0 := by positivity
   have h3 : (d : ℝ) ≠ 0 := by positivity
   have g1 : Real.Gamma d ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have g2 : Real.Gamma ((d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  have : Real.Gamma (L + (d : ℝ) / 2) ≠ 0 :=
-    (Real.Gamma_pos_of_pos (by linarith)).ne'
   have g4 : Real.Gamma (L + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have g5 : Real.Gamma (L + d) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have h4 : 2 * (L : ℝ) + d ≠ 0 := by positivity
@@ -62,7 +59,6 @@ theorem dimPoly_div_eval_one (hd : 1 ≤ d) (L : ℕ) :
 /-- `ω_{d-1} / ω_d = Γ(d) / (2^{d-1} Γ(d/2)²)`. -/
 theorem sphereArea_div_eq_Gamma (hd : 1 ≤ d) : sphereArea (d - 1) / sphereArea d =
     Real.Gamma d / (2 ^ (d - 1) * Real.Gamma ((d : ℝ) / 2) ^ 2) := by
-  have : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have g2 : Real.Gamma ((d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have hs : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
   have h := sqrt_pi_mul_Gamma (d : ℝ)
@@ -78,11 +74,8 @@ theorem sphereArea_div_mul_dimPoly_div (hd : 1 ≤ d) (L : ℕ) :
       Real.Gamma (L + d) /
         (2 ^ (d - 1) * Real.Gamma ((d : ℝ) / 2) * Real.Gamma (L + (d : ℝ) / 2)) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have g1 : Real.Gamma d ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have g2 : Real.Gamma ((d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  have : Real.Gamma (L + (d : ℝ) / 2) ≠ 0 :=
-    (Real.Gamma_pos_of_pos (by linarith)).ne'
   rw [sphereArea_div_eq_Gamma hd, dimPoly_div_eval_one hd]
   field_simp
 
@@ -91,5 +84,10 @@ theorem norm_sq_harmonicKernel (d L : ℕ) (x y : Sph d) : ‖harmonicKernel d L
     ((dimPoly d L : ℝ) / (jacobiPoly d L).eval 1) ^ 2 *
       (jacobiPoly d L).eval (sphInner x y) ^ 2 := by
   rw [harmonicKernel, Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_pow]
+
+/-- `|K_L(x, y)|²` is a continuous function of `(x, y)`. -/
+theorem continuous_norm_sq_harmonicKernel (d L : ℕ) :
+    Continuous fun p : Sph d × Sph d ↦ ‖harmonicKernel d L p.1 p.2‖ ^ 2 :=
+  (continuous_harmonicKernel d L).norm.pow 2
 
 end HarmonicEnsemble

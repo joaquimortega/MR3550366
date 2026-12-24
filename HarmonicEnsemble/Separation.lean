@@ -23,8 +23,6 @@ with `c = 1` for `d ≥ 2` and `c = (1 - t²/4)^{-1/2}` for `d = 1`.
 
 ## Implementation notes
 
-* The formula for the second intensity of the harmonic ensemble and the fact that the ensemble is a
-  probability measure are proved here again, privately, from `HarmonicEnsemble.Dpp`.
 * NOTEBOOK: the proof of Proposition 4 in the paper uses `(2s - s²)^{d/2-1} ≤ (2s)^{d/2-1}`, which
   is false for `d = 1`. For `d = 1`, `L = 1`, `t = 2` the inequality of the proposition is false.
 * NOTEBOOK: the condition `t ≤ (d+6)/((2L+d)L)` of the paper is too strong for Corollary 6, where
@@ -41,18 +39,7 @@ variable {d : ℕ}
 
 /-! ### The expected number of close pairs -/
 
-private theorem isProbabilityMeasure_ensemble (hd : 1 ≤ d) (L : ℕ) :
-    IsProbabilityMeasure (harmonicEnsemble d L) :=
-  isProbabilityMeasure_dppMeasure (isProjectionKernel_harmonicKernel hd L)
-    (hasTrace_harmonicKernel d L)
-
-private theorem intensityTwo_eq (d L : ℕ) (p : Sph d × Sph d) :
-    intensityTwo (harmonicKernel d L) p = (dimPoly d L : ℝ) ^ 2 *
-      (1 - (jacobiPoly d L).eval (sphInner p.1 p.2) ^ 2 / (jacobiPoly d L).eval 1 ^ 2) := by
-  rw [intensityTwo, harmonicKernel_self, harmonicKernel_self, harmonicKernel, Complex.norm_real,
-    Real.norm_eq_abs, sq_abs, Complex.natCast_re]
-  ring
-
+/-- `G(t, x)` as a double sum of indicators. -/
 private theorem closePairs_eq_sum {n : ℕ} (t : ℝ) (x : Fin n → Sph d) :
     (closePairs t x : ℝ) =
       ∑ i, ∑ j, if i < j ∧ dist (x i) (x j) ≤ t then (1 : ℝ) else 0 := by
@@ -60,6 +47,7 @@ private theorem closePairs_eq_sum {n : ℕ} (t : ℝ) (x : Fin n → Sph d) :
   rw [closePairs, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.natCast_card_filter,
     Fintype.sum_prod_type]
 
+/-- `2 G(t, x)` is the sum over the ordered pairs of distinct points. -/
 private theorem two_mul_closePairs {n : ℕ} (t : ℝ) (x : Fin n → Sph d) :
     2 * (closePairs t x : ℝ) =
       ∑ i, ∑ j with j ≠ i, if dist (x i) (x j) ≤ t then (1 : ℝ) else 0 := by
@@ -76,6 +64,7 @@ private theorem two_mul_closePairs {n : ℕ} (t : ℝ) (x : Fin n → Sph d) :
   congr 1
   exact Finset.sum_comm
 
+/-- `G(t, x)` is a measurable function of the configuration. -/
 private theorem measurable_closePairs {n : ℕ} (t : ℝ) :
     Measurable fun x : Fin n → Sph d ↦ (closePairs t x : ℝ) := by
   simp_rw [closePairs_eq_sum]
@@ -86,15 +75,17 @@ private theorem measurable_closePairs {n : ℕ} (t : ℝ) :
     exact measurableSet_le (by fun_prop) measurable_const
   · simp [h]
 
+/-- `G(t, x)` is integrable for the harmonic ensemble. -/
 private theorem integrable_closePairs (hd : 1 ≤ d) (L : ℕ) (t : ℝ) :
     Integrable (fun x ↦ (closePairs t x : ℝ)) (harmonicEnsemble d L) := by
-  have := isProbabilityMeasure_ensemble hd L
+  have : NeZero d := ⟨by omega⟩
   refine (integrable_const (∑ _i : Fin (dimPoly d L), ∑ _j : Fin (dimPoly d L), (1 : ℝ))).mono'
     (measurable_closePairs t).aestronglyMeasurable (.of_forall fun x ↦ ?_)
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), closePairs_eq_sum]
   refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
   split_ifs <;> norm_num
 
+/-- `‖x - y‖ ≤ t` if and only if `⟨x, y⟩ ≥ 1 - t²/2`. -/
 private theorem dist_le_iff (x y : Sph d) {t : ℝ} (ht : 0 ≤ t) :
     dist x y ≤ t ↔ 1 - t ^ 2 / 2 ≤ sphInner x y := by
   rw [← sq_le_sq₀ dist_nonneg ht, dist_sq_eq]
@@ -106,23 +97,21 @@ private noncomputable def pairFun (d L : ℕ) (t u : ℝ) : ℝ :=
     (dimPoly d L : ℝ) ^ 2 * (1 - (jacobiPoly d L).eval u ^ 2 / (jacobiPoly d L).eval 1 ^ 2)
   else 0
 
+/-- The function `pairFun` is measurable. -/
 private theorem measurable_pairFun (d L : ℕ) (t : ℝ) : Measurable (pairFun d L t) :=
   Measurable.ite measurableSet_Ici (by fun_prop) measurable_const
 
+/-- `ρ₂(x, y) 1_{‖x - y‖ ≤ t}` is a function of `⟨x, y⟩`. -/
 private theorem intensityTwo_mul_indicator (L : ℕ) {t : ℝ} (ht : 0 ≤ t) (p : Sph d × Sph d) :
     intensityTwo (harmonicKernel d L) p * (if dist p.1 p.2 ≤ t then (1 : ℝ) else 0) =
       pairFun d L t (sphInner p.1 p.2) := by
-  simp only [intensityTwo_eq, dist_le_iff _ _ ht, pairFun, mul_ite, mul_one, mul_zero]
+  simp only [intensityTwo_harmonicKernel, dist_le_iff _ _ ht, pairFun, mul_ite, mul_one, mul_zero]
 
+/-- `ρ₂(x, y) 1_{‖x - y‖ ≤ t}` is integrable. -/
 private theorem integrable_intensityTwo_mul (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     Integrable (fun p : Sph d × Sph d ↦
         intensityTwo (harmonicKernel d L) p * (if dist p.1 p.2 ≤ t then (1 : ℝ) else 0))
       ((normSurface d).prod (normSurface d)) := by
-  have : IsProbabilityMeasure (normSurface d) := by
-    have h : surface d univ ≠ 0 := fun h ↦ (sphereArea_pos d).ne' <| by
-      rw [← surface_real_univ, measureReal_def, h, ENNReal.toReal_zero]
-    exact ⟨by rw [normSurface, smul_apply, smul_eq_mul,
-      ENNReal.inv_mul_cancel h (measure_ne_top _ _)]⟩
   have hK := isProjectionKernel_harmonicKernel hd L
   have hm : Measurable fun p : Sph d × Sph d ↦ pairFun d L t (sphInner p.1 p.2) :=
     (measurable_pairFun d L t).comp continuous_sphInner.measurable
@@ -132,7 +121,7 @@ private theorem integrable_intensityTwo_mul (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (
   have h0 : 0 ≤ intensityTwo (harmonicKernel d L) p :=
     sub_nonneg.2 (hK.norm_sq_le p.1 p.2)
   have h1 : intensityTwo (harmonicKernel d L) p ≤ (dimPoly d L : ℝ) ^ 2 := by
-    rw [intensityTwo_eq]
+    rw [intensityTwo_harmonicKernel]
     exact mul_le_of_le_one_right (sq_nonneg _)
       (sub_le_self _ (div_nonneg (sq_nonneg _) (sq_nonneg _)))
   rw [← intensityTwo_mul_indicator L ht, Real.norm_eq_abs]
@@ -147,7 +136,7 @@ private theorem integral_closePairs_eq (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (ht : 
       ∫ x, (closePairs t x : ℝ) ∂harmonicEnsemble d L =
         sphereArea (d - 1) / sphereArea d *
           (∫ u in Ioo (-1 : ℝ) 1, pairFun d L t u * (1 - u ^ 2) ^ ((d : ℝ) / 2 - 1)) / 2 := by
-  have v : Sph d := ⟨EuclideanSpace.single 0 1, by simp⟩
+  obtain ⟨v⟩ := nonempty_sph d
   have hint := integrable_intensityTwo_mul hd L ht
   have h2 := integral_sum_pairs_dppMeasure (isProjectionKernel_harmonicKernel hd L)
     (hasTrace_harmonicKernel d L)
@@ -161,6 +150,7 @@ private theorem integral_closePairs_eq (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (ht : 
     mul_comm, ← integral_const_mul]
   exact integral_congr_ae (.of_forall fun x ↦ two_mul_closePairs t x)
 
+/-- `∫_{1-T}^1 (1 - u)^a du = T^{a+1} / (a+1)`. -/
 private theorem integral_one_sub_rpow {a T : ℝ} (ha : 0 ≤ a) :
     ∫ u in (1 - T)..1, (1 - u) ^ a = T ^ (a + 1) / (a + 1) := by
   rw [intervalIntegral.integral_comp_sub_left (fun s : ℝ ↦ s ^ a), sub_self, sub_sub_cancel,
@@ -227,12 +217,12 @@ private theorem integral_pairFun_le (hd : 1 ≤ d) (L : ℕ) {t c : ℝ} (ht : 0
           measurableSet_Ioo hle
     _ ≤ ∫ u, B u := setIntegral_le_integral hBint (.of_forall hB0)
     _ = _ := by
-        have : (0 : ℝ) < 2 ^ (a - 1) := Real.rpow_pos_of_pos two_pos _
         have h4 : a + 1 = ((d : ℝ) + 2) / 2 := by rw [ha]; ring
         rw [hBI, hTa, h2a, h4, hM]
         field_simp
         ring
 
+/-- The bound of Proposition 4, up to the constant `c` of the estimate of the weight. -/
 private theorem integral_closePairs_le_of_weight (hd : 1 ≤ d) (L : ℕ) {t c : ℝ} (ht : 0 ≤ t)
     (hc : 0 ≤ c) (hw : ∀ u ∈ Ioo (-1 : ℝ) 1, 1 - t ^ 2 / 2 ≤ u →
       (1 - u ^ 2) ^ ((d : ℝ) / 2 - 1) ≤ c * (2 * (1 - u)) ^ ((d : ℝ) / 2 - 1)) :
@@ -302,12 +292,10 @@ theorem not_integral_closePairs_le_one :
       linarith [(sphInner_mem_Icc (x i) (x j)).1]
     simp only [closePairs, h2, and_true, Nat.card_eq_fintype_card]
     decide
-  have := isProbabilityMeasure_ensemble (d := 1) le_rfl 1
   have hI : ∫ x, (closePairs 2 x : ℝ) ∂harmonicEnsemble 1 1 = 3 := by
     simp_rw [hG _ h3]
     simp
   have h0 : sphereArea 0 = 2 := by
-    have : (0 : ℝ) < √Real.pi := Real.sqrt_pos.2 Real.pi_pos
     rw [sphereArea, Nat.cast_zero, zero_add, Real.Gamma_one_half_eq, ← Real.sqrt_eq_rpow]
     field_simp
   have h1 : sphereArea 1 = 2 * Real.pi := by
@@ -371,15 +359,8 @@ theorem tendsto_constSep (hd : 1 ≤ d) :
 theorem measure_sepDist_le (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) (t : ℝ) :
     (harmonicEnsemble d L).real {x | sepDist x ≤ t} ≤
       ∫ x, (closePairs t x : ℝ) ∂harmonicEnsemble d L := by
-  have := isProbabilityMeasure_ensemble hd L
-  have hn : 2 ≤ dimPoly d L := by
-    refine le_trans ?_ (dimPoly_mono d hL)
-    have h := dimPoly_eq hd 1
-    rw [Nat.add_sub_cancel, Nat.choose_one_right] at h
-    have hd0 : (d : ℝ) ≠ 0 := by positivity
-    rw [div_mul_cancel₀ _ hd0] at h
-    have h' : dimPoly d 1 = d + 2 * 1 := by exact_mod_cast h
-    omega
+  have : NeZero d := ⟨by omega⟩
+  have hn := two_le_dimPoly hd hL
   have hsub : {x : Fin (dimPoly d L) → Sph d | sepDist x ≤ t} ⊆
       {x | (1 : ℝ) ≤ closePairs t x} := by
     intro x hx
@@ -401,23 +382,12 @@ theorem measure_sepDist_le (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) (t : ℝ) :
     (.of_forall fun x : Fin (dimPoly d L) → Sph d ↦ Nat.cast_nonneg (α := ℝ) (closePairs t x))
     (integrable_closePairs hd L t) 1
 
-private theorem tendsto_dimPoly_atTop (hd : 1 ≤ d) :
-    Tendsto (fun L : ℕ ↦ (dimPoly d L : ℝ)) atTop atTop := by
-  obtain ⟨c, C, hc, -, h⟩ := exists_dimPoly_bounds hd
-  refine tendsto_atTop_mono (fun L ↦ le_trans ?_ (h L).1)
-    (tendsto_natCast_atTop_atTop.const_mul_atTop hc)
-  refine mul_le_mul_of_nonneg_left ?_ hc.le
-  exact (le_add_of_nonneg_right zero_le_one).trans
-    (le_self_pow₀ (le_add_of_nonneg_left (Nat.cast_nonneg L)) (by omega))
-
 /-- `t_L^{d+2} = α^{d+2} n^{-(2 + 2/d)}`. -/
 private theorem scale_pow (hd : 1 ≤ d) (α : ℝ) {n : ℝ} (hn : 0 < n) :
     (α * n ^ (-((2 * d + 2) / ((d : ℝ) ^ 2 + 2 * d)))) ^ (d + 2) =
       α ^ (d + 2) / n ^ (2 + 2 / (d : ℝ)) := by
-  have : (0 : ℝ) < d := by exact_mod_cast hd
   rw [mul_pow, ← Real.rpow_mul_natCast hn.le, div_eq_mul_inv (α ^ (d + 2)), ← Real.rpow_neg hn.le]
   congr 2
-  have : (d : ℝ) ^ 2 + 2 * d ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -431,7 +401,6 @@ theorem integral_closePairs_asymptotic (hd : 1 ≤ d) {α : ℝ} (hα : 0 < α) 
     α * (dimPoly d L : ℝ) ^ (-((2 * d + 2) / ((d : ℝ) ^ 2 + 2 * d))) with ht
   have ht0 : ∀ L, 0 ≤ t L := fun L ↦ mul_nonneg hα.le (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   have htlim : Tendsto t atTop (𝓝 0) := by
-    have : (0 : ℝ) < d := by exact_mod_cast hd
     have he : (0 : ℝ) < (2 * d + 2) / ((d : ℝ) ^ 2 + 2 * d) := by positivity
     simpa using ((tendsto_rpow_neg_atTop he).comp (tendsto_dimPoly_atTop hd)).const_mul α
   -- the bound of Proposition 4 at `t L`, without the factor of the case `d = 1`

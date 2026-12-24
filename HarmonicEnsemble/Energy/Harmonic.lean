@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Dpp
+public import HarmonicEnsemble.Energy.Basic
 public import HarmonicEnsemble.Kernel.Reproducing
 public import HarmonicEnsemble.Special.ContinuousEnergy
 public import HarmonicEnsemble.Special.JacobiBounds
@@ -31,25 +32,18 @@ namespace HarmonicEnsemble
 
 variable {d : ℕ}
 
+/-- The harmonic ensemble is a probability measure. -/
 instance isProbabilityMeasure_harmonicEnsemble (d L : ℕ) [NeZero d] :
     IsProbabilityMeasure (harmonicEnsemble d L) := by
   have hd : 1 ≤ d := Nat.one_le_iff_ne_zero.2 (NeZero.ne d)
   exact isProbabilityMeasure_dppMeasure (isProjectionKernel_harmonicKernel hd L)
     (hasTrace_harmonicKernel d L)
 
-private theorem eval_one_jacobiPoly_ne_zero (d L : ℕ) : (jacobiPoly d L).eval 1 ≠ 0 := by
-  rw [eval_one_jacobiPoly_eq]
-  have h1 : (0 : ℝ) < L + (d : ℝ) / 2 + 1 := by positivity
-  have h2 : (0 : ℝ) < L + 1 := by positivity
-  have h3 : (0 : ℝ) < (d : ℝ) / 2 + 1 := by positivity
-  exact (div_pos (Real.Gamma_pos_of_pos h1)
-    (mul_pos (Real.Gamma_pos_of_pos h2) (Real.Gamma_pos_of_pos h3))).ne'
-
 /-- `ρ₂(x, y) = π_L² (1 - P_L(⟨x, y⟩)² / P_L(1)²)` for the harmonic ensemble. -/
 theorem intensityTwo_harmonicKernel (d L : ℕ) (p : Sph d × Sph d) :
     intensityTwo (harmonicKernel d L) p = (dimPoly d L : ℝ) ^ 2 *
       (1 - (jacobiPoly d L).eval (sphInner p.1 p.2) ^ 2 / (jacobiPoly d L).eval 1 ^ 2) := by
-  have h := eval_one_jacobiPoly_ne_zero d L
+  have h := (eval_one_jacobiPoly_pos d L).ne'
   rw [intensityTwo, harmonicKernel_self, harmonicKernel_self, harmonicKernel, Complex.natCast_re,
     Complex.norm_real, Real.norm_eq_abs, sq_abs]
   field_simp
@@ -59,49 +53,32 @@ private noncomputable def energyIntegrand (d L : ℕ) (s t : ℝ) : ℝ :=
   (dimPoly d L : ℝ) ^ 2 *
     (1 - (jacobiPoly d L).eval t ^ 2 / (jacobiPoly d L).eval 1 ^ 2) * (2 - 2 * t) ^ (-s / 2)
 
+/-- The integrand of the expected energy is measurable. -/
 private theorem measurable_energyIntegrand (d L : ℕ) (s : ℝ) :
     Measurable (energyIntegrand d L s) := by
   have h : Measurable fun t ↦ (jacobiPoly d L).eval t := (jacobiPoly d L).continuous.measurable
   unfold energyIntegrand
   fun_prop
 
+/-- `ρ₂(x, y) / ‖x - y‖^s` is a function of `⟨x, y⟩`. -/
 private theorem intensityTwo_div_dist (d L : ℕ) (s : ℝ) (p : Sph d × Sph d) :
     intensityTwo (harmonicKernel d L) p / dist p.1 p.2 ^ s =
       energyIntegrand d L s (sphInner p.1 p.2) := by
   rw [div_eq_mul_inv, intensityTwo_harmonicKernel, inv_dist_rpow_eq, energyIntegrand]
 
-/-- Every `t ∈ [-1, 1]` is a scalar product of two points of `𝕊^d`, `d ≥ 1`. -/
-private theorem exists_sphInner_eq (hd : 1 ≤ d) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
-    ∃ u v : Sph d, sphInner u v = t := by
-  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
-  have ht2 : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-  set a : EuclideanSpace ℝ (Fin (e + 1 + 1)) := EuclideanSpace.single 0 1 with ha
-  set b : EuclideanSpace ℝ (Fin (e + 1 + 1)) := EuclideanSpace.single 1 1 with hb
-  have haa : inner ℝ a a = (1 : ℝ) := by simp [ha]
-  have hbb : inner ℝ b b = (1 : ℝ) := by simp [hb]
-  have hab : inner ℝ a b = (0 : ℝ) := by simp [ha, hb, PiLp.inner_apply]
-  have hba : inner ℝ b a = (0 : ℝ) := by rw [real_inner_comm, hab]
-  have hu : ‖t • a + √(1 - t ^ 2) • b‖ = 1 := by
-    rw [norm_eq_sqrt_real_inner, Real.sqrt_eq_one]
-    simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
-      haa, hbb, hab, hba]
-    linear_combination Real.mul_self_sqrt ht2
-  have hv : ‖a‖ = 1 := by simp [ha]
-  refine ⟨⟨_, mem_sphere_zero_iff_norm.2 hu⟩, ⟨a, mem_sphere_zero_iff_norm.2 hv⟩, ?_⟩
-  simp only [sphInner, inner_add_left, real_inner_smul_left, haa, hba]
-  ring
-
 /-- `ρ₂ ≥ 0`, in the variable `t`. -/
 private theorem one_sub_sq_div_nonneg (hd : 1 ≤ d) (L : ℕ) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     0 ≤ 1 - (jacobiPoly d L).eval t ^ 2 / (jacobiPoly d L).eval 1 ^ 2 := by
-  obtain ⟨u, v, huv⟩ := exists_sphInner_eq hd ht
-  have h1 := (isProjectionKernel_harmonicKernel hd L).norm_sq_le u v
+  obtain ⟨v⟩ := nonempty_sph d
+  obtain ⟨γ, -, hγ⟩ := exists_continuous_sphInner_eq hd v
+  have h1 := (isProjectionKernel_harmonicKernel hd L).norm_sq_le (γ t) v
   rw [← sub_nonneg] at h1
-  change 0 ≤ intensityTwo (harmonicKernel d L) (u, v) at h1
-  rw [intensityTwo_harmonicKernel, huv] at h1
+  change 0 ≤ intensityTwo (harmonicKernel d L) (γ t, v) at h1
+  rw [intensityTwo_harmonicKernel, hγ t ht] at h1
   have hπ : (0 : ℝ) < dimPoly d L := Nat.cast_pos.2 (dimPoly_pos d L)
   exact nonneg_of_mul_nonneg_right h1 (by positivity)
 
+/-- The integrand of the expected energy is nonnegative on `(-1, 1)`. -/
 private theorem energyIntegrand_nonneg (hd : 1 ≤ d) (L : ℕ) (s : ℝ) {t : ℝ}
     (ht : t ∈ Ioo (-1 : ℝ) 1) : 0 ≤ energyIntegrand d L s t := by
   have h := one_sub_sq_div_nonneg hd L (Ioo_subset_Icc_self ht)
@@ -147,7 +124,6 @@ private theorem integrableOn_energyIntegrand (hd : 1 ≤ d) (L : ℕ) {s : ℝ} 
     conv_rhs => arg 1; rw [← Real.rpow_one (1 - t)]
     rw [← Real.rpow_add h1]
     ring_nf
-  have : 0 ≤ (dimPoly d L : ℝ) ^ 2 * 2 ^ (-s / 2) := by positivity
   calc (dimPoly d L : ℝ) ^ 2 * 2 ^ (-s / 2) *
         (1 - (jacobiPoly d L).eval t ^ 2 / (jacobiPoly d L).eval 1 ^ 2) *
         (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) * (1 + t) ^ ((d : ℝ) / 2 - 1)
@@ -163,12 +139,8 @@ private theorem not_integrableOn_energyIntegrand (hd : 1 ≤ d) {L : ℕ} (hL : 
       (Ioo (-1) 1) := by
   intro hint
   have hd1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
-  have : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
   obtain ⟨k₀, hk₀, hlow⟩ := le_one_sub_sq_jacobiPoly hd L
   set A : ℝ := 2 * ((L : ℝ) ^ 2 + L * d) / (d + 2)
-  have : 0 < A := by
-    have : (0 : ℝ) < (L : ℝ) ^ 2 + L * d := by positivity
-    positivity
   set δ : ℝ := min 1 (A / (2 * k₀))
   have hδ0 : 0 < δ := lt_min one_pos (by positivity)
   have hδ1 : δ ≤ 1 := min_le_left _ _
@@ -234,7 +206,7 @@ private theorem lintegral_rieszEnergy_eq (hd : 1 ≤ d) (L : ℕ) (s : ℝ) :
     ∫⁻ x, ENNReal.ofReal (rieszEnergy s x) ∂harmonicEnsemble d L =
       ENNReal.ofReal (sphereArea (d - 1) / sphereArea d) * ∫⁻ t in Ioo (-1 : ℝ) 1,
         ENNReal.ofReal (energyIntegrand d L s t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1)) := by
-  obtain ⟨v⟩ : Nonempty (Sph d) := (NormedSpace.sphere_nonempty.2 zero_le_one).to_subtype
+  obtain ⟨v⟩ := nonempty_sph d
   have hf : Measurable fun p : Sph d × Sph d ↦ ENNReal.ofReal (dist p.1 p.2 ^ s)⁻¹ := by fun_prop
   have h0 : ∀ a b : Sph d, 0 ≤ (dist a b ^ s)⁻¹ := fun a b ↦
     inv_nonneg.2 (Real.rpow_nonneg dist_nonneg s)
@@ -257,6 +229,7 @@ private theorem lintegral_rieszEnergy_eq (hd : 1 ≤ d) (L : ℕ) (s : ℝ) :
   refine setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
   rw [ENNReal.ofReal_mul (energyIntegrand_nonneg hd L s ht)]
 
+/-- The expected energy is finite if and only if the integral in `t = ⟨x, y⟩` converges. -/
 private theorem lintegral_rieszEnergy_lt_top_iff_integrableOn (hd : 1 ≤ d) (L : ℕ) (s : ℝ) :
     ∫⁻ x, ENNReal.ofReal (rieszEnergy s x) ∂harmonicEnsemble d L < ⊤ ↔
       IntegrableOn (fun t ↦ energyIntegrand d L s t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1))
@@ -302,7 +275,7 @@ theorem integrable_intensityTwo_harmonicKernel_div (hd : 1 ≤ d) (L : ℕ) {s :
     (hs : s < d + 2) :
     Integrable (fun p ↦ intensityTwo (harmonicKernel d L) p / dist p.1 p.2 ^ s)
       ((normSurface d).prod (normSurface d)) := by
-  obtain ⟨v⟩ : Nonempty (Sph d) := (NormedSpace.sphere_nonempty.2 zero_le_one).to_subtype
+  obtain ⟨v⟩ := nonempty_sph d
   have hg := measurable_energyIntegrand d L s
   simp only [intensityTwo_div_dist]
   rw [integrable_prod_sphInner_iff v hg, integrable_sphInner_iff hd v hg]
@@ -316,7 +289,7 @@ theorem integral_rieszEnergy_harmonicEnsemble_eq_sub (hd : 1 ≤ d) (L : ℕ) {s
           ((jacobiPoly d L).eval 1 ^ 2 * (2 ^ (s / 2) * sphereArea d)) *
             ∫ t in Ioo (-1 : ℝ) 1, (jacobiPoly d L).eval t ^ 2 *
               (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) * (1 + t) ^ ((d : ℝ) / 2 - 1) := by
-  obtain ⟨v⟩ : Nonempty (Sph d) := (NormedSpace.sphere_nonempty.2 zero_le_one).to_subtype
+  obtain ⟨v⟩ := nonempty_sph d
   have hg := measurable_energyIntegrand d L s
   rw [harmonicEnsemble, integral_rieszEnergy_dppMeasure (isProjectionKernel_harmonicKernel hd L)
     (hasTrace_harmonicKernel d L)]

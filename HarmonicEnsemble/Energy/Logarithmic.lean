@@ -32,17 +32,20 @@ variable {d : ℕ}
 
 /-! ### Logarithmic derivatives -/
 
+/-- If `f` and `g` have logarithmic derivatives `a` and `b` at `x`, then `f g` has `a + b`. -/
 private theorem hasDerivAt_mul_log {f g : ℝ → ℝ} {a b x : ℝ} (hf : HasDerivAt f (f x * a) x)
     (hg : HasDerivAt g (g x * b) x) :
     HasDerivAt (fun y ↦ f y * g y) (f x * g x * (a + b)) x :=
   (hf.mul hg).congr_deriv (by ring)
 
+/-- The derivative of `Γ ∘ h` at a point where `h` is positive. -/
 private theorem hasDerivAt_Gamma_comp {h : ℝ → ℝ} {c x y : ℝ} (hh : HasDerivAt h c x)
     (hy : h x = y) (hy0 : 0 < y) :
     HasDerivAt (fun s ↦ Real.Gamma (h s)) (Real.Gamma (h x) * (Real.digamma y * c)) x := by
   subst hy
   exact ((hasDerivAt_Gamma_digamma hy0).comp x hh).congr_deriv (by ring)
 
+/-- The derivative of `1 / Γ ∘ h` at a point where `h` is positive. -/
 private theorem hasDerivAt_inv_Gamma_comp {h : ℝ → ℝ} {c x y : ℝ} (hh : HasDerivAt h c x)
     (hy : h x = y) (hy0 : 0 < y) :
     HasDerivAt (fun s ↦ (Real.Gamma (h s))⁻¹)
@@ -65,9 +68,6 @@ private theorem hasDerivAt_energyTail (hd : 1 ≤ d) (L : ℕ) :
       (-Real.log 2 - Real.digamma ((d : ℝ) / 2) / 2 - Real.digamma 1 / 2 +
         Real.digamma (L + 1) / 2 + Real.digamma (L + d) / 2 -
         (d : ℝ) / 2 * ∑ k ∈ Finset.Icc 1 L, 1 / ((k : ℝ) * (d + 2 * k)))) 0 := by
-  have hd1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
-  have : (0 : ℝ) < d := by linarith
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   set c : ℝ := sphereArea (d - 1) * (dimPoly d L : ℝ) ^ 2 /
       ((jacobiPoly d L).eval 1 ^ 2 * sphereArea d) / Real.Gamma (1 + (d : ℝ) / 2) *
     (Real.Gamma (L + (d : ℝ) / 2) * Real.Gamma (L + (d : ℝ) / 2 + 1) /
@@ -106,6 +106,7 @@ private theorem hasDerivAt_energyTail (hd : 1 ≤ d) (L : ℕ) :
   refine key.congr_deriv ?_
   ring
 
+/-- The Riesz energy for `s = 0` is the number of ordered pairs `n (n - 1)`. -/
 private theorem rieszEnergy_zero {n : ℕ} (x : Fin n → Sph d) :
     rieszEnergy 0 x = (n : ℝ) * (n - 1) := by
   simp only [rieszEnergy, Real.rpow_zero, inv_one, Finset.sum_const, nsmul_eq_mul, mul_one]
@@ -153,7 +154,6 @@ theorem integral_logEnergy_harmonicEnsemble (hd : 1 ≤ d) (L : ℕ) :
     refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hk0 : (0 : ℝ) < k := Nat.cast_pos.2 (Finset.mem_Icc.1 hk).1
     have h1 : (d : ℝ) + 2 * k ≠ 0 := by positivity
-    have : (d : ℝ) / 2 + k ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -161,9 +161,8 @@ theorem integral_logEnergy_harmonicEnsemble (hd : 1 ≤ d) (L : ℕ) :
     rw [Nat.cast_sub (by omega)]
     push_cast
     ring
-  have h12 : Real.digamma (1 / 2) = -Real.eulerMascheroniConstant - 2 * Real.log 2 := by
-    rw [Real.digamma_one_half]
-  rw [hH, hLd, digamma_natCast_add_one, digamma_natCast_add_one, Real.digamma_one, h12]
+  rw [hH, hLd, digamma_natCast_add_one, digamma_natCast_add_one, Real.digamma_one,
+    Real.digamma_one_half]
   ring
 
 /-- The constant `C_d` of Corollary 3. -/
@@ -176,8 +175,6 @@ theorem isLittleO_integral_logEnergy (hd : 1 ≤ d) :
       ((dimPoly d L : ℝ) ^ 2 * contLogEnergy d -
         1 / d * (dimPoly d L * Real.log (dimPoly d L)) + constLog d * dimPoly d L)) =o[atTop]
       fun L ↦ (dimPoly d L : ℝ) := by
-  have hd1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
-  have : (0 : ℝ) < d := by linarith
   set δ : ℕ → ℝ := fun L ↦ -(1 / 2 * (Real.digamma (L + ((d : ℝ) / 2 + 1)) - Real.log L) +
     1 / 2 * (Real.digamma (L + d) - Real.log L) -
     1 / d * (Real.log (dimPoly d L) - d * Real.log L - Real.log (2 / d.factorial))) with hδ
@@ -193,14 +190,9 @@ theorem isLittleO_integral_logEnergy (hd : 1 ≤ d) :
   refine key.congr_left fun L ↦ ?_
   have hsum : ∑ k ∈ Finset.Icc 1 L, 1 / ((d : ℝ) / 2 + k) =
       Real.digamma (L + ((d : ℝ) / 2 + 1)) - Real.digamma ((d : ℝ) / 2) - 2 / d := by
-    have hne : ∀ m : ℕ, (d : ℝ) / 2 + 1 ≠ -(m : ℝ) := fun m h ↦ by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      linarith
-    have hne' : ∀ m : ℕ, (d : ℝ) / 2 ≠ -(m : ℝ) := fun m h ↦ by
-      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      linarith
-    have h1 := Real.digamma_apply_add_nat hne L
-    have h2 := Real.digamma_apply_add_one hne'
+    have h1 := Real.digamma_apply_add_nat
+      (ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2 + 1)) L
+    have h2 := Real.digamma_apply_add_one (ne_neg_natCast_of_pos (by positivity : (0 : ℝ) < d / 2))
     have h3 : ∑ k ∈ Finset.Icc 1 L, 1 / ((d : ℝ) / 2 + k) =
         ∑ k ∈ Finset.range L, ((d : ℝ) / 2 + 1 + k)⁻¹ := by
       rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, add_tsub_cancel_right]
@@ -218,9 +210,7 @@ theorem isLittleO_integral_logEnergy (hd : 1 ≤ d) :
       ring
     rw [hLd, digamma_natCast_add_one]
     ring
-  have h12 : Real.digamma (1 / 2) = -Real.eulerMascheroniConstant - 2 * Real.log 2 := by
-    rw [Real.digamma_one_half]
-  rw [integral_logEnergy_harmonicEnsemble hd L, hsum, hH, h12]
+  rw [integral_logEnergy_harmonicEnsemble hd L, hsum, hH, Real.digamma_one_half]
   simp only [hδ, constLog]
   field_simp
   ring
@@ -232,9 +222,7 @@ theorem constLog_two : constLog 2 = 1 / 2 + Real.log 2 - Real.eulerMascheroniCon
 
 /-- **Corollary 3** for `d = 1`: `C_1 = 1 - γ`. -/
 theorem constLog_one : constLog 1 = 1 - Real.eulerMascheroniConstant := by
-  have h12 : Real.digamma (1 / 2) = -Real.eulerMascheroniConstant - 2 * Real.log 2 := by
-    rw [Real.digamma_one_half]
-  rw [constLog, Nat.factorial_one, Nat.cast_one, div_one, div_one, h12]
+  rw [constLog, Nat.factorial_one, Nat.cast_one, div_one, div_one, Real.digamma_one_half]
   ring
 
 end HarmonicEnsemble
