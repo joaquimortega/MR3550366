@@ -26,3 +26,8 @@ and `eval_one_jacobi`: `P_n^{(k)}(1)/k! = 2^{-k}(n+α+β+1)_k(α+k+1)_{n-k}/(k!(
 `contLogEnergy`: `∫log(1/|x-v|)dμ` = `-d/ds`…: (11) `hasDerivAt_contEnergy`: differentiate `∫(|x-v|^s)⁻¹` at `s=0` by dominated convergence (`|log r| ≤ C r^{-1/2}`, `d ≥ 1`), the derivative is
 `∫log|x-v|⁻¹ = V_log`. Then (5) gives the value: logarithmic derivative of (5) at `0`: `-log2 -½ψ(d/2)+½ψ(d)`, and `V_0 = 1`. So prove (11) first.
 Residue: `V_s(s-d) = -2·2^{d-s-1}Γ((d+1)/2)Γ((d-s)/2+1)/(√πΓ(d-s/2)) → -Γ((d+1)/2)/(√πΓ(d/2)) = -κ`.
+## Implementation notes
+`isBigO_Gamma_div_sub` uses the mean value inequality for `u ↦ log Γ(x+u) - u log x` on `[b,a]` instead of the integral of its derivative; the bounds are those above.
+`integral_…_mul_jacobi_mul_jacobi` and `integral_…_mul_jacobi` share one private lemma (expansion of one factor against an arbitrary continuous function), so the second does not quote the first
+with `ρ+k` but the first quotes the second. The domination in (11) is `|log r| r^{-s} ≤ 4 r^{-1/2} + 2` for `0 < r ≤ 2`, `|s| < 1/4`. `μ{v} = 0` is read off `map_sphInner_normSurface`.
+No mistake of the paper was found in these statements.
