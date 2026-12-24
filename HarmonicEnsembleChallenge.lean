@@ -636,47 +636,6 @@ end
 end
 
 run_cmd do
-  let source := `HarmonicEnsemble.Zonal
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-public section
-
-open MeasureTheory Set Filter Topology
-
-open scoped ENNReal
-
-namespace HarmonicEnsemble
-
-variable {d : ℕ}
-
-/-- Formula (7): `ω_d` is the area of the sphere `𝕊^d`. -/
-theorem surface_real_univ (d : ℕ) : (surface d).real univ = sphereArea d := by
-  sorry
-
-/-- **Lemma 1**, for functions with values in `[0, ∞]`. -/
-theorem lintegral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
-    ∫⁻ u, g (sphInner u v) ∂normSurface d =
-      ENNReal.ofReal (sphereArea (d - 1) / sphereArea d) *
-        ∫⁻ t in Ioo (-1 : ℝ) 1, g t * ENNReal.ofReal ((1 - t ^ 2) ^ ((d : ℝ) / 2 - 1)) := by
-  sorry
-
-/-- **Lemma 1.** `∫ g(⟨u, v⟩) dμ(u) = (ω_{d-1} / ω_d) ∫_{-1}^1 g(t) (1 - t²)^{d/2-1} dt`. -/
-theorem integral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg : Measurable g) :
-    ∫ u, g (sphInner u v) ∂normSurface d =
-      sphereArea (d - 1) / sphereArea d *
-        ∫ t in Ioo (-1 : ℝ) 1, g t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) := by
-  sorry
-
-end HarmonicEnsemble
-
-end
-
-end
-
-run_cmd do
   let source := `HarmonicEnsemble.Dpp.Intensities
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -853,6 +812,47 @@ end
 end
 
 run_cmd do
+  let source := `HarmonicEnsemble.Zonal
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Filter Topology
+
+open scoped ENNReal
+
+namespace HarmonicEnsemble
+
+variable {d : ℕ}
+
+/-- Formula (7): `ω_d` is the area of the sphere `𝕊^d`. -/
+theorem surface_real_univ (d : ℕ) : (surface d).real univ = sphereArea d := by
+  sorry
+
+/-- **Lemma 1**, for functions with values in `[0, ∞]`. -/
+theorem lintegral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ u, g (sphInner u v) ∂normSurface d =
+      ENNReal.ofReal (sphereArea (d - 1) / sphereArea d) *
+        ∫⁻ t in Ioo (-1 : ℝ) 1, g t * ENNReal.ofReal ((1 - t ^ 2) ^ ((d : ℝ) / 2 - 1)) := by
+  sorry
+
+/-- **Lemma 1.** `∫ g(⟨u, v⟩) dμ(u) = (ω_{d-1} / ω_d) ∫_{-1}^1 g(t) (1 - t²)^{d/2-1} dt`. -/
+theorem integral_sphInner (hd : 1 ≤ d) (v : Sph d) {g : ℝ → ℝ} (hg : Measurable g) :
+    ∫ u, g (sphInner u v) ∂normSurface d =
+      sphereArea (d - 1) / sphereArea d *
+        ∫ t in Ioo (-1 : ℝ) 1, g t * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) := by
+  sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
   let source := `HarmonicEnsemble.Kernel.Gegenbauer
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -984,6 +984,35 @@ end
 end
 
 run_cmd do
+  let source := `HarmonicEnsemble.Special.JacobiIntegral
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Filter Topology Polynomial
+
+namespace HarmonicEnsemble
+
+variable {d : ℕ}
+
+/-- **Lemma 2.** The integral of `P_L^{(1+λ,λ)}(⟨x, 𝐧⟩)² / ‖x - 𝐧‖^s`; any point can be `𝐧`. -/
+theorem lemma2 (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : -2 < s) (hsd : s < d) (v : Sph d) :
+    ∫ x, (jacobiPoly d L).eval (sphInner x v) ^ 2 / dist x v ^ s ∂normSurface d =
+      2 ^ (d - 1 - s) * sphereArea (d - 1) * constL s d L * Real.Gamma ((d - s) / 2) /
+        (sphereArea d * Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) *
+          hypF d L s := by
+  sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
   let source := `HarmonicEnsemble.Special.ContinuousEnergy
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
@@ -1066,35 +1095,6 @@ theorem one_sub_sq_jacobiPoly_le (d L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s �
 theorem le_one_sub_sq_jacobiPoly (hd : 1 ≤ d) (L : ℕ) : ∃ k₀ : ℝ, 0 < k₀ ∧
     ∀ s ∈ Icc (0 : ℝ) 2, 2 * (L ^ 2 + L * d) / (d + 2) * s - k₀ * s ^ 2 ≤
       1 - (jacobiPoly d L).eval (1 - s) ^ 2 / (jacobiPoly d L).eval 1 ^ 2 := by
-  sorry
-
-end HarmonicEnsemble
-
-end
-
-end
-
-run_cmd do
-  let source := `HarmonicEnsemble.Special.JacobiIntegral
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-public section
-
-open MeasureTheory Set Filter Topology Polynomial
-
-namespace HarmonicEnsemble
-
-variable {d : ℕ}
-
-/-- **Lemma 2.** The integral of `P_L^{(1+λ,λ)}(⟨x, 𝐧⟩)² / ‖x - 𝐧‖^s`; any point can be `𝐧`. -/
-theorem lemma2 (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : -2 < s) (hsd : s < d) (v : Sph d) :
-    ∫ x, (jacobiPoly d L).eval (sphInner x v) ^ 2 / dist x v ^ s ∂normSurface d =
-      2 ^ (d - 1 - s) * sphereArea (d - 1) * constL s d L * Real.Gamma ((d - s) / 2) /
-        (sphereArea d * Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) *
-          hypF d L s := by
   sorry
 
 end HarmonicEnsemble
