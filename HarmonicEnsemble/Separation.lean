@@ -194,7 +194,7 @@ private theorem integral_pairFun_le (hd : 1 ≤ d) (L : ℕ) {t c : ℝ} (ht : 0
     have h1 : 0 < 1 - u := by linarith [hu.2]
     have hw0 : 0 ≤ (1 - u ^ 2) ^ (a - 1) :=
       Real.rpow_nonneg (by nlinarith [hu.1, hu.2]) _
-    have hJ := one_sub_sq_jacobiPoly_le hd L h1.le (by linarith [hu.1])
+    have hJ := one_sub_sq_jacobiPoly_le d L h1.le (by linarith [hu.1])
     rw [sub_sub_cancel] at hJ
     have hu1 : u ∈ Icc (1 - T) 1 := ⟨h, hu.2.le⟩
     rw [pairFun, ite_eq_left (hT ▸ h), hB, indicator_of_mem hu1]

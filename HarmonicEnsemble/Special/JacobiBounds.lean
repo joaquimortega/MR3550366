@@ -80,7 +80,7 @@ private lemma exists_eval_one_sub_jacobiPoly (d L : ℕ) {s : ℝ} (hs : 0 < s) 
   ring
 
 /-- **Lemma 4**, the lower bound. It holds for `0 ≤ s ≤ 2`. -/
-theorem le_eval_one_sub_jacobiPoly (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
+theorem le_eval_one_sub_jacobiPoly (d L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
     1 - (L ^ 2 + L * d) / (d + 2) * s ≤
       (jacobiPoly d L).eval (1 - s) / (jacobiPoly d L).eval 1 := by
   have hP := eval_one_jacobiPoly_pos d L
@@ -129,10 +129,10 @@ theorem eval_one_sub_jacobiPoly_le (hd : 1 ≤ d) (L : ℕ) : ∃ k₀ : ℝ, 0 
   linarith
 
 /-- **Lemma 4**, last part, the upper bound. -/
-theorem one_sub_sq_jacobiPoly_le (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
+theorem one_sub_sq_jacobiPoly_le (d L : ℕ) {s : ℝ} (hs : 0 ≤ s) (hs2 : s ≤ 2) :
     1 - (jacobiPoly d L).eval (1 - s) ^ 2 / (jacobiPoly d L).eval 1 ^ 2 ≤
       2 * (L ^ 2 + L * d) / (d + 2) * s := by
-  have h1 := le_eval_one_sub_jacobiPoly hd L hs hs2
+  have h1 := le_eval_one_sub_jacobiPoly d L hs hs2
   rw [← div_pow]
   set y := (jacobiPoly d L).eval (1 - s) / (jacobiPoly d L).eval 1
   rw [mul_div_assoc, mul_assoc]
@@ -147,7 +147,7 @@ theorem le_one_sub_sq_jacobiPoly (hd : 1 ≤ d) (L : ℕ) : ∃ k₀ : ℝ, 0 < 
   obtain ⟨k, hk, h⟩ := eval_one_sub_jacobiPoly_le hd L
   set m : ℝ := (L ^ 2 + L * d) / (d + 2) with hm
   refine ⟨2 * k + m ^ 2, by positivity, fun s hs => ?_⟩
-  have h1 := le_eval_one_sub_jacobiPoly hd L hs.1 hs.2
+  have h1 := le_eval_one_sub_jacobiPoly d L hs.1 hs.2
   have h2 := h s hs
   have h3 := HarmonicEnsemble.abs_eval_jacobiPoly_le_eval_one hd L (x := 1 - s)
     ⟨by linarith [hs.2], by linarith [hs.1]⟩

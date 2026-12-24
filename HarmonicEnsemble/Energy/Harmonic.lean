@@ -140,7 +140,7 @@ private theorem integrableOn_energyIntegrand (hd : 1 ≤ d) (L : ℕ) {s : ℝ} 
   have h2 : 0 < 1 + t := by linarith [ht.1]
   rw [Real.norm_of_nonneg (mul_nonneg (energyIntegrand_nonneg hd L s ht)
     (Real.rpow_nonneg (by nlinarith [mul_pos h1 h2]) _)), energyIntegrand_mul_weight d L s ht]
-  have hy := one_sub_sq_jacobiPoly_le hd L (s := 1 - t) h1.le (by linarith [ht.1])
+  have hy := one_sub_sq_jacobiPoly_le d L (s := 1 - t) h1.le (by linarith [ht.1])
   rw [sub_sub_cancel] at hy
   have hpow : (1 - t) ^ ((d : ℝ) / 2 - s / 2) =
       (1 - t) * (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) := by
