@@ -99,3 +99,6 @@ Entry 5, "not for all projection kernels", is true: take two orthonormal functio
 **README and NOTEBOOK.** Every Lean name exists in the sources; the table was compared with the config.
 
 **Not checked.** The proofs. No Lean was run: "no warning", `#lint` and the line and file counts are not confirmed; the comparator log was read, not repeated. The claims about how the work was done (models, agents, time). Results that the paper quotes from other papers: (9), (10), the values of [2], [7], [10], Table 1 for the other processes. Proposition 4 for `d ≥ 3` numerically (my script failed at `d = 3`; rv3 reports it for `d ≤ 6`). `blueprint/` was only searched for private data.
+
+## After the review (coordinator)
+R1–R14 are applied; the list of main theorems has 88 names, and the comparator was run again after the last change of the Lean files. D1: the commits have the no-reply address of GitHub; the institutional addresses in the PDF, which are also in the journal, stay. D2: the note says that the corrections come from the formalization directed by J. Ortega-Cerdà and cites the published version; whether the coauthors have seen the corrected text is a question for the author. D3: the guides have relative paths.
