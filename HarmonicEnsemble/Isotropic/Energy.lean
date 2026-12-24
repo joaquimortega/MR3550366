@@ -595,7 +595,7 @@ theorem integral_rieszEnergy_two (hd : 3 ≤ d) {a : ℕ →₀ ℝ} (ha : IsIso
   have hd1 : 1 ≤ d := by omega
   obtain ⟨hK, hn⟩ := ha.isProjectionKernel (by omega)
   rw [integral_rieszEnergy_isotropic hd1 hK hn (g := fun t ↦ (isotropicFun d a t : ℂ))
-    (fun _ _ ↦ rfl) two_pos (by linarith), show (2 : ℝ) / 2 = 1 by norm_num, Real.rpow_one]
+    (fun _ _ ↦ rfl) (s := 2) (by linarith), show (2 : ℝ) / 2 = 1 by norm_num, Real.rpow_one]
   have hint := Polynomial.integrable_eval_jacobiMeasure (α := (d : ℝ) / 2 - 2)
     (β := (d : ℝ) / 2 - 1) (by linarith) (by linarith)
   have hI : ∫ t in Ioo (-1 : ℝ) 1, ‖(isotropicFun d a t : ℂ)‖ ^ 2 *
