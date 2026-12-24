@@ -5,7 +5,7 @@ Fixed: `HarmonicEnsemble/Defs.lean` and every statement whose name is in `compar
 
 Work only in your worktree and only on your files. `cd` to it in every command. Builds: `scripts/lbuild HarmonicEnsemble.<Module>` (only the module build shows all warnings), small experiments `scripts/lbuild --file scratch/x.lean`. One build at a time, in the foreground, timeout 600000 ms. Never run lake directly; never `lake update/clean/exe cache get`.
 
-* **Q1, library duplicates.** For every auxiliary lemma: is it in Mathlib, Tau Ceti (`.lake/packages/TauCeti/TauCeti`) or AnalysisToolkit (`/data/lean/papers-lean/toolkit-releases/v0.3.0/INDEX.md`)? Search by name and keyword, try `exact?` for the short ones. Replace.
+* **Q1, library duplicates.** For every auxiliary lemma: is it in Mathlib, Tau Ceti (`.lake/packages/TauCeti/TauCeti`) or AnalysisToolkit (`../toolkit-releases/v0.3.0/INDEX.md`)? Search by name and keyword, try `exact?` for the short ones. Replace.
 * **Q2, project duplicates.** The same fact proved twice in your files or in another file of the project: keep one copy (the file that comes first in the imports), not private.
 * **Q3, hypotheses and imports.** Unused `have`s, hypotheses, variables, imports: remove.
 * **Q4, proofs.** No non-terminal `simp` (use `simp only` or `rw`), no proof longer than 100 lines (split in lemmas with a meaning), no file longer than 1500 lines. No `set_option`, `nolint`, `native_decide`. Shorter proofs where it is easy.

@@ -4,8 +4,8 @@ Replace the `sorry`s of your file by proofs, following `blueprint/{A,…,J}_*.md
 split files. If a frozen statement is false, unprovable or has an unused hypothesis, stop on it and report precisely; never weaken it.
 **Follow the argument written in the module document: it is the argument of the paper** (instruction of the owner). Small technical changes are fine; a different proof is not, unless the written one fails.
 No sorry left in what you report as done, no axiom, admit, native_decide, `maxHeartbeats` above 800000, no linter suppression
-(`set_option linter…`, `have _ := h`, `_h`): fix the code. Before proving a lemma look in `/data/lean/papers-lean/toolkit-releases/v0.3.0/INDEX.md`, then search Mathlib and
-`.lake/packages/TauCeti`. Sibling projects (`/data/lean/papers-lean/MR*`, read only) may be copied with a provenance line.
+(`set_option linter…`, `have _ := h`, `_h`): fix the code. Before proving a lemma look in `../toolkit-releases/v0.3.0/INDEX.md`, then search Mathlib and
+`.lake/packages/TauCeti`. Sibling projects (`../MR*`, read only) may be copied with a provenance line.
 Tau Ceti modules that are not compiled cannot be imported (the store is read-only): do not try to build them; say what is missing.
 Record deviations in "Implementation notes" at the end of the module document; mistakes of the *paper* there too, tagged NOTEBOOK.
 Mechanics: work only in your own worktree and branch; build single modules with `scripts/lbuild HarmonicEnsemble.Name`, or one file with `scripts/lbuild --file F.lean`
