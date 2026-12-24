@@ -368,7 +368,7 @@ end
 end
 
 run_cmd do
-  let source := `HarmonicEnsemble.Dpp
+  let source := `HarmonicEnsemble.Dpp.Intensities
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
 
@@ -677,7 +677,7 @@ end
 end
 
 run_cmd do
-  let source := `HarmonicEnsemble.Dpp
+  let source := `HarmonicEnsemble.Dpp.Intensities
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
 
@@ -723,28 +723,30 @@ theorem lintegral_sum_pairs_dppMeasure (hK : IsProjectionKernel K) (hn : HasTrac
       ∫⁻ p, ENNReal.ofReal (intensityTwo K p) * f p ∂(normSurface d).prod (normSurface d) := by
   sorry
 
-/-- **Corollary 1**, the Riesz energy. If one of the integrals diverges, the other one also does,
-and both are `0` by convention. -/
-theorem integral_rieszEnergy_dppMeasure (hK : IsProjectionKernel K) (hn : HasTrace K n) (s : ℝ) :
-    ∫ x, rieszEnergy s x ∂dppMeasure K n =
-      ∫ p, intensityTwo K p / dist p.1 p.2 ^ s ∂(normSurface d).prod (normSurface d) := by
-  sorry
+end HarmonicEnsemble
 
-/-- **Corollary 1**, the logarithmic energy. -/
-theorem integral_logEnergy_dppMeasure (hK : IsProjectionKernel K) (hn : HasTrace K n) :
-    ∫ x, logEnergy x ∂dppMeasure K n =
-      ∫ p, intensityTwo K p * Real.log (dist p.1 p.2)⁻¹
-        ∂(normSurface d).prod (normSurface d) := by
-  sorry
+end
 
-/-- **Corollary 1**, last part: `𝔼 E₀ = g'(0)` for `g(s) = 𝔼 E_s`. The paper does not say that the
-energy `g(s₀)` has to be finite for some `s₀ > 0`; this holds for bounded kernels. -/
-theorem hasDerivAt_integral_rieszEnergy (hK : IsProjectionKernel K) (hn : HasTrace K n) {s₀ : ℝ}
-    (hs₀ : 0 < s₀) (hfin : Integrable (fun p ↦ intensityTwo K p / dist p.1 p.2 ^ s₀)
-      ((normSurface d).prod (normSurface d))) :
-    HasDerivAt (fun s ↦ ∫ x, rieszEnergy s x ∂dppMeasure K n)
-      (∫ x, logEnergy x ∂dppMeasure K n) 0 := by
-  sorry
+end
+
+run_cmd do
+  let source := `HarmonicEnsemble.Dpp.LinearStatistic
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+
+open scoped ENNReal ComplexOrder
+
+open TauCeti
+
+namespace HarmonicEnsemble
+
+variable {d n : ℕ} {K : Sph d → Sph d → ℂ}
 
 /-- Formula (34): `Cov(𝒳(f), 𝒳(g)) = ½ ∬ (f(x) - f(y)) (g(x) - g(y)) |K(x, y)|² dμ dμ` for bounded
 `f`, `g`. -/
@@ -770,7 +772,114 @@ end
 end
 
 run_cmd do
-  let source := `HarmonicEnsemble.Kernel.Reproducing
+  let source := `HarmonicEnsemble.Dpp.Energy
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory ProbabilityTheory Set Filter Topology
+
+open scoped ENNReal ComplexOrder
+
+open TauCeti
+
+namespace HarmonicEnsemble
+
+variable {d n : ℕ} {K : Sph d → Sph d → ℂ}
+
+/-- **Corollary 1**, the Riesz energy. If one of the integrals diverges, the other one also does,
+and both are `0` by convention. -/
+theorem integral_rieszEnergy_dppMeasure (hK : IsProjectionKernel K) (hn : HasTrace K n) (s : ℝ) :
+    ∫ x, rieszEnergy s x ∂dppMeasure K n =
+      ∫ p, intensityTwo K p / dist p.1 p.2 ^ s ∂(normSurface d).prod (normSurface d) := by
+  sorry
+
+/-- **Corollary 1**, the logarithmic energy. -/
+theorem integral_logEnergy_dppMeasure (hK : IsProjectionKernel K) (hn : HasTrace K n) :
+    ∫ x, logEnergy x ∂dppMeasure K n =
+      ∫ p, intensityTwo K p * Real.log (dist p.1 p.2)⁻¹
+        ∂(normSurface d).prod (normSurface d) := by
+  sorry
+
+/-- **Corollary 1**, last part: `𝔼 E₀ = g'(0)` for `g(s) = 𝔼 E_s`. The paper does not say that the
+energy `g(s₀)` has to be finite for some `s₀ > 0`; this holds for bounded kernels. -/
+theorem hasDerivAt_integral_rieszEnergy (hK : IsProjectionKernel K) (hn : HasTrace K n) {s₀ : ℝ}
+    (hs₀ : 0 < s₀) (hfin : Integrable (fun p ↦ intensityTwo K p / dist p.1 p.2 ^ s₀)
+      ((normSurface d).prod (normSurface d))) :
+    HasDerivAt (fun s ↦ ∫ x, rieszEnergy s x ∂dppMeasure K n)
+      (∫ x, logEnergy x ∂dppMeasure K n) 0 := by
+  sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
+  let source := `HarmonicEnsemble.Sphere.Dimension
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+@[expose] public noncomputable section
+
+open MeasureTheory Set Filter Module
+
+open scoped Topology
+
+namespace HarmonicEnsemble
+
+variable {d : ℕ}
+
+/-- `π_L = (d + 2L)/d · C(d + L - 1, L)`. -/
+theorem dimPoly_eq (hd : 1 ≤ d) (L : ℕ) :
+    (dimPoly d L : ℝ) = (d + 2 * L) / d * ((d + L - 1).choose L : ℝ) := by
+  sorry
+
+/-- `π_L / L^d → 2 / d!`. -/
+theorem tendsto_dimPoly_div_pow (hd : 1 ≤ d) :
+    Tendsto (fun L : ℕ ↦ (dimPoly d L : ℝ) / (L : ℝ) ^ d) atTop (𝓝 (2 / d.factorial)) := by
+  sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
+  let source := `HarmonicEnsemble.Kernel.Gegenbauer
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Filter Topology Module Polynomial
+
+namespace HarmonicEnsemble
+
+variable {d : ℕ}
+
+/-- `P_L^{(1+λ, λ)}(1) = Γ(L + d/2 + 1) / (Γ(L + 1) Γ(d/2 + 1))`. -/
+theorem eval_one_jacobiPoly_eq (d L : ℕ) : (jacobiPoly d L).eval 1 =
+    Real.Gamma (L + (d : ℝ) / 2 + 1) / (Real.Gamma (L + 1) * Real.Gamma ((d : ℝ) / 2 + 1)) := by
+  sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
+  let source := `HarmonicEnsemble.Kernel.HarmonicDimension
   Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
   modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
 
@@ -796,6 +905,27 @@ theorem tendsto_finrank_harmonicSpace (hd : 1 ≤ d) :
     Tendsto (fun l : ℕ ↦ (finrank ℂ (harmonicSpace d l) : ℝ) / (l : ℝ) ^ (d - 1)) atTop
       (𝓝 (2 / Real.Gamma d)) := by
   sorry
+
+end HarmonicEnsemble
+
+end
+
+end
+
+run_cmd do
+  let source := `HarmonicEnsemble.Kernel.Reproducing
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+public section
+
+open MeasureTheory Set Filter Topology Module Polynomial
+
+namespace HarmonicEnsemble
+
+variable {d : ℕ}
 
 /-- The reproducing kernel of `Π_L` is `K_L(x, y) = π_L / binom(L+d/2, L) P_L^{(1+λ,λ)}(⟨x, y⟩)`. -/
 theorem isReproducingKernel_polySpace_iff (hd : 1 ≤ d) (L : ℕ) {K : Sph d → Sph d → ℂ} :
@@ -1589,6 +1719,11 @@ public section
 open Set Filter Topology Polynomial
 
 namespace HarmonicEnsemble
+
+/-- `J_ν(z) = (z/2)^ν · besselEntire ν z`. -/
+theorem besselJ_eq (ν : ℝ) (z : ℂ) :
+    Complex.besselJ ν z = (z / 2) ^ (ν : ℂ) * besselEntire ν z := by
+  sorry
 
 /-- The formula of Mehler–Heine at `t = 1`, locally uniformly in the complex plane. -/
 theorem tendstoLocallyUniformly_jacobi {α : ℝ} (hα : -1 < α) (β : ℝ) :
