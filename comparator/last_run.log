@@ -1,0 +1,99 @@
+Resolving dependencies
+Building HarmonicEnsembleChallenge
+⚠ [18399/18401] Replayed HarmonicEnsembleChallenge
+warning: HarmonicEnsembleChallenge.lean:626:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:659:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:665:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:674:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:679:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:712:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:721:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:754:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:760:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:768:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:799:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:804:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:832:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:836:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:843:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:871:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:898:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:904:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:931:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:936:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:942:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:948:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:953:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:976:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1002:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1031:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1037:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1043:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1047:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1052:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1077:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1083:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1089:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1095:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1123:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1128:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1161:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1168:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1172:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1176:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1181:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1187:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1193:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1200:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1207:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1214:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1241:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1251:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1279:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1287:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1295:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1299:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1324:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1333:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1337:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1345:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1375:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1387:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1394:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1424:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1434:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1447:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1453:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1459:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1465:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1473:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1502:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1512:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1542:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1550:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1581:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1589:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1621:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1628:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1634:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1661:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1668:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1677:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1684:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1691:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1698:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1724:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1729:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1737:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1766:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1775:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1784:8: declaration uses `sorry`
+warning: HarmonicEnsembleChallenge.lean:1793:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, HarmonicEnsemble.surface_real_univ, HarmonicEnsemble.lintegral_sphInner, HarmonicEnsemble.integral_sphInner, HarmonicEnsemble.dimPoly_eq, HarmonicEnsemble.tendsto_dimPoly_div_pow, HarmonicEnsemble.finrank_harmonicSpace_eq, HarmonicEnsemble.tendsto_finrank_harmonicSpace, HarmonicEnsemble.isReproducingKernel_polySpace_iff, HarmonicEnsemble.isReproducingKernel_harmonicSpace_iff, HarmonicEnsemble.eval_one_jacobiPoly_eq, HarmonicEnsemble.sum_gegenbauerPoly_eq, HarmonicEnsemble.IsProjectionKernel.exists_orthonormal, HarmonicEnsemble.isProjectionKernel_harmonicKernel, HarmonicEnsemble.hasTrace_harmonicKernel, HarmonicEnsemble.isProbabilityMeasure_dppMeasure, HarmonicEnsemble.ae_injective_dppMeasure, HarmonicEnsemble.lintegral_prod_card_dppMeasure, HarmonicEnsemble.lintegral_sum_pairs_dppMeasure, HarmonicEnsemble.integral_rieszEnergy_dppMeasure, HarmonicEnsemble.integral_logEnergy_dppMeasure, HarmonicEnsemble.hasDerivAt_integral_rieszEnergy, HarmonicEnsemble.covariance_linStat_dppMeasure, HarmonicEnsemble.variance_countIn_dppMeasure, HarmonicEnsemble.lemma2, HarmonicEnsemble.contEnergy_eq, HarmonicEnsemble.contEnergy_eq_beta, HarmonicEnsemble.contLogEnergy_eq, HarmonicEnsemble.contLogEnergy_one, HarmonicEnsemble.hasDerivAt_contEnergy, HarmonicEnsemble.hypF_eq_sum, HarmonicEnsemble.hypF_zero, HarmonicEnsemble.hypF_self, HarmonicEnsemble.hypRatio_mem_Ioc, HarmonicEnsemble.hypRatio_succ_lt, HarmonicEnsemble.hypF_mem_Icc, HarmonicEnsemble.tendsto_hypF, HarmonicEnsemble.hasDerivAt_genHypergeometric_self, HarmonicEnsemble.hasSum_deriv_genHypergeometric_self, HarmonicEnsemble.tendsto_deriv_hypF_self, HarmonicEnsemble.besselJ_eq, HarmonicEnsemble.tendstoLocallyUniformly_jacobi, HarmonicEnsemble.tendstoLocallyUniformly_jacobi_neg, HarmonicEnsemble.tendsto_integral_jacobiPoly_sq_besselJ, HarmonicEnsemble.tendsto_integral_jacobiPoly_sq, HarmonicEnsemble.integral_besselJ_sq_div, HarmonicEnsemble.genHypergeometric_besselJ_eq, HarmonicEnsemble.lintegral_rieszEnergy_lt_top_iff, HarmonicEnsemble.integral_rieszEnergy_harmonicEnsemble, HarmonicEnsemble.tendsto_constL_div, HarmonicEnsemble.isLittleO_integral_rieszEnergy, HarmonicEnsemble.minRieszEnergy_le_asymptotic, HarmonicEnsemble.integral_logEnergy_harmonicEnsemble, HarmonicEnsemble.isLittleO_integral_logEnergy, HarmonicEnsemble.constLog_one, HarmonicEnsemble.constLog_two, HarmonicEnsemble.isLittleO_integral_rieszEnergy_self, HarmonicEnsemble.constSingular_two, HarmonicEnsemble.not_isLittleO_printed_two, HarmonicEnsemble.minRieszEnergy_self_le_asymptotic, HarmonicEnsemble.IsIsotropicCoeff.isProjectionKernel, HarmonicEnsemble.IsProjectionKernel.exists_isIsotropicCoeff, HarmonicEnsemble.map_dppMeasure_isometry, HarmonicEnsemble.integral_rieszEnergy_isotropic, HarmonicEnsemble.integral_gegenbauerPoly_mul_div, HarmonicEnsemble.integralQ_eq, HarmonicEnsemble.contEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two_harmonicEnsemble, HarmonicEnsemble.isLittleO_integral_rieszEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two_le, HarmonicEnsemble.integral_rieszEnergy_two_harmonicEnsemble_lt, HarmonicEnsemble.variance_countIn_cap_le, HarmonicEnsemble.variance_countIn_cap_asymptotic, HarmonicEnsemble.measure_capDiscrepancy_gt_le, HarmonicEnsemble.measure_capDiscrepancy_gt_le_dimPoly, HarmonicEnsemble.variance_linStat_le, HarmonicEnsemble.variance_linStat_coord, HarmonicEnsemble.sum_variance_coord, HarmonicEnsemble.le_eval_one_sub_jacobiPoly, HarmonicEnsemble.eval_one_sub_jacobiPoly_le, HarmonicEnsemble.one_sub_sq_jacobiPoly_le, HarmonicEnsemble.le_one_sub_sq_jacobiPoly, HarmonicEnsemble.integral_closePairs_le, HarmonicEnsemble.integral_closePairs_le_one, HarmonicEnsemble.not_integral_closePairs_le_one, HarmonicEnsemble.tendsto_constSep, HarmonicEnsemble.measure_sepDist_le, HarmonicEnsemble.integral_closePairs_asymptotic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from HarmonicEnsembleChallenge
+Building HarmonicEnsembleSolution
+Build completed successfully (20936 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, HarmonicEnsemble.surface_real_univ, HarmonicEnsemble.lintegral_sphInner, HarmonicEnsemble.integral_sphInner, HarmonicEnsemble.dimPoly_eq, HarmonicEnsemble.tendsto_dimPoly_div_pow, HarmonicEnsemble.finrank_harmonicSpace_eq, HarmonicEnsemble.tendsto_finrank_harmonicSpace, HarmonicEnsemble.isReproducingKernel_polySpace_iff, HarmonicEnsemble.isReproducingKernel_harmonicSpace_iff, HarmonicEnsemble.eval_one_jacobiPoly_eq, HarmonicEnsemble.sum_gegenbauerPoly_eq, HarmonicEnsemble.IsProjectionKernel.exists_orthonormal, HarmonicEnsemble.isProjectionKernel_harmonicKernel, HarmonicEnsemble.hasTrace_harmonicKernel, HarmonicEnsemble.isProbabilityMeasure_dppMeasure, HarmonicEnsemble.ae_injective_dppMeasure, HarmonicEnsemble.lintegral_prod_card_dppMeasure, HarmonicEnsemble.lintegral_sum_pairs_dppMeasure, HarmonicEnsemble.integral_rieszEnergy_dppMeasure, HarmonicEnsemble.integral_logEnergy_dppMeasure, HarmonicEnsemble.hasDerivAt_integral_rieszEnergy, HarmonicEnsemble.covariance_linStat_dppMeasure, HarmonicEnsemble.variance_countIn_dppMeasure, HarmonicEnsemble.lemma2, HarmonicEnsemble.contEnergy_eq, HarmonicEnsemble.contEnergy_eq_beta, HarmonicEnsemble.contLogEnergy_eq, HarmonicEnsemble.contLogEnergy_one, HarmonicEnsemble.hasDerivAt_contEnergy, HarmonicEnsemble.hypF_eq_sum, HarmonicEnsemble.hypF_zero, HarmonicEnsemble.hypF_self, HarmonicEnsemble.hypRatio_mem_Ioc, HarmonicEnsemble.hypRatio_succ_lt, HarmonicEnsemble.hypF_mem_Icc, HarmonicEnsemble.tendsto_hypF, HarmonicEnsemble.hasDerivAt_genHypergeometric_self, HarmonicEnsemble.hasSum_deriv_genHypergeometric_self, HarmonicEnsemble.tendsto_deriv_hypF_self, HarmonicEnsemble.besselJ_eq, HarmonicEnsemble.tendstoLocallyUniformly_jacobi, HarmonicEnsemble.tendstoLocallyUniformly_jacobi_neg, HarmonicEnsemble.tendsto_integral_jacobiPoly_sq_besselJ, HarmonicEnsemble.tendsto_integral_jacobiPoly_sq, HarmonicEnsemble.integral_besselJ_sq_div, HarmonicEnsemble.genHypergeometric_besselJ_eq, HarmonicEnsemble.lintegral_rieszEnergy_lt_top_iff, HarmonicEnsemble.integral_rieszEnergy_harmonicEnsemble, HarmonicEnsemble.tendsto_constL_div, HarmonicEnsemble.isLittleO_integral_rieszEnergy, HarmonicEnsemble.minRieszEnergy_le_asymptotic, HarmonicEnsemble.integral_logEnergy_harmonicEnsemble, HarmonicEnsemble.isLittleO_integral_logEnergy, HarmonicEnsemble.constLog_one, HarmonicEnsemble.constLog_two, HarmonicEnsemble.isLittleO_integral_rieszEnergy_self, HarmonicEnsemble.constSingular_two, HarmonicEnsemble.not_isLittleO_printed_two, HarmonicEnsemble.minRieszEnergy_self_le_asymptotic, HarmonicEnsemble.IsIsotropicCoeff.isProjectionKernel, HarmonicEnsemble.IsProjectionKernel.exists_isIsotropicCoeff, HarmonicEnsemble.map_dppMeasure_isometry, HarmonicEnsemble.integral_rieszEnergy_isotropic, HarmonicEnsemble.integral_gegenbauerPoly_mul_div, HarmonicEnsemble.integralQ_eq, HarmonicEnsemble.contEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two_harmonicEnsemble, HarmonicEnsemble.isLittleO_integral_rieszEnergy_two, HarmonicEnsemble.integral_rieszEnergy_two_le, HarmonicEnsemble.integral_rieszEnergy_two_harmonicEnsemble_lt, HarmonicEnsemble.variance_countIn_cap_le, HarmonicEnsemble.variance_countIn_cap_asymptotic, HarmonicEnsemble.measure_capDiscrepancy_gt_le, HarmonicEnsemble.measure_capDiscrepancy_gt_le_dimPoly, HarmonicEnsemble.variance_linStat_le, HarmonicEnsemble.variance_linStat_coord, HarmonicEnsemble.sum_variance_coord, HarmonicEnsemble.le_eval_one_sub_jacobiPoly, HarmonicEnsemble.eval_one_sub_jacobiPoly_le, HarmonicEnsemble.one_sub_sq_jacobiPoly_le, HarmonicEnsemble.le_one_sub_sq_jacobiPoly, HarmonicEnsemble.integral_closePairs_le, HarmonicEnsemble.integral_closePairs_le_one, HarmonicEnsemble.not_integral_closePairs_le_one, HarmonicEnsemble.tendsto_constSep, HarmonicEnsemble.measure_sepDist_le, HarmonicEnsemble.integral_closePairs_asymptotic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from HarmonicEnsembleSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
