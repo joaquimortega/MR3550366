@@ -75,10 +75,11 @@ private theorem exists_measurable_eq (hd : 1 ≤ d) {K : Sph d → Sph d → ℂ
   change K x y = K (γ (sphInner x y)) e
   rw [hg, hg, hinner]
 
-/-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel. -/
+/-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel, for
+all `s < d`. -/
 theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → ℂ}
     (hK : IsProjectionKernel K) (hn : HasTrace K n) {g : ℝ → ℂ}
-    (hg : ∀ x y, K x y = g (sphInner x y)) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
+    (hg : ∀ x y, K x y = g (sphInner x y)) {s : ℝ} (hsd : s < d) :
     ∫ x, rieszEnergy s x ∂dppMeasure K n = contEnergy d s * (n : ℝ) ^ 2 -
       sphereArea (d - 1) / (sphereArea d * 2 ^ (s / 2)) * ∫ t in Ioo (-1 : ℝ) 1,
         ‖g t‖ ^ 2 * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) / (1 - t) ^ (s / 2) := by
