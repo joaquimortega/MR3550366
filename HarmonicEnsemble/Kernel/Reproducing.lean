@@ -566,7 +566,7 @@ private theorem exists_greatCircle (hd : 1 ≤ d) (e : Sph d) :
 
 /-- A real element of `Π_L` that depends only on `⟨x, e⟩` is a polynomial of degree at most `L`
 in `⟨x, e⟩`. -/
-private theorem exists_polynomial_of_zonal (hd : 1 ≤ d) (e : Sph d) {L : ℕ} {Q : C(Sph d, ℂ)}
+theorem exists_polynomial_of_zonal (hd : 1 ≤ d) (e : Sph d) {L : ℕ} {Q : C(Sph d, ℂ)}
     (hQ : Q ∈ polySpace d L) (hz : ∀ x x', sphInner x e = sphInner x' e → Q x = Q x')
     (hr : ∀ x, (starRingEnd ℂ) (Q x) = Q x) :
     ∃ g : ℝ[X], g.natDegree ≤ L ∧ ∀ x, Q x = ((g.eval (sphInner x e) : ℝ) : ℂ) := by
@@ -772,7 +772,7 @@ theorem isReproducingKernel_polySpace_iff (hd : 1 ≤ d) (L : ℕ) {K : Sph d �
   exact h ▸ isReproducingKernel_harmonicKernel hd L
 
 /-- `ℋ_ℓ` is orthogonal to `Π_m` for `m < ℓ`. -/
-private theorem integral_mul_eq_zero_of_lt (hd : 1 ≤ d) {l m : ℕ} (hml : m < l)
+theorem integral_mul_eq_zero_of_lt (hd : 1 ≤ d) {l m : ℕ} (hml : m < l)
     {Q R : C(Sph d, ℂ)} (hQ : Q ∈ harmonicSpace d l) (hR : R ∈ polySpace d m) :
     ∫ u, Q u * R u ∂normSurface d = 0 := by
   have hint : ∀ g : C(Sph d, ℂ), Integrable g (surface d) := fun g ↦
