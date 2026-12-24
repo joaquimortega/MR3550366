@@ -159,7 +159,8 @@ def dppMeasure (K : Sph d → Sph d → ℂ) (n : ℕ) : Measure (Fin n → Sph 
 /-- `K` is the reproducing kernel of the space `V` of functions on the sphere: it is Hermitian, the
 functions `K(·, y)` are in `V`, and `P(x) = ∫ K(x, y) P(y) dμ(y)` for `P ∈ V`. -/
 def IsReproducingKernel (V : Submodule ℂ C(Sph d, ℂ)) (K : Sph d → Sph d → ℂ) : Prop :=
-  (∀ x y, (starRingEnd ℂ) (K x y) = K y x) ∧ (∀ y, ∃ Q ∈ V, ∀ x, Q x = K x y) ∧ ∀ P ∈ V, ∀ x, P x = ∫ y, K x y * P y ∂normSurface d
+  (∀ x y, (starRingEnd ℂ) (K x y) = K y x) ∧ (∀ y, ∃ Q ∈ V, ∀ x, Q x = K x y) ∧
+    ∀ P ∈ V, ∀ x, P x = ∫ y, K x y * P y ∂normSurface d
 
 /-- The kernel `K_L(x, y) = π_L / binom(L + d/2, L) · P_L^{(1+λ,λ)}(⟨x, y⟩)`. It is the reproducing
 kernel of `Π_L`, see `HarmonicEnsemble.isReproducingKernel_polySpace_iff`. -/
