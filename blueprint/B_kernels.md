@@ -57,3 +57,11 @@ density of continuous functions), so `R(x,·)=0` a.e. for each `x`. (6) Everywhe
 (15) from the trace.
 **`map_dppMeasure_isometry`**: the density is invariant, `Measure.pi` of measure preserving maps (`measurePreserving_pi`).
 **`harmonicCoeff`**: (15): `∑_{k≤L}h_k = π_L`; `isotropicKernel_harmonicCoeff` = `sum_gegenbauerPoly_eq`.
+
+## Implementation notes (`Kernel/Projection`, `Kernel/Reproducing`)
+* One lemma gives the reproducing kernel and the trace of any finite-dimensional `V ⊂ C(𝕊^d)` (orthonormal basis); it is used for `Π_L` and `ℋ_l`.
+* `k(x,y)` is real by the swap of `x, y`, so the zonal function `g` is a real polynomial. The half sum on the great circle is done by writing
+  a polynomial on the circle as `A(t) + s B(t)` (closed under sums and products).
+* `ℋ_l`: instead of orthogonality of `K_l - K_{l-1}`, one shows that `k_{ℋ_l} + K_{l-1}` is a reproducing kernel of `Π_l`, hence equals `K_l`.
+* `sum_gegenbauerPoly_eq` is the telescoping sum of the polynomial identity `Z_l = K_l - K_{l-1}`.
+* `gegenbauerPoly_succ_succ`: by coefficients, for every real `λ`.

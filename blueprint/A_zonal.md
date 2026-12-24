@@ -24,3 +24,6 @@ integrability is needed. `integrable_sphInner_iff`: `integrable_map_measure`, `i
 **Products.** For fixed `y`, `∫ g(⟨x,y⟩)dμ(x)` does not depend on `y`: rotation `T y = v`. `lintegral_prod_symm`/`lintegral_prod`, `μ` is a probability.
 Integrability: `integrable_prod_iff'` for the function `g(⟨x,y⟩)` (measurable, `continuous_sphInner`), the inner norm integral is constant; or apply the
 `lintegral` version to `‖g‖ₑ` (`hasFiniteIntegral_iff_enorm`). The Bochner version: if integrable use Fubini, if not both sides are `0`.
+
+## Implementation notes
+Lemma 1 uses `TauCeti.Probability.map_inner_uniformSphereMeasure` (item 0); the two sides are compared with `Measure.ext_of_lintegral`.
