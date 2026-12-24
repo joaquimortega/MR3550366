@@ -37,8 +37,9 @@ theorem integral_closePairs_le_one (L : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht2 : t <
         √(1 - t ^ 2 / 4) := by
   sorry
 
-/-- For `d = 1` the inequality of **Proposition 4** is not true: `L = 1` and `t = 2`, a value that
-the paper allows. -/
+/-- For `d = 1`, `L = 1` and `t = 2`, a value that the paper allows, the inequality of
+**Proposition 4** is not true. For `d = 1` and `L ≥ 2` only the proof fails: no counterexample is
+known. -/
 theorem not_integral_closePairs_le_one :
     (2 : ℝ) ≤ (1 + 6) / ((2 * 1 + 1) * 1) ∧
       (1 : ℝ) * (1 + 1) * (dimPoly 1 1 : ℝ) ^ 2 * sphereArea 0 / (2 * 3 ^ 2 * sphereArea 1) *

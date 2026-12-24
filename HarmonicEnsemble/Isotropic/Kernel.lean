@@ -30,10 +30,12 @@ variable {d n : ℕ}
 @[expose] noncomputable def harmonicCoeff (d L : ℕ) : ℕ →₀ ℝ :=
   Finsupp.indicator (Finset.range (L + 1)) fun k _ ↦ (2 * (k : ℝ) + d - 1) / (d - 1)
 
+/-- The coefficients of the harmonic kernel satisfy (14) and (15) with `n = π_L`. -/
 theorem isIsotropicCoeff_harmonicCoeff (hd : 2 ≤ d) (L : ℕ) :
     IsIsotropicCoeff d (dimPoly d L) (harmonicCoeff d L) := by
   sorry
 
+/-- The kernel with the coefficients `harmonicCoeff d L` is `K_L`. -/
 theorem isotropicKernel_harmonicCoeff (hd : 2 ≤ d) (L : ℕ) :
     isotropicKernel d (harmonicCoeff d L) = harmonicKernel d L := by
   sorry

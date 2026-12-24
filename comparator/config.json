@@ -1,6 +1,6 @@
 {
   "challenge_module": "HarmonicEnsembleChallenge",
-  "solution_module": "HarmonicEnsemble",
+  "solution_module": "HarmonicEnsembleSolution",
   "theorem_names": [
     "HarmonicEnsemble.surface_real_univ",
     "HarmonicEnsemble.lintegral_sphInner",

@@ -45,7 +45,11 @@ theorem contEnergy_eq_beta (hd : 1 ≤ d) {s : ℝ} (hs : s < d) : contEnergy d 
 
 /-- The continuous logarithmic energy. -/
 theorem contLogEnergy_eq (hd : 1 ≤ d) :
-    contLogEnergy d = 1 / 2 * (psi d - psi ((d : ℝ) / 2)) - Real.log 2 := by
+    contLogEnergy d = 1 / 2 * (Real.digamma d - Real.digamma ((d : ℝ) / 2)) - Real.log 2 := by
+  sorry
+
+/-- The continuous logarithmic energy of the circle is `0`. -/
+theorem contLogEnergy_one : contLogEnergy 1 = 0 := by
   sorry
 
 /-- Formula (11): `V_log(𝕊^d)` is the derivative of `V_s(𝕊^d)` at `s = 0`. -/

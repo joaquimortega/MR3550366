@@ -9,7 +9,7 @@ Tau Ceti has the theory for a finite orthonormal system: `Probability/Determinan
   with `F(y)=∏1_{D_i}(y_i)`; `K` is replaced by its determinant `det(K(y_i,y_j))`.
 * `lintegral_sum_pairs`: the same formula with `k = 2`: embeddings `Fin 2 ↪ Fin n` ↔ pairs `i≠j`; `det` of a `2×2` matrix `K(x,x)K(y,y)-K(x,y)K(y,x)`, `K(y,x)=conj K(x,y)`, so it is
   real and `≥ 0` (`norm_sq_le`). `Measure.pi` over `Fin 2` ↔ product: `measurePreserving_finTwoArrow`/`piFinTwo`.
-* `integral_sum_pairs`: positive and negative parts, or `integral_sum_embedding_comp_…`.
+* `integral_sum_pairs`: `integral_sum_embedding_comp_determinantalEnsemble` (`f` is not assumed measurable).
 **Corollary 1.** `integral_rieszEnergy`: `f(x,y) = (|x-y|^s)⁻¹ ≥ 0`; `integral_eq_lintegral_of_nonneg_ae` on both sides and the `lintegral` formula: true also if both are `∞` (`toReal ⊤ = 0`).
 `integral_logEnergy`: `log|x-y|⁻¹ ≥ -log 2`; `ρ₂` is integrable (`∫ρ₂ = n(n-1)`); if `ρ₂·log` is integrable use `integral_sum_pairs`. If not, both integrals are `0`: the function
 `f + log 2 ≥ 0` has `lintegral = ∞` on both sides, and the constant is integrable for `dppMeasure`, so `logEnergy` is not integrable.
@@ -20,7 +20,7 @@ Tau Ceti has the theory for a finite orthonormal system: `Probability/Determinan
 `Cov = ∫K(x,x)fg - ∬|K(x,y)|²f(x)g(y)`, and `K(x,x)=∫|K(x,y)|²dμ(y)`; symmetrize. See `LinearStatistic`: `variance_sum_apply_…`, `covariance…`.
 `variance_countIn`: `f=g=1_A`: `½(1_A(x)-1_A(y))² = ½(1_{A×Aᶜ}+1_{Aᶜ×A})`, symmetric.
 **Chernoff** (`measure_le_abs_countIn_sub_le`; the paper refers to Beck and to [2, Theorem 1.1]). Let `G=(∫_Aφ_i conj φ_j)`, hermitian, `0≤G≤1`, eigenvalues `p_1..p_n∈[0,1]`.
-`𝔼 z^{n_A} = det(1+(z-1)G) = ∏(1+(z-1)p_i)` (`integral_pow_particleCount_…` in `Count`; or `𝔼∏h(x_j) = det(∫hφ_i conj φ_j)`, Andréief, `h=1+(z-1)1_A`). For real `|t| ≤ 1`:
+`𝔼 z^{n_A} = det(1+(z-1)G) = ∏(1+(z-1)p_i)` (`integral_prod_one_add_determinantalEnsemble` in `Ensemble` with `g=(e^t-1)1_A`; or `𝔼∏h(x_j) = det(∫hφ_i conj φ_j)`, Andréief, `h=1+(z-1)1_A`). For real `|t| ≤ 1`:
 `1+(e^t-1)p ≤ exp(p(e^t-1))` is not enough; use `log 𝔼e^{t(B-p)} ≤ t²p(1-p)` for a Bernoulli variable, `|t| ≤ 1`: `𝔼e^{tY} ≤ 1+𝔼(e^{tY}-1-tY) ≤ 1+t²𝔼Y²` as `|tY| ≤ 1`
 (`Real.abs_exp_sub_one_sub_id_le`). So `𝔼e^{t(n_A-𝔼n_A)} ≤ exp(t²∑p_i(1-p_i))`, and `∑p_i(1-p_i) = tr G - tr G² = Var n_A` (derivative, or (34)).
 Markov (`measure_ge_le_exp_mul_mgf`) for `±t`.

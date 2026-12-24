@@ -6,12 +6,12 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Defs
-public import TauCeti.Analysis.SpecialFunctions.Gamma.SectorialDigamma
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 /-!
 # The Gamma and digamma functions
 
-Quotients of values of `Γ`, the digamma function on the positive axis, and the duplication formula
+Quotients of values of `Γ`, the digamma function at the integers, and the duplication formula
 (22) of Legendre in the forms that the paper uses.
 -/
 
@@ -33,36 +33,24 @@ theorem tendsto_Gamma_div (a b : ℝ) :
       (𝓝 1) := by
   sorry
 
-theorem Gamma_add_natCast {x : ℝ} (hx : 0 < x) (k : ℕ) :
+/-- `Γ(x + k) = (x)_k Γ(x)`, when `x` is not a pole. -/
+theorem Gamma_add_natCast {x : ℝ} (hx : ∀ m : ℕ, x ≠ -(m : ℝ)) (k : ℕ) :
     Real.Gamma (x + k) = (ascPochhammer ℝ k).eval x * Real.Gamma x := by
   sorry
 
-theorem hasDerivAt_Gamma_psi {x : ℝ} (hx : 0 < x) :
-    HasDerivAt Real.Gamma (Real.Gamma x * psi x) x := by
+/-- The derivative of `Γ` is `Γ ψ₀`. -/
+theorem hasDerivAt_Gamma_digamma {x : ℝ} (hx : 0 < x) :
+    HasDerivAt Real.Gamma (Real.Gamma x * Real.digamma x) x := by
   sorry
 
-theorem psi_eq_re_digamma {x : ℝ} (hx : 0 < x) : psi x = (Complex.digamma x).re := by
+/-- `ψ₀(n + 1) = H_n - γ`. -/
+theorem digamma_natCast_add_one (n : ℕ) :
+    Real.digamma (n + 1) = harmonic n - Real.eulerMascheroniConstant := by
   sorry
 
-theorem psi_add_one {x : ℝ} (hx : 0 < x) : psi (x + 1) = psi x + 1 / x := by
-  sorry
-
-theorem psi_add_natCast {x : ℝ} (hx : 0 < x) (n : ℕ) :
-    psi (x + n) = psi x + ∑ k ∈ Finset.range n, 1 / (x + k) := by
-  sorry
-
-theorem psi_one : psi 1 = -Real.eulerMascheroniConstant := by
-  sorry
-
-theorem psi_one_half : psi (1 / 2) = -Real.eulerMascheroniConstant - 2 * Real.log 2 := by
-  sorry
-
-theorem psi_natCast_add_one (n : ℕ) :
-    psi (n + 1) = harmonic n - Real.eulerMascheroniConstant := by
-  sorry
-
-/-- `ψ₀(x) = log x - 1/(2x) + o(1/x)`; only `ψ₀(x) - log x → 0` is needed. -/
-theorem tendsto_psi_sub_log : Tendsto (fun x : ℝ ↦ psi x - Real.log x) atTop (𝓝 0) := by
+/-- **Theorem 1**, last part: `C_{s,d}(L) ∼ L^s`. -/
+theorem tendsto_constL_div (d : ℕ) (s : ℝ) :
+    Tendsto (fun L : ℕ ↦ constL s d L / (L : ℝ) ^ s) atTop (𝓝 1) := by
   sorry
 
 /-- The duplication formula (22). -/

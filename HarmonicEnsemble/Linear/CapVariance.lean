@@ -41,7 +41,7 @@ theorem variance_countIn_cap_le_log (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ 
       C * (L : ℝ) ^ (d - 1) * Real.log L := by
   sorry
 
-/-- **Proposition 2**, as in the paper: if `θ_L → θ ∈ [0, π)` and `L θ_L → ∞`, then
+/-- **Proposition 2**, as in the paper: if `θ_L → θ ∈ [0, π]` and `L θ_L → ∞`, then
 `Var(n_A) ≤ (c_d θ^{d-1} + o(1)) L^{d-1} log L`. -/
 theorem variance_countIn_cap_asymptotic (hd : 1 ≤ d) {θ : ℕ → ℝ} {θ₀ : ℝ}
     (hθ : ∀ L, θ L ∈ Ico 0 Real.pi) (hlim : Tendsto θ atTop (𝓝 θ₀))

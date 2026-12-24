@@ -24,15 +24,16 @@ variable {d : ℕ}
 
 /-- The constant `C_{d,d}` of Theorem 4, formula (12) corrected. -/
 @[expose] noncomputable def constSingular (d : ℕ) : ℝ :=
-  sphereArea (d - 1) / sphereArea d * (1 / 2 * (psi (d + 1) - psi ((d : ℝ) / 2 + 1)) -
-    psi ((d : ℝ) / 2) - 1 / d - 1 / d * Real.log (2 / d.factorial))
+  sphereArea (d - 1) / sphereArea d *
+    (1 / 2 * (Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1)) -
+      Real.digamma ((d : ℝ) / 2) - 1 / d - 1 / d * Real.log (2 / d.factorial))
 
 /-- The exact value of the expected energy for `s = d`, from the proof of Theorem 4. -/
 theorem integral_rieszEnergy_self (hd : 1 ≤ d) (L : ℕ) :
     ∫ x, rieszEnergy d x ∂harmonicEnsemble d L =
       sphereArea (d - 1) / sphereArea d * (dimPoly d L : ℝ) ^ 2 *
-        (deriv (hypF d L) d + (psi ((d : ℝ) / 2 + L) - psi ((d : ℝ) / 2) + 1 / (d + 2 * L) -
-          1 / d)) := by
+        (deriv (hypF d L) d + (Real.digamma ((d : ℝ) / 2 + L) - Real.digamma ((d : ℝ) / 2) +
+          1 / (d + 2 * L) - 1 / d)) := by
   sorry
 
 /-- **Theorem 4**, corrected: `𝔼 E_d = ω_{d-1}/(d ω_d) n² log n + C_{d,d} n² + o(n²)`, `n = π_L`. -/

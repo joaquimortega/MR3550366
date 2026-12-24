@@ -49,6 +49,27 @@ theorem eval_one_gegenbauerPoly (hd : 2 ≤ d) (k : ℕ) :
     (gegenbauerPoly d k).eval 1 = ((d + k - 2).choose k : ℝ) := by
   sorry
 
+/-- `C_k^{(d-1)/2} = (d-1)_k / (d/2)_k · P_k^{(d/2-1, d/2-1)}`. -/
+theorem gegenbauerPoly_eq_jacobi (hd : 1 ≤ d) (k : ℕ) : gegenbauerPoly d k =
+    Polynomial.C ((ascPochhammer ℝ k).eval ((d : ℝ) - 1) / (ascPochhammer ℝ k).eval ((d : ℝ) / 2)) *
+      Polynomial.jacobi ((d : ℝ) / 2 - 1) ((d : ℝ) / 2 - 1) k := by
+  sorry
+
+/-- The three-term recurrence of the Gegenbauer polynomials. -/
+theorem gegenbauerPoly_succ_succ (d k : ℕ) :
+    Polynomial.C ((k : ℝ) + 2) * gegenbauerPoly d (k + 2) =
+      Polynomial.C (2 * (k : ℝ) + d + 1) * Polynomial.X * gegenbauerPoly d (k + 1) -
+        Polynomial.C ((k : ℝ) + d - 1) * gegenbauerPoly d k := by
+  sorry
+
+/-- Two points of the sphere can be exchanged by an isometry that fixes all the points at the same
+distance from both. -/
+theorem exists_isometry_swap (x y : Sph d) :
+    ∃ T : EuclideanSpace ℝ (Fin (d + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1)),
+      sphMap T x = y ∧ sphMap T y = x ∧
+        ∀ e : Sph d, sphInner x e = sphInner y e → sphMap T e = e := by
+  sorry
+
 /-- The reproducing kernel of a space of functions on the sphere is unique. -/
 theorem IsReproducingKernel.unique {V : Submodule ℂ C(Sph d, ℂ)} {K K' : Sph d → Sph d → ℂ}
     (h : IsReproducingKernel V K) (h' : IsReproducingKernel V K') : K = K' := by
@@ -75,14 +96,17 @@ theorem sum_gegenbauerPoly_eq (hd : 2 ≤ d) (L : ℕ) (t : ℝ) :
 theorem harmonicKernel_self (d L : ℕ) (x : Sph d) : harmonicKernel d L x x = dimPoly d L := by
   sorry
 
+/-- The kernel `K_L` is continuous. -/
 theorem continuous_harmonicKernel (d L : ℕ) :
     Continuous (Function.uncurry (harmonicKernel d L)) := by
   sorry
 
+/-- `K_L` is a projection kernel. -/
 theorem isProjectionKernel_harmonicKernel (hd : 1 ≤ d) (L : ℕ) :
     IsProjectionKernel (harmonicKernel d L) := by
   sorry
 
+/-- The trace of `K_L` is `π_L`. -/
 theorem hasTrace_harmonicKernel (d L : ℕ) : HasTrace (harmonicKernel d L) (dimPoly d L) := by
   sorry
 

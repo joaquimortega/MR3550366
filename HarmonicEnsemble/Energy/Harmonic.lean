@@ -67,9 +67,4 @@ theorem integral_rieszEnergy_harmonicEnsemble (hd : 1 ≤ d) (L : ℕ) {s : ℝ}
           constL s d L * hypF d L s := by
   sorry
 
-/-- **Theorem 1**, last part: `C_{s,d}(L) ∼ L^s`. -/
-theorem tendsto_constL_div (d : ℕ) (s : ℝ) :
-    Tendsto (fun L : ℕ ↦ constL s d L / (L : ℝ) ^ s) atTop (𝓝 1) := by
-  sorry
-
 end HarmonicEnsemble

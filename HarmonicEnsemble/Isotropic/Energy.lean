@@ -26,7 +26,7 @@ variable {d n : ℕ}
 
 /-- **Theorem 5.** The expected energy of the process of an isotropic projection kernel. -/
 theorem integral_rieszEnergy_isotropic (hd : 1 ≤ d) {K : Sph d → Sph d → ℂ}
-    (hK : IsProjectionKernel K) (hn : HasTrace K n) {g : ℝ → ℂ} (hgm : Measurable g)
+    (hK : IsProjectionKernel K) (hn : HasTrace K n) {g : ℝ → ℂ}
     (hg : ∀ x y, K x y = g (sphInner x y)) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     ∫ x, rieszEnergy s x ∂dppMeasure K n = contEnergy d s * (n : ℝ) ^ 2 -
       sphereArea (d - 1) / (sphereArea d * 2 ^ (s / 2)) * ∫ t in Ioo (-1 : ℝ) 1,
@@ -52,20 +52,21 @@ theorem integral_gegenbauerPoly_mul_div (hd : 2 ≤ d) {s : ℝ} (hs : 0 < s) (h
   ∫ t in Ioo (-1 : ℝ) 1, (1 - t) ^ ((d : ℝ) / 2 - 2) * (1 + t) ^ ((d : ℝ) / 2 - 1) *
     ((gegenbauerPoly d k).eval t * (gegenbauerPoly d j).eval t)
 
+/-- `Q_{0,0} = 2^{d-2} B(d/2, d/2-1)`. -/
 theorem integralQ_zero_zero (hd : 3 ≤ d) : integralQ d 0 0 =
     2 ^ ((d : ℝ) - 2) * ProbabilityTheory.beta ((d : ℝ) / 2) ((d : ℝ) / 2 - 1) := by
-  sorry
-
-/-- **Lemma 3.** -/
-theorem integralQ_eq (hd : 3 ≤ d) {k j : ℕ} (hkj : k ≤ j) :
-    integralQ d k j = ((d + k - 2).choose k : ℝ) * integralQ d 0 0 ∧
-      integralQ d j k = ((d + k - 2).choose k : ℝ) * integralQ d 0 0 := by
   sorry
 
 /-- **Remark 4.** `ω_{d-1}/(2 ω_d) Q_{0,0} = V_2(𝕊^d) = (d-1)/(2d-4)`. -/
 theorem contEnergy_two (hd : 3 ≤ d) :
     sphereArea (d - 1) / (2 * sphereArea d) * integralQ d 0 0 = contEnergy d 2 ∧
       contEnergy d 2 = ((d : ℝ) - 1) / (2 * d - 4) := by
+  sorry
+
+/-- **Lemma 3.** -/
+theorem integralQ_eq (hd : 3 ≤ d) {k j : ℕ} (hkj : k ≤ j) :
+    integralQ d k j = ((d + k - 2).choose k : ℝ) * integralQ d 0 0 ∧
+      integralQ d j k = ((d + k - 2).choose k : ℝ) * integralQ d 0 0 := by
   sorry
 
 /-- The sum of Theorem 6. -/

@@ -44,15 +44,16 @@ theorem hypF_self (d L : ℕ) : hypF d L d = 1 := by
   sorry
 
 /-- **Proposition 5**, the inequality (20). -/
-theorem hypRatio_mem_Ioc (hd : 1 ≤ d) {L k : ℕ} (hL : 1 ≤ L) (hk : k ≤ L) {s : ℝ} (hs : 0 < s)
-    (hsd : s ≤ d) : hypRatio d L s k ∈ Ioc 0 1 := by
+theorem hypRatio_mem_Ioc {L k : ℕ} (hk : k ≤ L) {s : ℝ} (hs : 0 < s) (hsd : s ≤ d) :
+    hypRatio d L s k ∈ Ioc 0 1 := by
   sorry
 
 /-- **Proposition 5**, the monotonicity in `k`. -/
-theorem hypRatio_succ_lt (hd : 1 ≤ d) {L k : ℕ} (hk : k < L) {s : ℝ} (hs : 0 < s) (hsd : s ≤ d) :
+theorem hypRatio_succ_lt {L k : ℕ} (hk : k < L) {s : ℝ} (hs : 0 < s) (hsd : s ≤ d) :
     hypRatio d L s (k + 1) < hypRatio d L s k := by
   sorry
 
+/-- The quotient (20) tends to `1` when `L → ∞`. -/
 theorem tendsto_hypRatio (d k : ℕ) (s : ℝ) :
     Tendsto (fun L ↦ hypRatio d L s k) atTop (𝓝 1) := by
   sorry
@@ -72,13 +73,13 @@ theorem genHypergeometric_limit_eq (d : ℕ) {s : ℝ} (hs : -1 < s) :
 
 /-- The inequalities after Proposition 5: `₂F₁((d-s)/2, -s/2; d/2+1; 1) ≤ F_L(s) ≤ 1` for
 `0 < s < 2`. -/
-theorem hypF_mem_Icc (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) {s : ℝ} (hs : 0 < s) (hs2 : s < 2)
+theorem hypF_mem_Icc (L : ℕ) {s : ℝ} (hs : 0 < s) (hs2 : s < 2)
     (hsd : s ≤ d) :
     hypF d L s ∈ Icc (genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1) 1 := by
   sorry
 
 /-- **Corollary 7.** -/
-theorem tendsto_hypF (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
+theorem tendsto_hypF {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     Tendsto (fun L ↦ hypF d L s) atTop
       (𝓝 (genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1)) := by
   sorry
@@ -101,20 +102,20 @@ theorem hasDerivAt_hypF_zero (hd : 1 ≤ d) (L : ℕ) :
 theorem hasDerivAt_genHypergeometric_self (hd : 1 ≤ d) :
     HasDerivAt
       (fun s : ℝ ↦ genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1)
-      (1 / 2 * (psi (d + 1) - psi ((d : ℝ) / 2 + 1))) d := by
+      (1 / 2 * (Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1))) d := by
   sorry
 
 /-- **Proposition 7**, the series. -/
 theorem hasSum_deriv_genHypergeometric_self (hd : 1 ≤ d) :
     HasSum (fun k : ℕ ↦ (ascPochhammer ℝ (k + 1)).eval (-(d : ℝ) / 2) /
         (ascPochhammer ℝ (k + 1)).eval ((d : ℝ) / 2 + 1) * (1 / ((k : ℝ) + 1)))
-      (-(psi (d + 1) - psi ((d : ℝ) / 2 + 1))) := by
+      (-(Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1))) := by
   sorry
 
 /-- **Proposition 7**, the limit. -/
 theorem tendsto_deriv_hypF_self (hd : 1 ≤ d) :
     Tendsto (fun L ↦ deriv (hypF d L) d) atTop
-      (𝓝 (1 / 2 * (psi (d + 1) - psi ((d : ℝ) / 2 + 1)))) := by
+      (𝓝 (1 / 2 * (Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1)))) := by
   sorry
 
 end HarmonicEnsemble

@@ -63,12 +63,6 @@ theorem abs_eval_jacobiPoly_le (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ L : �
     ∀ t ∈ Icc (-1 : ℝ) 1, |(jacobiPoly d L).eval t| ≤ C * (L : ℝ) ^ ((d : ℝ) / 2) := by
   sorry
 
-/-- Near `t = -1`: `|P_L(t)| ≤ C L^{d/2-1}` for `d ≥ 2`; for `d = 1` the bound is `C`. -/
-theorem abs_eval_jacobiPoly_le_of_nonpos (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 1 ≤ L →
-    ∀ t ∈ Icc (-1 : ℝ) 0,
-      |(jacobiPoly d L).eval t| ≤ C * (L : ℝ) ^ (max ((d : ℝ) / 2 - 1) 0) := by
-  sorry
-
 /-- The norm of `P_L^{(1+λ,λ)}`: `∫₀^π u² = Γ(L+d/2+1) Γ(L+d/2) / ((2L+d) L! Γ(L+d))`. -/
 theorem integral_jacobiU_sq (hd : 1 ≤ d) (L : ℕ) : ∫ θ in (0 : ℝ)..Real.pi, jacobiU d L θ ^ 2 =
     Real.Gamma (L + (d : ℝ) / 2 + 1) * Real.Gamma (L + (d : ℝ) / 2) /
@@ -76,8 +70,8 @@ theorem integral_jacobiU_sq (hd : 1 ≤ d) (L : ℕ) : ∫ θ in (0 : ℝ)..Real
   sorry
 
 /-- The consequence of (2) that is used for the variance: the mean value of `u²` is `1/(2πL)`.
-For `θ ∈ [1/L, π/2]`,
-`∫_θ^{π-1/L} u(t)² / sin²(t/2) dt ≤ (1/(πL)) cot(θ/2) + C (1/(Lθ)² + log (L+1)/(L² θ))`. -/
+For `θ ∈ [1/L, π - 1/L]`,
+`∫_θ^{π-1/L} u(t)² / sin²(t/2) dt ≤ (1/(πL)) cot(θ/2) + C (1/(Lθ)² + log L/(L² θ))`. -/
 theorem integral_jacobiU_sq_div_sin_sq_le (hd : 1 ≤ d) : ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 2 ≤ L →
     ∀ θ ∈ Icc (1 / (L : ℝ)) (Real.pi - 1 / L),
       ∫ t in θ..(Real.pi - 1 / L), jacobiU d L t ^ 2 / Real.sin (t / 2) ^ 2 ≤

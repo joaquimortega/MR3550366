@@ -8,6 +8,7 @@ module
 public import HarmonicEnsemble.Zonal
 public import HarmonicEnsemble.Special.Gamma
 public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric.Saalschutz
+public import TauCeti.RingTheory.Polynomial.Jacobi.Derivative
 
 /-!
 # Integrals of products of Jacobi polynomials
@@ -31,6 +32,13 @@ theorem genHypergeometric_neg_natCast (n : ℕ) (a b : List ℝ) (z : ℝ) :
         (b.map fun x ↦ (ascPochhammer ℝ k).eval x).prod * z ^ k / k.factorial := by
   sorry
 
+/-- The expansion of a Jacobi polynomial in powers of `(1 - X) / 2`. -/
+theorem jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) :
+    jacobi α β n = C ((jacobi α β n).eval 1) * ∑ k ∈ Finset.range (n + 1),
+      C ((ascPochhammer ℝ k).eval (-(n : ℝ)) * (ascPochhammer ℝ k).eval (n + α + β + 1) /
+        ((ascPochhammer ℝ k).eval (α + 1) * k.factorial)) * (C (1 / 2) * (1 - X)) ^ k := by
+  sorry
+
 /-- The expansion of a Jacobi polynomial at `t = 1`. -/
 theorem eval_jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (t : ℝ) :
     (jacobi α β n).eval t = (jacobi α β n).eval 1 * ∑ k ∈ Finset.range (n + 1),
@@ -39,15 +47,16 @@ theorem eval_jacobi_eq_sum {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (t : 
   sorry
 
 /-- `∫ (1-t)^ρ (1+t)^β P_n^{(α,β)}(t) dt`. -/
-theorem integral_one_sub_rpow_mul_jacobi (α : ℝ) {β ρ : ℝ} (hρ : -1 < ρ) (hβ : -1 < β) (n : ℕ) :
+theorem integral_one_sub_rpow_mul_jacobi {α β ρ : ℝ} (hα : -1 < α) (hρ : -1 < ρ) (hβ : -1 < β)
+    (n : ℕ) :
     ∫ t in Ioo (-1 : ℝ) 1, (1 - t) ^ ρ * (1 + t) ^ β * (jacobi α β n).eval t =
       2 ^ (β + ρ + 1) * Real.Gamma (ρ + 1) * Real.Gamma (β + n + 1) /
         (n.factorial * Real.Gamma (β + ρ + n + 2)) * (ascPochhammer ℝ n).eval (α - ρ) := by
   sorry
 
 /-- `∫ (1-t)^ρ (1+t)^β P_m^{(γ,δ)}(t) P_n^{(α,β)}(t) dt` as a finite sum. -/
-theorem integral_one_sub_rpow_mul_jacobi_mul_jacobi (α δ : ℝ) {β γ ρ : ℝ} (hρ : -1 < ρ)
-    (hβ : -1 < β) (hγ : -1 < γ) (m n : ℕ) :
+theorem integral_one_sub_rpow_mul_jacobi_mul_jacobi (δ : ℝ) {α β γ ρ : ℝ} (hα : -1 < α)
+    (hρ : -1 < ρ) (hβ : -1 < β) (hγ : -1 < γ) (m n : ℕ) :
     ∫ t in Ioo (-1 : ℝ) 1, (1 - t) ^ ρ * (1 + t) ^ β *
         ((jacobi γ δ m).eval t * (jacobi α β n).eval t) =
       (jacobi γ δ m).eval 1 * ∑ k ∈ Finset.range (m + 1),

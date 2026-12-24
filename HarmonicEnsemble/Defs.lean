@@ -8,6 +8,7 @@ module
 public import Mathlib
 public import TauCeti.RingTheory.Polynomial.Jacobi.Basic
 public import TauCeti.RingTheory.Polynomial.Jacobi.Gegenbauer
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 /-!
 # Definitions for "Energy and discrepancy of rotationally invariant determinantal point processes"
@@ -95,9 +96,6 @@ def gegenbauerPoly (d k : ℕ) : ℝ[X] := Polynomial.gegenbauer (((d : ℝ) - 1
 def genHypergeometric (a b : List ℝ) (z : ℝ) : ℝ :=
   ∑' n : ℕ, (a.map fun x ↦ (ascPochhammer ℝ n).eval x).prod /
     (b.map fun x ↦ (ascPochhammer ℝ n).eval x).prod * z ^ n / n.factorial
-
-/-- The digamma function `ψ₀ = (log Γ)'`. -/
-def psi (x : ℝ) : ℝ := logDeriv Real.Gamma x
 
 /-- The function `F_L(s) = ₄F₃(-L, d+L, (d-s)/2, -s/2; d/2+1, d-s/2+L, -s/2-L; 1)` of (19). -/
 def hypF (d L : ℕ) (s : ℝ) : ℝ :=

@@ -76,14 +76,14 @@ theorem finrank_harmonicSpace (d l : ℕ) : finrank ℂ (harmonicSpace d l) =
     simp [MvPolynomial.harmonicSphereRestriction_coe]
   rw [h2, MvPolynomial.finrank_range_harmonicSphereRestriction]
 
-private theorem finiteDimensional_harmonicSpace (d l : ℕ) :
+theorem finiteDimensional_harmonicSpace (d l : ℕ) :
     FiniteDimensional ℂ (harmonicSpace d l) := by
   have h : harmonicSpace d l ≤ polySpace d l := by
     rw [polySpace_eq_iSup]
     exact le_iSup₂_of_le l le_rfl le_rfl
   exact Submodule.finiteDimensional_of_le h
 
-private theorem star_mem_harmonicSpace {l : ℕ} {Q : C(Sph d, ℂ)} (hQ : Q ∈ harmonicSpace d l) :
+theorem star_mem_harmonicSpace {l : ℕ} {Q : C(Sph d, ℂ)} (hQ : Q ∈ harmonicSpace d l) :
     star Q ∈ harmonicSpace d l := by
   rw [harmonicSpace_eq_map] at hQ ⊢
   obtain ⟨q, hq, rfl⟩ := Submodule.mem_map.1 hQ

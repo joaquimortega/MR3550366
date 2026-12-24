@@ -1,19 +1,18 @@
 # D. Gamma function and integrals
 ## `Special/Gamma.lean`
-`isBigO_Gamma_div_sub`: AnalysisToolkit and Tau Ceti first (`GautschiKershaw` in Tau Ceti is **not** compiled; `INDEX.md`: Stirling, `Gamma_div`). Proof: from the digamma function:
-`log Γ(x+a)-log Γ(x+b)-(a-b)log x = ∫_b^a(ψ(x+u)-log x)du` and `|ψ(y)-log y| ≤ C/y` (`norm_digamma_sub_log_le_of_re_nonneg` in `SectorialDigamma`), `|log(x+u)-log x| ≤ C/x`.
-`tendsto_Gamma_div` from it. `Gamma_add_natCast`: induction, `Real.Gamma_add_one`, `ascPochhammer_succ_eval`. `psi_eq_re_digamma`: `Complex.digamma = logDeriv Complex.Gamma`,
-`Complex.Gamma_ofReal`, `HasDerivAt.real_of_complex`. Values: Mathlib `Complex.digamma_one`, `digamma_one_half`, `digamma_apply_add_nat`, `digamma_nat_add_one`.
+`isBigO_Gamma_div_sub`: from the digamma function: `log Γ(x+a)-log Γ(x+b)-(a-b)log x = ∫_b^a(ψ(x+u)-log x)du`, `|ψ(y)-log y| ≤ 1/y` (`Real.abs_digamma_sub_log_le`), `|log(x+u)-log x| ≤ C/x`.
+(`GautschiKershaw` in Tau Ceti is **not** compiled; the toolkit has nothing on `Γ`.) `tendsto_Gamma_div` from it. `Gamma_add_natCast`: induction, `Real.Gamma_add_one`, `ascPochhammer_succ_eval`; `x` is not a pole.
+`Real.digamma` is in Tau Ceti `Gamma/Real.lean`, with `digamma_def`, `hasDerivAt_log_Gamma`, `digamma_one`, `digamma_one_half`, `digamma_apply_add_one`, `digamma_apply_add_nat`, `tendsto_digamma_sub_log_atTop`, `tendsto_digamma_add_sub_log_atTop`.
+`tendsto_constL_div`: `tendsto_Gamma_div`, exponents: `Γ(L+d/2)Γ(L+d/2+1)Γ(L+s/2+1)/(Γ(L+1)²Γ(L-s/2+d))`, the sum of the shifts is `s`.
 (22): `Real.Gamma_mul_Gamma_add_half (x/2)`; at `x ≤ 0` the formula of Mathlib has no hypothesis, so this one neither.
 ## `Special/JacobiIntegral.lean` (Lemma 2 and (24); the paper quotes the tables [14, p. 288])
-`genHypergeometric_neg_natCast`: `(-n)_k = 0` for `k > n` (`ascPochhammer_eval_neg_coe_nat_of_lt` or similar), `tsum_eq_sum`, `1^k`.
-`eval_jacobi_eq_sum`: Tau Ceti `RingTheory/Polynomial/Jacobi/Basic` has an expansion in powers of `(X-1)/2`; `(jacobi α β n).eval 1 = (α+1)_n/n! ≠ 0`; `(α+1)_k ≠ 0` as `α > -1`.
+`genHypergeometric_neg_natCast`: `(-n)_k = 0` for `k > n` (`ascPochhammer_eval_neg_natCast_of_lt`), `tsum_eq_sum`, `1^k`.
+`jacobi_eq_sum` (identity of polynomials; `MehlerHeine` uses it at a complex argument by `aeval`): Tau Ceti has no expansion in powers of `(X-1)/2`. Taylor at `1`, as in `Polynomial.eval_one_add_gegenbauer`, with `Polynomial.iterate_derivative_jacobi` (`Jacobi/Derivative`)
+and `eval_one_jacobi`: `P_n^{(k)}(1)/k! = 2^{-k}(n+α+β+1)_k(α+k+1)_{n-k}/(k!(n-k)!)`, `(α+1)_n=(α+1)_k(α+k+1)_{n-k}`, `(-n)_k=(-1)^kn!/(n-k)!`. `eval_jacobi_eq_sum` by `eval`. `(jacobi α β n).eval 1 = (α+1)_n/n! ≠ 0`; `(α+1)_k ≠ 0` as `α > -1`.
 **`integral_one_sub_rpow_mul_jacobi`.** Expand the polynomial at `t = 1`, with `∫(1-t)^{ρ+k}(1+t)^β = 2^{ρ+k+β+1}B(ρ+k+1,β+1)` (`integral_jacobiWeight`):
 `= P_n(1)2^{ρ+β+1}B(ρ+1,β+1) ∑_k (-n)_k(n+α+β+1)_k(ρ+1)_k/((α+1)_k(ρ+β+2)_k k!)`. This is a balanced `₃F₂(1)`:
 `1+(-n)+(n+α+β+1)+(ρ+1) = (α+1)+(ρ+β+2)` ✓.; Saalschütz (`terminatingSum_saalschutz` in Tau Ceti, read its form):
 `∑ = (α-ρ)_n (-n-β)_n / ((α+1)_n (-ρ-β-1-n)_n) = (α-ρ)_n (β+1)_n/((α+1)_n(ρ+β+2)_n)`. Then Γ's: `Γ(β+n+1)=(β+1)_nΓ(β+1)`, etc.
-For general real `α` (the theorem has no condition on `α`) `P_n(1)/(α+1)_k` has to be read as `(α+k+1)_{n-k}/n!`: both sides are polynomials in `α`; or prove it for `α > -1` and extend
-(equal polynomials in `α`), or use Rodrigues' formula with `n` integrations by parts (`exists_continuousOn_iteratedDeriv_jacobiWeight`). In the applications `α = β` or `(d/2, d/2-1)`: `α > -1`.
 **`integral_…_mul_jacobi`**: expand `P_m^{(γ,δ)}` at `t = 1` and apply the previous one with `ρ+k`.
 **`integral_jacobiPoly_sq`.** `m = n = L`, `γ=α=d/2`, `β=δ=d/2-1`, `ρ=(d-s)/2-1`; `ρ > -1 ⟺ s < d`. `m+γ+δ+1 = L+d`. `α-ρ-k = 1+s/2-k`. Write
 `(1+s/2-k)_L = Γ(L+1+s/2-k)/Γ(1+s/2-k)`; as pure algebra: `(1+s/2-k)_L = (1+s/2)_L · (-s/2)_k/(-s/2-L)_k` for `s > -2` (the denominators are not `0` because `s/2+L-i > 0` for

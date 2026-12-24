@@ -9,6 +9,7 @@ has the same computation. `sphereArea_div`: definition, `((d-1:ℕ):ℝ) + 1 = d
 **Lemma 1** (`map_sphInner_normSurface`). Tau Ceti, `Probability/Distributions/Uniform/Sphere/Coordinate.map_eval_uniformSphereMeasure` (compiled):
 for the uniform law on the sphere of `EuclideanSpace ℝ ι`, `#ι = d+1 ≥ 2`, the law of a coordinate is the image of `betaMeasure (d/2) (d/2)` under `x ↦ -1+2x`.
 `normSurface d` and `uniformSphereMeasure (EuclideanSpace ℝ (Fin (d+1)))` are the same expression (`rfl` or `uniformSphereMeasure_def`).
+0. Shorter: `TauCeti.Probability.map_inner_uniformSphereMeasure` in the same file gives the law of `⟪v,u⟫` for every `v`; then step 1 is not needed.
 1. By rotation invariance (`exists_sphMap_eq`, `measurePreserving_sphMap`; `sphInner (T u) (T v) = sphInner u v`) one can take `v = e_0`, `sphInner u v = u 0`.
 2. Image of the beta measure: density `x^{d/2-1}(1-x)^{d/2-1}/B(d/2,d/2)` on `(0,1)`; with `t = 2x-1`: `(1-t²)^{d/2-1} 2^{-(d-2)} /(2 B(d/2,d/2))`.
    Change of variables: `MeasureTheory.Measure.map` of an affine map, or test with `lintegral` (`lintegral_image_eq_lintegral_abs_deriv_mul`). `jacobiMeasure` is the

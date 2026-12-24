@@ -31,6 +31,7 @@ theorem besselJ_eq (ν : ℝ) (z : ℂ) :
     Complex.besselJ ν z = (z / 2) ^ (ν : ℂ) * besselEntire ν z := by
   sorry
 
+/-- `besselEntire ν` is an entire function. -/
 theorem differentiable_besselEntire (ν : ℝ) : Differentiable ℂ (besselEntire ν) := by
   sorry
 

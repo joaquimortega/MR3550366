@@ -18,6 +18,12 @@ Let `k_x ∈ L²` be the class of `z ↦ K(z,x)` (`∈ L²` by hermitian symmetr
 `(d+2l)/d·C(d+l-1,l) - (d+2l-2)/d·C(d+l-2,l-1) = (2l+d-1)/(l+d-1)·C(l+d-1,l)`. Limit: `C(l+d-1,l) = C(l+d-1,d-1) ∼ l^{d-1}/(d-1)!`.
 **Values at 1.** `eval_one_jacobi` in Tau Ceti: `P_L(1) = (a+1)_L/L!`. `eval_one_gegenbauer` in `Polynomial/Jacobi/Gegenbauer`: `(2λ)_k/k!`, `2λ = d-1`:
 `(d-1)_k/k! = C(d+k-2,k)`.
+**Gegenbauer** (not in Tau Ceti, where `gegenbauer` is the explicit sum). `gegenbauerPoly_eq_jacobi`: for real `λ > -1/2`, `C_k^λ = (2λ)_k/(λ+1/2)_k P_k^{(λ-1/2,λ-1/2)}` by induction on `k` for all `λ`: the derivatives agree
+(`derivative_gegenbauer`: `2λC_k^{λ+1}`; the one of `P_{k+1}^{(a,a)}` is `(k+2a+2)/2·P_k^{(a+1,a+1)}`; `(2λ)_{k+1}(2λ+k+1)=2λ(2λ+1)(2λ+2)_k`, `(λ+1/2)_{k+1}=(λ+1/2)(λ+3/2)_k`) and the values at 1 agree. `gegenbauerPoly_succ_succ`: compare coefficients (`coeff_gegenbauer`).
+**Swap** (`exists_isometry_swap`): the reflection in `(ℝ ∙ (x - y))ᗮ` (`Submodule.reflection_sub`), an involution, the identity if `x = y`; `⟨e,x-y⟩ = 0` ⇒ `Te = e`. This is what "depends only on `⟨x,y⟩` (rotations)" and "zonal" mean below: if `⟨x,e⟩ = ⟨x',e⟩`
+there is `T` with `Tx = x'`, `Te = e`; and the swap of `x, y` gives the symmetry `S(x,y) = S(y,x)` in step (1).
+`ℋ_l` is closed under conjugation (`star_mem_harmonicSpace`) and finite dimensional (`finiteDimensional_harmonicSpace`), public in `Sphere/Dimension`. In (iii) `g` has complex coefficients: use real and imaginary parts.
+
 **Uniqueness.** The definition contains `conj K(x,y) = K(y,x)`; without it `K(x,·)` is only determined modulo the orthogonal of `V̄`. For kernels `K, K'` of `V`:
 `K(x,y) = ∫K'(x,z)K(z,y)dz = conj ∫ K(y,z)K'(z,x)dz = conj K'(y,x) = K'(x,y)`.
 
@@ -33,7 +39,7 @@ Reproduction of `Q(x) = q(⟨x,e⟩)`, `deg q ≤ L`: `q(1) = ∫ g(⟨e,y⟩)q(
 *Alternative (shorter)*: verify directly that `T Q(x) := ∫ harmonicKernel(x,y)Q(y)dμ(y)` satisfies `TQ(x)=Q(x)`: average `Q` over the stabilizer of `x`: replaced by
 the average over the sphere at height `t`; needs the disintegration of `μ`, which we do not have. Use the first proof.
 **`isReproducingKernel_harmonicSpace_iff`.** `k_l = K_l - K_{l-1}` is the kernel of `ℋ_l`: `Π_l = Π_{l-1} ⊕ ℋ_l` orthogonal (`polySpace_eq_iSup`, `integral_mul_eq_zero`). It is `g_l(⟨x,y⟩)`,
-`deg g_l ≤ l`, orthogonal for `w` to degree `<l` (zonal polynomials of degree `<l` are in `Π_{l-1}`), so `g_l = c C_l^{(d-1)/2}` (Gegenbauer = multiple of `jacobi b b`; Tau Ceti) and
+`deg g_l ≤ l`, orthogonal for `w` to degree `<l` (zonal polynomials of degree `<l` are in `Π_{l-1}`), so `g_l = c C_l^{(d-1)/2}` (`gegenbauerPoly_eq_jacobi`) and
 `g_l(1) = h_l`. With `C_l(1) = C(d+l-2,l)`: `h_l/C_l(1) = (2l+d-1)/(d-1)`. For `l = 0`, `K_{-1} = 0`.
 **`sum_gegenbauerPoly_eq`**: `∑_{l≤L}Z_l` is the kernel of `Π_L`; the values `⟨x,y⟩` fill `[-1,1]`, and two polynomials equal there are equal.
 **`integral_gegenbauerPoly_mul`**: `∫Z_k(x,z)Z_l(z,x)dμ(z)`: `0` if `k≠l`, `Z_k(x,x)=h_k` if `k=l`; Lemma 1; divide by the factors.
