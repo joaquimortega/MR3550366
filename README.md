@@ -61,7 +61,7 @@ All the numbered results of the paper, with complete proofs: no `sorry`, no axio
 
 ## Checks
 
-- `lake build HarmonicEnsemble`: no `sorry`, no warning with the Mathlib standard linter set. `#lint`: @@LINT@@.
+- `lake build HarmonicEnsemble`: no `sorry`, no warning with the Mathlib standard linter set. `#lint`: 0 errors in 757 declarations.
 - The 88 main theorems use only the axioms `propext`, `Classical.choice`, `Quot.sound`.
 - `lake comparator` accepts the 88 theorems ([`comparator/last_run.log`](comparator/last_run.log)): their statements are those of [`HarmonicEnsembleChallenge.lean`](HarmonicEnsembleChallenge.lean), which imports only Mathlib, and the kernel accepts the proofs.
 - The definitions, the statements and the proof documents were reviewed by three independent agents before the implementation, and the final statements and texts by a fourth one ([`reviews/`](reviews)).

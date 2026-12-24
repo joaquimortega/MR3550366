@@ -17,7 +17,7 @@ for `0<s≤d`. So `0<r_k<1` for `k<L`, induction ("by induction it is not diffic
 comparison with the derivative by Gauss (left derivative). `|(-s/2)_k| ≤ C (k-1)!` uniformly for `s∈[d-1/2,d]`.
 `tendsto_deriv_hypF_self`: `hasDerivAt_hypF_self`, `|hypRatio|≤1`, dominated convergence, `hasSum_deriv`.
 ## `MehlerHeine.lean`
-`besselJ_eq`: `Complex.hasSum_besselJ` / the definition with `regularizedHGFun`. `differentiable_besselEntire`: Tau Ceti `besselJEntire (y)`, `besselEntire ν z = 2^ν besselJEntire ν (z²)`.
+`besselJ_eq`: `Complex.hasSum_besselJ` / the definition with `regularizedHGFun`. In Tau Ceti: `besselJEntire (y)`, `besselEntire ν z = 2^ν besselJEntire ν (z²)`.
 **(3).** Szegő, Theorem 8.1.1. `n^{-α}P_n(cos(z/n)) = ∑_{k≤n} c_{n,k}(z)`, with `(1-cos(z/n))/2=sin²(z/2n)`:
 `c_{n,k}=n^{-α}((α+1)_n/n!)·(-n)_k(n+α+β+1)_k/((α+1)_kk!)·sin^{2k}(z/2n)`. For fixed `k`: `→ (-1)^k(z/2)^{2k}/(k!Γ(α+k+1))` locally uniformly. Bound for `|z|≤R`, `n≥R`: `|sin(z/2n)|≤ C|z|/n`,
 `|(-n)_k|≤n^k`, `|(n+α+β+1)_k| ≤ (C'n+k)^k ≤ (C''n)^k` for `k≤n`, so `|c_{n,k}| ≤ C(C'''R²)^k/(k!(α+1)_k)`: summable. `(α+1)_n/n!·n^{-α}→1/Γ(α+1)`.
