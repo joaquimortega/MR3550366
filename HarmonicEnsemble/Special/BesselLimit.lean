@@ -100,10 +100,7 @@ private lemma gL_eq_half {d L : ℕ} {s x : ℝ} (hx : x ∈ Ioo 0 (Real.pi * L)
     exact pos_of_mul_pos_right this Real.pi_pos.le
   have hy0 : 0 < x / L := div_pos hx.1 hL
   have hyp : x / L < Real.pi := (div_lt_iff₀ hL).2 hx.2
-  have hS : 0 < Real.sin (x / L / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-  have hC : 0 < Real.cos (x / L / 2) :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
+  obtain ⟨hS, hC⟩ := sin_cos_half_pos hy0 hyp
   have hcos : Real.cos (x / L) = 2 * Real.cos (x / L / 2) ^ 2 - 1 := by
     rw [← Real.cos_two_mul]
     ring_nf
@@ -134,18 +131,14 @@ private lemma gL_eq_half {d L : ℕ} {s x : ℝ} (hx : x ∈ Ioo 0 (Real.pi * L)
     ← Real.rpow_mul hS.le, ← Real.rpow_mul hC.le]
   ring
 
+/-- The functions `g_L` are nonnegative. -/
 private lemma gL_nonneg (d L : ℕ) (s x : ℝ) : 0 ≤ gL d L s x := by
   by_cases hx : x ∈ Ioo 0 (Real.pi * L)
   · have hL : (0 : ℝ) < L := pos_of_mul_pos_right (hx.1.trans hx.2) Real.pi_pos.le
     have hy0 : 0 < x / L := div_pos hx.1 hL
     have hyp : x / L < Real.pi := (div_lt_iff₀ hL).2 hx.2
-    have hS : 0 ≤ Real.sin (x / L / 2) :=
-      Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
-    have hC : 0 ≤ Real.cos (x / L / 2) :=
-      Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith⟩
+    obtain ⟨hS, hC⟩ := sin_cos_half_nonneg hy0.le hyp.le
     rw [gL_eq_half hx]
-    have := Real.rpow_nonneg hS ((d : ℝ) - 1 - s)
-    have := Real.rpow_nonneg hC ((d : ℝ) - 1)
     positivity
   · exact (indicator_of_notMem hx _).ge
 
@@ -155,22 +148,15 @@ private lemma gL_le_near {d : ℕ} (hd : 1 ≤ d) (s : ℝ) : ∃ A : ℝ, 0 ≤
   obtain ⟨C, hC0, hC⟩ := abs_eval_jacobiPoly_le hd
   set e : ℝ := (d : ℝ) - 1 - s with he
   set K : ℝ := max ((1 / 2) ^ e) ((1 / Real.pi) ^ e)
-  have : 0 ≤ K := le_max_of_le_left (by positivity)
   refine ⟨2 ^ ((d : ℝ) - 1 - s / 2) * C ^ 2 * K, by positivity, fun L hL x hx ↦ ?_⟩
   have hL' : (0 : ℝ) < L := by exact_mod_cast hL
   have hy0 : 0 < x / L := div_pos hx.1 hL'
   have hyp : x / L < Real.pi := (div_lt_iff₀ hL').2 hx.2
-  have hS : 0 < Real.sin (x / L / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-  have hC1 : 0 ≤ Real.cos (x / L / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith⟩
+  obtain ⟨hS, hC1⟩ := sin_cos_half_pos hy0 hyp
   have hSle : Real.sin (x / L / 2) ≤ 1 / 2 * (x / L) :=
     (Real.sin_le (by linarith)).trans_eq (by ring)
-  have hSge : 1 / Real.pi * (x / L) ≤ Real.sin (x / L / 2) := by
-    have h := Real.mul_le_sin (x := x / L / 2) (by linarith) (by linarith)
-    refine le_trans (le_of_eq ?_) h
-    have := Real.pi_ne_zero
-    field_simp
+  have hSge : 1 / Real.pi * (x / L) ≤ Real.sin (x / L / 2) :=
+    (one_div_mul_eq_div _ _).trans_le (div_pi_le_sin_half_and_cos_half hy0.le hyp.le).1
   have hSe : Real.sin (x / L / 2) ^ e ≤ K * (x / L) ^ e := by
     rcases le_or_gt 0 e with h | h
     · refine (Real.rpow_le_rpow hS.le hSle h).trans ?_
@@ -185,7 +171,7 @@ private lemma gL_le_near {d : ℕ} (hd : 1 ≤ d) (s : ℝ) : ∃ A : ℝ, 0 ≤
       exact hC L hL _ (Real.cos_mem_Icc _)
   have hCe : Real.cos (x / L / 2) ^ ((d : ℝ) - 1) ≤ 1 := by
     have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    exact Real.rpow_le_one hC1 (Real.cos_le_one _) (by linarith)
+    exact Real.rpow_le_one hC1.le (Real.cos_le_one _) (by linarith)
   have hpow : (L : ℝ) ^ (-s - 1) * ((L : ℝ) ^ ((d : ℝ) / 2)) ^ 2 * (x / L) ^ e = x ^ e := by
     rw [Real.div_rpow hx.1.le hL'.le, sq, ← Real.rpow_add hL', ← Real.rpow_add hL',
       show -s - 1 + ((d : ℝ) / 2 + (d : ℝ) / 2) = e by rw [he]; ring,
@@ -194,7 +180,7 @@ private lemma gL_le_near {d : ℕ} (hd : 1 ≤ d) (s : ℝ) : ∃ A : ℝ, 0 ≤
   calc _ ≤ 2 ^ ((d : ℝ) - 1 - s / 2) * (L : ℝ) ^ (-s - 1) *
         (C * (L : ℝ) ^ ((d : ℝ) / 2)) ^ 2 * (K * (x / L) ^ e) * 1 := by
         refine mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hP (by positivity)) hSe
-          (by positivity) (by positivity)) hCe (Real.rpow_nonneg hC1 _) (by positivity)
+          (by positivity) (by positivity)) hCe (Real.rpow_nonneg hC1.le _) (by positivity)
     _ = 2 ^ ((d : ℝ) - 1 - s / 2) * C ^ 2 * K *
         ((L : ℝ) ^ (-s - 1) * ((L : ℝ) ^ ((d : ℝ) / 2)) ^ 2 * (x / L) ^ e) := by ring
     _ = _ := by rw [hpow]
@@ -208,15 +194,9 @@ private lemma gL_le_far {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : 0 ≤ s) : ∃ 
   have hL' : (0 : ℝ) < L := by exact_mod_cast hL
   have hy0 : 0 < x / L := div_pos hx.1 hL'
   have hyp : x / L < Real.pi := (div_lt_iff₀ hL').2 hx.2
-  have hS : 0 < Real.sin (x / L / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-  have hC1 : 0 < Real.cos (x / L / 2) :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
-  have hSge : 1 / Real.pi * (x / L) ≤ Real.sin (x / L / 2) := by
-    have h := Real.mul_le_sin (x := x / L / 2) (by linarith) (by linarith)
-    refine le_trans (le_of_eq ?_) h
-    have := Real.pi_ne_zero
-    field_simp
+  obtain ⟨hS, hC1⟩ := sin_cos_half_pos hy0 hyp
+  have hSge : 1 / Real.pi * (x / L) ≤ Real.sin (x / L / 2) :=
+    (one_div_mul_eq_div _ _).trans_le (div_pi_le_sin_half_and_cos_half hy0.le hyp.le).1
   have hu : jacobiU d L (x / L) ^ 2 ≤ C ^ 2 / L := by
     have h := hC L hL (x / L) ⟨hy0.le, hyp.le⟩
     have h' := pow_le_pow_left₀ (abs_nonneg _) h 2
@@ -281,6 +261,7 @@ private lemma exists_bound_gL {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (h
       · exact mul_nonneg hA0 (Real.rpow_nonneg hx0.le _)
       · exact mul_nonneg hB0 (Real.rpow_nonneg hx0.le _)
 
+/-- `L sin (c / L) → c` as `L → ∞`, for `c ≠ 0`. -/
 private lemma tendsto_mul_sin_div {c : ℝ} (hc : c ≠ 0) :
     Tendsto (fun L : ℕ ↦ (L : ℝ) * Real.sin (c / L)) atTop (𝓝 c) := by
   have h0 : Tendsto (fun L : ℕ ↦ c / (L : ℝ)) atTop (𝓝[≠] 0) := by
@@ -344,12 +325,6 @@ private lemma tendsto_gL (d : ℕ) (s : ℝ) {x : ℝ} (hx : 0 < x) :
     (tendsto_natCast_atTop_atTop.const_mul_atTop Real.pi_pos).eventually_gt_atTop x
   filter_upwards [hev, eventually_gt_atTop 0] with L hL hL0
   have hL' : (0 : ℝ) < L := by exact_mod_cast hL0
-  have hy0 : 0 < x / L := div_pos hx hL'
-  have hyp : x / L < Real.pi := (div_lt_iff₀ hL').2 hL
-  have : 0 ≤ Real.sin (x / 2 / L) := by
-    have : x / 2 / L = x / L / 2 := by ring
-    rw [this]
-    exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
   have h1 : 1 - Real.cos (x / L) = 2 * ((L : ℝ) * Real.sin (x / 2 / L)) ^ 2 / (L : ℝ) ^ 2 := by
     have : x / L = 2 * (x / 2 / L) := by ring
     rw [this, Real.cos_two_mul, Real.cos_sq']
@@ -368,6 +343,7 @@ private lemma tendsto_gL (d : ℕ) (s : ℝ) {x : ℝ} (hx : 0 < x) :
   have hne : ((L : ℝ) ^ 2) ^ e ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
   field_simp
 
+/-- The functions `g_L` are measurable. -/
 private lemma measurable_gL (d L : ℕ) (s : ℝ) : Measurable (gL d L s) := by
   unfold gL
   refine Measurable.indicator ?_ measurableSet_Ioo
@@ -387,6 +363,7 @@ private lemma integrableOn_lim {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s) (
     exact le_of_tendsto (tendsto_gL d s hx).norm
       ((eventually_ge_atTop 1).mono fun L hL ↦ hb L hL x hx)
 
+/-- `0 < s < d` forces `1 ≤ d`. -/
 private lemma one_le_of_pos_of_lt {d : ℕ} {s : ℝ} (hs : 0 < s) (hsd : s < d) : 1 ≤ d := by
   have h : (0 : ℝ) < d := hs.trans hsd
   exact_mod_cast h
@@ -428,7 +405,6 @@ theorem tendsto_integral_jacobiPoly_sq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
       (𝓝 (2 ^ (d + s / 2 - 1) * (Real.Gamma ((d - s) / 2) * Real.Gamma ((1 + s) / 2)) /
         (√Real.pi * Real.Gamma (1 + s / 2) * Real.Gamma (1 + (s + d) / 2)))) := by
   have hd := one_le_of_pos_of_lt hs hsd
-  have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   set c : ℝ := 2 ^ ((d : ℝ) - 1 - s / 2) * Real.Gamma ((d - s) / 2) /
     (Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) with hc
   have h := ((tendsto_constL_div d s).mul (tendsto_hypF hs hsd)).const_mul c
@@ -446,16 +422,11 @@ theorem tendsto_integral_jacobiPoly_sq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     have h2 : (2 : ℝ) ^ ((d : ℝ) + s / 2 - 1) = 2 ^ ((d : ℝ) - 1 - s / 2) * 2 ^ s := by
       rw [← Real.rpow_add two_pos]
       ring_nf
-    have : Real.Gamma (1 + (d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-    have : Real.Gamma (1 + s / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
-    have : Real.Gamma (1 + (s + d) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
     rw [hc, hΓ, h2, add_comm (d : ℝ) s]
     field_simp
   rw [hval] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ne_atTop 0] with L hL
+  refine h.congr fun L ↦ ?_
   rw [integral_jacobiPoly_sq hd L (by linarith) hsd, hc]
-  have : (L : ℝ) ^ s ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
   ring
 
 /-- **Proposition 6**, third equality. -/
@@ -465,7 +436,6 @@ theorem genHypergeometric_besselJ_eq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
           genHypergeometric [((d : ℝ) - s) / 2, ((d : ℝ) + 1) / 2] [(d : ℝ) + 1] 1 =
       2 ^ (d + s / 2 - 1) * (Real.Gamma ((d - s) / 2) * Real.Gamma ((1 + s) / 2)) /
         (√Real.pi * Real.Gamma (1 + s / 2) * Real.Gamma (1 + (s + d) / 2)) := by
-  have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   rw [genHypergeometric_gauss (by linarith) (by linarith),
     show (d : ℝ) + 1 - (((d : ℝ) - s) / 2) - ((d : ℝ) + 1) / 2 = (1 + s) / 2 by ring,
     show (d : ℝ) + 1 - (((d : ℝ) - s) / 2) = 1 + (s + d) / 2 by ring,
@@ -481,10 +451,7 @@ theorem genHypergeometric_besselJ_eq {s : ℝ} (hs : 0 < s) (hsd : s < d) :
   have h2 : (2 : ℝ) ^ ((d : ℝ) + s / 2 - 1) = 2 ^ (s / 2 - 1) * 2 ^ (d : ℝ) := by
     rw [← Real.rpow_add two_pos]
     ring_nf
-  have : Real.Gamma (1 + (d : ℝ) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
   have h3 : Real.Gamma (((d : ℝ) + 1) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  have : Real.Gamma (1 + s / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
-  have : Real.Gamma (1 + (s + d) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   rw [hΓ, h2]
   field_simp
 

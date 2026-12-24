@@ -7,6 +7,7 @@ module
 
 public import HarmonicEnsemble.Special.JacobiIntegral
 public import TauCeti.Analysis.SpecialFunctions.Bessel.J.Basic
+import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
 # The formulas of Mehler–Heine
@@ -32,6 +33,7 @@ namespace HarmonicEnsemble
 @[expose] noncomputable def besselEntire (ν : ℝ) (z : ℂ) : ℂ :=
   ∑' k : ℕ, (-1) ^ k * (z / 2) ^ (2 * k) / (k.factorial * (Real.Gamma (ν + k + 1) : ℂ))
 
+/-- `besselEntire ν z` is `2^ν` times the entire Bessel function of Tau Ceti at `z²`. -/
 private lemma besselEntire_eq (ν : ℝ) (z : ℂ) :
     besselEntire ν z = 2 ^ (ν : ℂ) * Complex.besselJEntire ν (z ^ 2) := by
   have h2 : (2 : ℂ) ^ (ν : ℂ) ≠ 0 := by simp [Complex.cpow_eq_zero_iff]
@@ -60,15 +62,7 @@ theorem differentiable_besselEntire (ν : ℝ) : Differentiable ℂ (besselEntir
   rw [funext (besselEntire_eq ν)]
   exact ((Complex.differentiable_besselJEntire _).comp (differentiable_pow 2)).const_mul _
 
-private lemma tendsto_natCast_add_div (x : ℝ) :
-    Tendsto (fun n : ℕ ↦ ((n : ℝ) + x) / n) atTop (𝓝 1) := by
-  have h := (tendsto_const_div_atTop_nhds_zero_nat x).const_add 1
-  rw [add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have : (n : ℝ) ≠ 0 := by positivity
-  rw [add_div, div_self this]
-
+/-- For `‖w‖ ≤ 1`: `‖sin w - w‖ ≤ ‖w‖³` and `‖sin w‖ ≤ 2 ‖w‖`. -/
 private lemma norm_sin_le_two_mul {w : ℂ} (hw : ‖w‖ ≤ 1) :
     ‖Complex.sin w - w‖ ≤ ‖w‖ ^ 3 ∧ ‖Complex.sin w‖ ≤ 2 * ‖w‖ := by
   have h := Complex.sin_bound hw
@@ -86,6 +80,7 @@ private lemma norm_sin_le_two_mul {w : ℂ} (hw : ‖w‖ ≤ 1) :
   have := norm_le_norm_add_norm_sub' (Complex.sin w) w
   linarith
 
+/-- The series `∑ x^k / ((α+1)_k k!)` converges for `α > -1`. -/
 private lemma summable_pow_div_ascPochhammer {α : ℝ} (hα : -1 < α) (x : ℝ) :
     Summable fun k : ℕ ↦ x ^ k / ((ascPochhammer ℝ k).eval (α + 1) * k.factorial) := by
   refine summable_of_ratio_norm_eventually_le (r := 1 / 2) (by norm_num) ?_
@@ -93,7 +88,6 @@ private lemma summable_pow_div_ascPochhammer {α : ℝ} (hα : -1 < α) (x : ℝ
     tendsto_natCast_atTop_atTop.eventually_ge_atTop _
   filter_upwards [h] with k hk
   have hx : 0 ≤ |x| := abs_nonneg x
-  have : 0 < (ascPochhammer ℝ k).eval (α + 1) := ascPochhammer_pos _ _ (by linarith)
   have hq : 0 < (α + 1 + k) * ((k : ℝ) + 1) := mul_pos (by linarith) (by positivity)
   have heq : x ^ (k + 1) / ((ascPochhammer ℝ (k + 1)).eval (α + 1) * (k + 1).factorial) =
       x / ((α + 1 + k) * ((k : ℝ) + 1)) *
@@ -110,12 +104,7 @@ private lemma summable_pow_div_ascPochhammer {α : ℝ} (hα : -1 < α) (x : ℝ
     rwa [mul_one] at h2
   linarith
 
-private lemma eval_one_jacobi_real (α β : ℝ) (n : ℕ) :
-    (jacobi α β n).eval 1 = (ascPochhammer ℝ n).eval (α + 1) / n.factorial := by
-  rw [eval_one_jacobi, ← eval_eq_smeval, Rat.smul_def]
-  push_cast
-  ring
-
+/-- `n^{-α} P_n^{(α,β)}(1) → 1 / Γ(α + 1)`. -/
 private lemma tendsto_rpow_mul_eval_one {α : ℝ} (hα : -1 < α) (β : ℝ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-α) * (jacobi α β n).eval 1) atTop
       (𝓝 (Real.Gamma (α + 1))⁻¹) := by
@@ -125,11 +114,10 @@ private lemma tendsto_rpow_mul_eval_one {α : ℝ} (hα : -1 < α) (β : ℝ) :
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hpos : ∀ m : ℕ, α + 1 ≠ -(m : ℝ) := fun m hm ↦ by
-    linarith [m.cast_nonneg (α := ℝ)]
+  have hpos : ∀ m : ℕ, α + 1 ≠ -(m : ℝ) := Real.ne_neg_natCast_of_pos (by linarith)
   have hf : (n.factorial : ℝ) ≠ 0 := by positivity
   have hp : (n : ℝ) ^ α ≠ 0 := (Real.rpow_pos_of_pos hn' _).ne'
-  rw [eval_one_jacobi_real, show (n : ℝ) + (α + 1) = α + 1 + n by ring,
+  rw [eval_one_jacobi_eq_div, show (n : ℝ) + (α + 1) = α + 1 + n by ring,
     Gamma_add_natCast hpos, Real.Gamma_nat_eq_factorial,
     show α + 1 - 1 = α by ring, Real.rpow_neg hn'.le]
   field_simp
@@ -142,23 +130,18 @@ private noncomputable def mhTerm (α β R : ℝ) (n k : ℕ) : C(Metric.closedBa
     (⟨fun z ↦ (n : ℂ) * Complex.sin ((z : ℂ) / (2 * n)), by fun_prop⟩ :
       C(Metric.closedBall (0 : ℂ) R, ℂ)) ^ (2 * k)
 
+/-- The value of `mhTerm` at a point of the disc. -/
 private lemma mhTerm_apply (α β R : ℝ) (n k : ℕ) (z : Metric.closedBall (0 : ℂ) R) :
     mhTerm α β R n k z = ((((n : ℝ) ^ (-α) * (jacobi α β n).eval 1) *
       (∏ i ∈ Finset.range k, (-(n : ℝ) + i) * ((n : ℝ) + α + β + 1 + i) / (n : ℝ) ^ 2) /
       ((ascPochhammer ℝ k).eval (α + 1) * k.factorial) : ℝ) : ℂ) *
         ((n : ℂ) * Complex.sin ((z : ℂ) / (2 * n))) ^ (2 * k) := rfl
 
-private lemma ascPochhammer_eval_eq_prod (x : ℝ) (k : ℕ) :
-    (ascPochhammer ℝ k).eval x = ∏ i ∈ Finset.range k, (x + i) := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [ascPochhammer_succ_eval, Finset.prod_range_succ, ih]
-
+/-- The terms `mhTerm` of degree at most `n` add up to `n^{-α} P_n^{(α,β)}(cos (z/n))`. -/
 private lemma sum_mhTerm {α : ℝ} (hα : -1 < α) (β R : ℝ) {n : ℕ} (hn : n ≠ 0)
     (z : Metric.closedBall (0 : ℂ) R) :
     ∑ k ∈ Finset.range (n + 1), mhTerm α β R n k z =
       ((n : ℝ) ^ (-α) : ℝ) * aeval (Complex.cos (z / n)) (jacobi α β n) := by
-  have : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hn
   have hcos : (1 / 2 : ℂ) * (1 - Complex.cos ((z : ℂ) / n)) =
       Complex.sin ((z : ℂ) / (2 * n)) ^ 2 := by
     have h : (z : ℂ) / n = 2 * ((z : ℂ) / (2 * n)) := by ring
@@ -170,25 +153,32 @@ private lemma sum_mhTerm {α : ℝ} (hα : -1 < α) (β R : ℝ) {n : ℕ} (hn :
   have h12 : (algebraMap ℝ ℂ) (1 / 2) = 1 / 2 := by simp
   rw [mhTerm_apply, map_mul, aeval_C, map_pow, map_mul, map_sub, map_one, aeval_X, aeval_C,
     h12, hcos, Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_const,
-    Finset.card_range, ← ascPochhammer_eval_eq_prod, ← ascPochhammer_eval_eq_prod,
+    Finset.card_range, ← TauCeti.ascPochhammer_eval_eq_prod_range,
+    ← TauCeti.ascPochhammer_eval_eq_prod_range,
     mul_pow, ← pow_mul, Complex.coe_algebraMap]
   push_cast
   field_simp
   rw [← pow_mul]
 
+/-- The terms `mhTerm` of degree larger than `n` vanish. -/
 private lemma mhTerm_eq_zero (α β R : ℝ) {n k : ℕ} (hk : n < k) : mhTerm α β R n k = 0 := by
   have h : ∏ i ∈ Finset.range k,
       (-(n : ℝ) + i) * ((n : ℝ) + α + β + 1 + i) / (n : ℝ) ^ 2 = 0 :=
     Finset.prod_eq_zero (Finset.mem_range.2 hk) (by simp)
   simp [mhTerm, h]
 
+/-- `(-n + i)(n + c + i) / n² → -1` as `n → ∞`. -/
 private lemma tendsto_mhFactor (c : ℝ) (i : ℕ) :
     Tendsto (fun n : ℕ ↦ (-(n : ℝ) + i) * ((n : ℝ) + c + i) / (n : ℝ) ^ 2) atTop (𝓝 (-1)) := by
-  have h := ((tendsto_natCast_add_div (-i)).mul (tendsto_natCast_add_div (c + i))).neg
+  have key (a : ℝ) : Tendsto (fun n : ℕ ↦ (a + (n : ℝ)) / n) atTop (𝓝 1) := by
+    simpa using tendsto_add_mul_div_add_mul_atTop_nhds a 0 (1 : ℝ) one_ne_zero
+  have h := ((key (-i)).mul (key (c + i))).neg
   rw [mul_one] at h
   refine h.congr fun n ↦ ?_
   ring
 
+/-- `n sin (z / (2n)) → z/2` uniformly on a disc, and its modulus is eventually at most the radius.
+-/
 private lemma tendsto_mhSin (R : ℝ) :
     Tendsto (fun n : ℕ ↦ (⟨fun z ↦ (n : ℂ) * Complex.sin ((z : ℂ) / (2 * n)), by fun_prop⟩ :
       C(Metric.closedBall (0 : ℂ) R, ℂ))) atTop
@@ -241,6 +231,8 @@ private lemma tendsto_mhSin (R : ℝ) :
     have := hn.1.ne'
     field_simp
 
+/-- The product of the first `k` factors `(-n + i)(n + c + i) / n²` is at most `(2 + |c|)^k` in
+absolute value. -/
 private lemma abs_prod_mhFactor_le (c : ℝ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     |∏ i ∈ Finset.range k, (-(n : ℝ) + i) * ((n : ℝ) + c + i) / (n : ℝ) ^ 2| ≤
       (2 + |c|) ^ k := by
@@ -251,7 +243,6 @@ private lemma abs_prod_mhFactor_le (c : ℝ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) 
       (by rw [Finset.prod_const, Finset.card_range])
     have hi' : (i : ℝ) ≤ n := by
       exact_mod_cast ((Finset.mem_range.1 hi).le.trans hk)
-    have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
     have h1 : |-(n : ℝ) + i| ≤ n := abs_le.2 ⟨by linarith, by linarith⟩
     have h2 : |(n : ℝ) + c + i| ≤ (2 + |c|) * n := by
       have hc : |c| * 1 ≤ |c| * n := mul_le_mul_of_nonneg_left hn' (abs_nonneg c)
@@ -265,6 +256,7 @@ private lemma abs_prod_mhFactor_le (c : ℝ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) 
   · rw [Finset.prod_eq_zero (Finset.mem_range.2 hk) (by simp), abs_zero]
     positivity
 
+/-- The formula of Mehler–Heine at `t = 1`, uniformly on a disc. -/
 private lemma tendstoUniformlyOn_mh {α : ℝ} (hα : -1 < α) (β R : ℝ) :
     TendstoUniformlyOn (fun (n : ℕ) (z : ℂ) ↦ ((n : ℝ) ^ (-α) : ℝ) *
         aeval (Complex.cos (z / n)) (jacobi α β n))
@@ -318,7 +310,7 @@ private lemma tendstoUniformlyOn_mh {α : ℝ} (hα : -1 < α) (β R : ℝ) :
     have hΓ : Real.Gamma (α + k + 1) =
         (ascPochhammer ℝ k).eval (α + 1) * Real.Gamma (α + 1) := by
       rw [show α + k + 1 = α + 1 + k by ring]
-      exact Gamma_add_natCast (fun m hm ↦ by linarith [m.cast_nonneg (α := ℝ)]) k
+      exact Gamma_add_natCast (Real.ne_neg_natCast_of_pos (by linarith)) k
     have happ : g k z = ((((Real.Gamma (α + 1))⁻¹ * (-1) ^ k /
         ((ascPochhammer ℝ k).eval (α + 1) * k.factorial) : ℝ)) : ℂ) *
           ((z : ℂ) / 2) ^ (2 * k) := rfl

@@ -164,10 +164,7 @@ theorem le_one_sub_sq_jacobiPoly (hd : 1 ≤ d) (L : ℕ) : ∃ k₀ : ℝ, 0 < 
 private lemma abs_jacobiU_eq (d L : ℕ) {θ : ℝ} (hθ : θ ∈ Icc 0 Real.pi) :
     |jacobiU d L θ| = Real.sin (θ / 2) ^ (((d : ℝ) + 1) / 2) *
       Real.cos (θ / 2) ^ (((d : ℝ) - 1) / 2) * |(jacobiPoly d L).eval (Real.cos θ)| := by
-  have hs0 : 0 ≤ Real.sin (θ / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2, Real.pi_pos])
-  have hk0 : 0 ≤ Real.cos (θ / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
+  obtain ⟨hs0, hk0⟩ := sin_cos_half_nonneg hθ.1 hθ.2
   rw [jacobiU, abs_mul, abs_of_nonneg (mul_nonneg (Real.rpow_nonneg hs0 _)
     (Real.rpow_nonneg hk0 _))]
 
@@ -188,10 +185,7 @@ private lemma abs_jacobiU_le_near_zero (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) {
     |jacobiU d L θ| ≤ (c / 2) ^ (((d : ℝ) + 1) / 2) * C₁ * (L : ℝ) ^ (-(1 / 2) : ℝ) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL
-  have hs0 : 0 ≤ Real.sin (θ / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2, Real.pi_pos])
-  have hk0 : 0 ≤ Real.cos (θ / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
+  obtain ⟨hs0, hk0⟩ := sin_cos_half_nonneg hθ.1 hθ.2
   have hs : Real.sin (θ / 2) ≤ c / (2 * L) := by
     refine (Real.sin_le (by linarith [hθ.1])).trans ?_
     rw [mul_comm, ← div_div]
@@ -212,13 +206,9 @@ private lemma abs_jacobiU_le_near_pi (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) {θ
     (hB : |(jacobiPoly d L).eval (Real.cos θ)| * (1 + L * θ) ≤ CB * (jacobiPoly d L).eval 1) :
     |jacobiU d L θ| ≤ (c / 2) ^ (((d : ℝ) - 1) / 2) * (2 * CB * C₁ / Real.pi) *
       (L : ℝ) ^ (-(1 / 2) : ℝ) := by
-  have hpi := Real.pi_pos
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL
-  have hs0 : 0 ≤ Real.sin (θ / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2])
-  have hk0 : 0 ≤ Real.cos (θ / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
+  obtain ⟨hs0, hk0⟩ := sin_cos_half_nonneg hθ.1 hθ.2
   have hk : Real.cos (θ / 2) ≤ c / (2 * L) := by
     rw [← Real.sin_pi_div_two_sub]
     refine (Real.sin_le (by linarith [hθ.2])).trans ?_
@@ -235,7 +225,6 @@ private lemma abs_jacobiU_le_near_pi (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) {θ
     rw [← le_div_iff₀ (by positivity)] at h5
     refine h5.trans_eq ?_
     field_simp
-  have : 0 ≤ 2 * CB * C₁ / Real.pi * (L : ℝ) ^ ((d : ℝ) / 2 - 1) := (abs_nonneg _).trans hP
   rw [abs_jacobiU_eq d L hθ, ← div_two_mul_rpow_mul hc hL0
     (show (d : ℝ) / 2 - 1 = (d - 1) / 2 - 1 / 2 by ring)]
   refine mul_le_mul ?_ hP (abs_nonneg _) (by positivity)
@@ -250,10 +239,7 @@ private lemma abs_jacobiU_le_of_le (hd : 1 ≤ d) {L : ℕ} (hL : 1 ≤ L) {θ B
     |jacobiU d L θ| ≤ C₁ * B ^ (((d : ℝ) + 1) / 2) * (L : ℝ) ^ (-(1 / 2) : ℝ) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL
-  have hs0 : 0 ≤ Real.sin (θ / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2, Real.pi_pos])
-  have hk0 : 0 ≤ Real.cos (θ / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
+  obtain ⟨hs0, hk0⟩ := sin_cos_half_nonneg hθ.1 hθ.2
   have hP := (HarmonicEnsemble.abs_eval_jacobiPoly_le_eval_one hd L
     ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩).trans hP1
   have hu : |jacobiU d L θ| ≤ C₁ * (L : ℝ) ^ ((d : ℝ) / 2) := by
@@ -279,8 +265,7 @@ private lemma abs_jacobiU_le_middle (d : ℕ) {L : ℕ} (hL : 1 ≤ L) {θ C₀ 
       Real.sin (θ / 2) ^ (-(((d : ℝ) + 1) / 2)) * Real.cos (θ / 2) ^ (-(((d : ℝ) - 1) / 2))) :
     |jacobiU d L θ| ≤ |C₀| * (L : ℝ) ^ (-(1 / 2) : ℝ) := by
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL
-  have hs : 0 < Real.sin (θ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-  have hk : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+  obtain ⟨hs, hk⟩ := sin_cos_half_pos h0 hπ
   rw [Real.rpow_neg hs.le, Real.rpow_neg hk.le] at h
   have hs' := Real.rpow_pos_of_pos hs (((d : ℝ) + 1) / 2)
   have hk' := Real.rpow_pos_of_pos hk (((d : ℝ) - 1) / 2)

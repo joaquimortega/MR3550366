@@ -42,6 +42,9 @@ lemma meanBigQ_nonneg (d : ℕ) : 0 ≤ meanBigQ d := by
   rw [meanBigQ]
   positivity
 
+/-- `M` is nonnegative. -/
+lemma meanBigM_nonneg (d : ℕ) : 0 ≤ meanBigM d := (Real.exp_pos _).le
+
 /-- `m` is positive on `(0, π)`. -/
 lemma meanDist_pos (h0 : 0 < t) (hπ : t < Real.pi) : 0 < meanDist t :=
   lt_min h0 (by linarith)
@@ -84,10 +87,7 @@ lemma abs_meanQ_le (hd : 1 ≤ d) (h0 : 0 < t) (hπ : t < Real.pi) :
 
 /-- `G ≥ 0` on `[0, π]`. -/
 lemma meanG_nonneg (d : ℕ) (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) : 0 ≤ meanG d t := by
-  have hs : 0 ≤ Real.sin (t / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
-  have hc : 0 ≤ Real.cos (t / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith⟩
+  obtain ⟨hs, hc⟩ := sin_cos_half_nonneg h0 hπ
   exact mul_nonneg (pow_nonneg hs _) (pow_nonneg hc _)
 
 /-- `u² ≤ E`. -/
@@ -99,6 +99,10 @@ lemma meanG_mul_sq_le_meanE (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
 /-- `E ≥ 0` on `[0, π]`. -/
 lemma meanE_nonneg (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) : 0 ≤ meanE d L t :=
   (mul_nonneg (meanG_nonneg d h0 hπ) (sq_nonneg _)).trans (meanG_mul_sq_le_meanE h0 hπ)
+
+/-- `E(π/2) ≥ 0`. -/
+lemma meanE_pi_div_two_nonneg (d L : ℕ) : 0 ≤ meanE d L (Real.pi / 2) :=
+  meanE_nonneg (by positivity) (half_le_self Real.pi_pos.le)
 
 /-- `|u u'| ≤ N E / 2`. -/
 lemma abs_meanGVZ_le (hd : 1 ≤ d) (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
@@ -123,10 +127,7 @@ lemma abs_deriv_meanE_le (hd : 1 ≤ d) (hL : 1 ≤ L) (h0 : 0 < t) (hπ : t < R
     |(-2 * meanQ d t * (meanG d t * meanV d L t * meanZ d L t) / meanN d L ^ 2)| ≤
       meanBigQ d / L / meanDist t ^ 2 * meanE d L t := by
   have hN := meanN_pos (L := L) hd
-  have : (0 : ℝ) < L := by exact_mod_cast hL
-  have hNL : (L : ℝ) ≤ meanN d L := by
-    rw [meanN]
-    exact le_add_of_nonneg_right (by positivity)
+  have hNL := natCast_le_meanN d L
   have hm := meanDist_pos h0 hπ
   have hQ := meanBigQ_nonneg d
   have hE := meanE_nonneg (d := d) (L := L) h0.le hπ.le
@@ -265,8 +266,7 @@ lemma meanE_bounds (hd : 1 ≤ d) (hL : 2 ≤ L) (ht : t ∈ Icc (1 / (L : ℝ))
   obtain ⟨h1, h2⟩ := meanE_le_mul_exp hd hL ht
   have hm := meanDist_pos ht0 htπ
   have hQ := meanBigQ_nonneg d
-  have hE0 : 0 ≤ meanE d L (Real.pi / 2) :=
-    meanE_nonneg (by positivity) (by linarith [Real.pi_pos])
+  have hE0 := meanE_pi_div_two_nonneg d L
   set y : ℝ := meanBigQ d / L / meanDist t with hy
   have hy0 : 0 ≤ y := div_nonneg (div_nonneg hQ L.cast_nonneg) hm.le
   have hyQ : y ≤ meanBigQ d := by

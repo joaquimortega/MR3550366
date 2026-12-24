@@ -80,8 +80,10 @@ private lemma hasDerivAt_energy {G v z φ : ℝ → ℝ} {w p θ : ℝ}
   field_simp
   ring
 
-/-- `φ = K - w' - w²` in closed form. -/
-private lemma potential_identity (n d A B s k : ℝ) (hs : s ≠ 0) (hk : k ≠ 0)
+/-- The potential `φ = K - w' - w²` in closed form, for `K = n (n + d)` and
+`w = (A cot (θ/2) - B tan (θ/2)) / 2`, where `s = sin (θ/2)`, `k = cos (θ/2)`,
+`A = (d + 1) / 2` and `B = (d - 1) / 2`. -/
+lemma potential_identity (n d A B s k : ℝ) (hs : s ≠ 0) (hk : k ≠ 0)
     (h1 : s ^ 2 + k ^ 2 = 1) (hA : A = (d + 1) / 2) (hB : B = (d - 1) / 2) :
     n * (n + d) - (-(1 / 4) * (A / s ^ 2 + B / k ^ 2)) - ((A * k / s - B * s / k) / 2) ^ 2 =
       (n + d / 2) ^ 2 - (A ^ 2 - A) / 4 / s ^ 2 - (B ^ 2 - B) / 4 / k ^ 2 := by

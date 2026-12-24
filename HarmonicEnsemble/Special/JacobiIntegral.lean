@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
+public import HarmonicEnsemble.Kernel.Reproducing
 public import HarmonicEnsemble.Zonal
 public import HarmonicEnsemble.Special.Gamma
 public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric.Saalschutz
@@ -15,7 +16,8 @@ import TauCeti.RingTheory.Polynomial.Pochhammer
 # Integrals of products of Jacobi polynomials
 
 The integral of [14, p. 288] of the tables, used in Lemma 2 and in Remark 3 of the paper: one factor
-is expanded at `t = 1` and the other one is integrated with the formula of Saalschütz.
+is expanded at `t = 1` and the other one is integrated with the formula of Saalschütz. Lemma 2
+follows.
 -/
 
 public section
@@ -38,6 +40,13 @@ theorem genHypergeometric_neg_natCast (n : ℕ) (a b : List ℝ) (z : ℝ) :
   simp [ascPochhammer_eval_neg_natCast_of_lt hnk]
 
 
+/-- `P_n^{(α,β)}(1) = (α + 1)_n / n!`, as real numbers. -/
+theorem eval_one_jacobi_eq_div (α β : ℝ) (n : ℕ) :
+    (jacobi α β n).eval 1 = (ascPochhammer ℝ n).eval (α + 1) / n.factorial := by
+  rw [eval_one_jacobi, ← eval_eq_smeval, Rat.smul_def]
+  push_cast
+  ring
+
 /-- The Taylor coefficient of a Jacobi polynomial at `1`, in hypergeometric form. -/
 private theorem taylor_one_coeff_jacobi {α : ℝ} (hα : -1 < α) (β : ℝ) {n k : ℕ} (hk : k ≤ n) :
     (taylor 1 (jacobi α β n)).coeff k = (jacobi α β n).eval 1 *
@@ -49,8 +58,7 @@ private theorem taylor_one_coeff_jacobi {α : ℝ} (hα : -1 < α) (β : ℝ) {n
       one_div_mul_cancel (by positivity), one_smul]
   have hsplit : (ascPochhammer ℝ n).eval (α + 1) =
       (ascPochhammer ℝ k).eval (α + 1) * (ascPochhammer ℝ (n - k)).eval (α + k + 1) := by
-    conv_lhs => rw [← Nat.add_sub_cancel' hk, ← ascPochhammer_mul]
-    rw [eval_mul, eval_comp, eval_add, eval_X, eval_natCast, add_right_comm]
+    conv_lhs => rw [← Nat.add_sub_cancel' hk, TauCeti.ascPochhammer_add_eval, add_right_comm]
   have hneg : (ascPochhammer ℝ k).eval (-(n : ℝ)) =
       (-1) ^ k * (n.factorial / (n - k).factorial) := by
     rw [ascPochhammer_eval_neg_eq_descPochhammer, descPochhammer_eval_eq_descFactorial,
@@ -59,7 +67,7 @@ private theorem taylor_one_coeff_jacobi {α : ℝ} (hα : -1 < α) (β : ℝ) {n
   have h0 : (ascPochhammer ℝ k).eval (α + 1) ≠ 0 :=
     (ascPochhammer_pos k (α + 1) (by linarith)).ne'
   rw [taylor_coeff, hh, iterate_derivative_jacobi α β hk, eval_smul, eval_smul, eval_mul, eval_C,
-    eval_one_jacobi, eval_one_jacobi]
+    eval_one_jacobi_eq_div, eval_one_jacobi_eq_div]
   simp only [← eval_eq_smeval, Rat.smul_def]
   rw [hsplit, hneg]
   push_cast
@@ -146,12 +154,11 @@ private theorem integral_weight_mul_jacobi_mul {γ ρ β : ℝ} (hγ : -1 < γ) 
 private theorem beta_add_natCast {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (k : ℕ) :
     ProbabilityTheory.beta (a + k) b = ProbabilityTheory.beta a b *
       ((ascPochhammer ℝ k).eval a / (ascPochhammer ℝ k).eval (a + b)) := by
-  have hne : ∀ {x : ℝ}, 0 < x → ∀ m : ℕ, x ≠ -(m : ℝ) := fun hx m h ↦ by
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have h1 := (Real.Gamma_pos_of_pos (add_pos ha hb)).ne'
   have h2 := (ascPochhammer_pos k (a + b) (add_pos ha hb)).ne'
   rw [ProbabilityTheory.beta, ProbabilityTheory.beta, add_right_comm a,
-    Gamma_add_natCast (hne ha), Gamma_add_natCast (hne (add_pos ha hb))]
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos ha),
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos (add_pos ha hb))]
   field_simp
 
 /-- The Saalschützian `₃F₂(1)` of the integral of a Jacobi polynomial. -/
@@ -193,8 +200,6 @@ theorem integral_one_sub_rpow_mul_jacobi {α β ρ : ℝ} (hα : -1 < α) (hρ :
     ∫ t in Ioo (-1 : ℝ) 1, (1 - t) ^ ρ * (1 + t) ^ β * (jacobi α β n).eval t =
       2 ^ (β + ρ + 1) * Real.Gamma (ρ + 1) * Real.Gamma (β + n + 1) /
         (n.factorial * Real.Gamma (β + ρ + n + 2)) * (ascPochhammer ℝ n).eval (α - ρ) := by
-  have hne : ∀ {x : ℝ}, 0 < x → ∀ m : ℕ, x ≠ -(m : ℝ) := fun hx m h ↦ by
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have h := integral_weight_mul_jacobi_mul hα hρ hβ β n (g := fun _ ↦ 1) continuous_const
   simp only [mul_one] at h
   rw [h]
@@ -214,13 +219,11 @@ theorem integral_one_sub_rpow_mul_jacobi {α β ρ : ℝ} (hα : -1 < α) (hρ :
       show ρ + 1 + (β + 1) = ρ + β + 2 by ring]
     field_simp
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, sum_saalschutz_jacobi hα hρ hβ,
-    eval_one_jacobi, ProbabilityTheory.beta, show ρ + 1 + (β + 1) = ρ + β + 2 by ring,
+    eval_one_jacobi_eq_div, ProbabilityTheory.beta, show ρ + 1 + (β + 1) = ρ + β + 2 by ring,
     show β + n + 1 = β + 1 + n by ring, show β + ρ + n + 2 = ρ + β + 2 + n by ring,
     show β + ρ + 1 = ρ + β + 1 by ring,
-    Gamma_add_natCast (hne (by linarith : (0 : ℝ) < β + 1)),
-    Gamma_add_natCast (hne (by linarith : (0 : ℝ) < ρ + β + 2))]
-  simp only [← eval_eq_smeval, Rat.smul_def]
-  push_cast
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos (by linarith : (0 : ℝ) < β + 1)),
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos (by linarith : (0 : ℝ) < ρ + β + 2))]
   have h1 := (ascPochhammer_pos n (α + 1) (by linarith)).ne'
   have h2 := (ascPochhammer_pos n (ρ + β + 2) (by linarith)).ne'
   have h3 := (Real.Gamma_pos_of_pos (by linarith : (0 : ℝ) < ρ + β + 2)).ne'
@@ -250,11 +253,8 @@ theorem integral_one_sub_rpow_mul_jacobi_mul_jacobi (δ : ℝ) {α β γ ρ : �
 private theorem ascPochhammer_eval_sub_natCast {x : ℝ} (hx : 0 < x) {k L : ℕ} (hk : k ≤ L) :
     (ascPochhammer ℝ L).eval (x - k) = (ascPochhammer ℝ L).eval x *
       (ascPochhammer ℝ k).eval (1 - x) / (ascPochhammer ℝ k).eval (1 - x - L) := by
-  have hsplit : ∀ a b : ℕ, ∀ y : ℝ, (ascPochhammer ℝ (a + b)).eval y =
-      (ascPochhammer ℝ a).eval y * (ascPochhammer ℝ b).eval (y + a) := fun a b y ↦ by
-    rw [← ascPochhammer_mul, eval_mul, eval_comp, eval_add, eval_X, eval_natCast]
-  have h1 := hsplit k L (x - k)
-  rw [add_comm k L, hsplit L k (x - k), sub_add_cancel] at h1
+  have h1 := TauCeti.ascPochhammer_add_eval (x - k) k L
+  rw [add_comm k L, TauCeti.ascPochhammer_add_eval (x - k) L k, sub_add_cancel] at h1
   have r1 : (ascPochhammer ℝ k).eval (x - k) = (-1) ^ k * (ascPochhammer ℝ k).eval (1 - x) := by
     rw [show x - k = -(1 - x) - k + 1 by ring, TauCeti.ascPochhammer_eval_neg_sub_add_one]
   have r2 : (ascPochhammer ℝ k).eval (x - k + L) =
@@ -278,14 +278,10 @@ theorem integral_jacobiPoly_sq (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : -2 < s) 
         (1 + t) ^ ((d : ℝ) / 2 - 1) =
       2 ^ (d - 1 - s / 2) * constL s d L * Real.Gamma ((d - s) / 2) /
         (Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s / 2)) * hypF d L s := by
-  have hne : ∀ {x : ℝ}, 0 < x → ∀ m : ℕ, x ≠ -(m : ℝ) := fun hx m h ↦ by
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   have hd1 : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have hds : 0 < ((d : ℝ) - s) / 2 := by linarith
   have hds' : 0 < (d : ℝ) - s / 2 + L := by linarith
   have hs2 : 0 < 1 + s / 2 := by linarith
-  have hd2 : 0 < (d : ℝ) / 2 + 1 := by linarith
   have hreorder : ∀ t : ℝ, (jacobiPoly d L).eval t ^ 2 * (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) *
       (1 + t) ^ ((d : ℝ) / 2 - 1) = (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) *
         (1 + t) ^ ((d : ℝ) / 2 - 1) * ((jacobiPoly d L).eval t * (jacobiPoly d L).eval t) :=
@@ -303,19 +299,17 @@ theorem integral_jacobiPoly_sq (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : -2 < s) 
   have e5 : (d : ℝ) / 2 - 1 + ((d : ℝ) / 2 - 1 - s / 2 + k) + L + 2 = d - s / 2 + L + k := by ring
   have e6 : (d : ℝ) / 2 - ((d : ℝ) / 2 - 1 - s / 2 + k) = 1 + s / 2 - k := by ring
   rw [e1, e2, e3, e4, e5, e6, Real.rpow_add_natCast two_ne_zero,
-    Gamma_add_natCast (hne hds), Gamma_add_natCast (hne hds'),
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos hds),
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos hds'),
     ascPochhammer_eval_sub_natCast hs2 hkL, show 1 - (1 + s / 2) = -s / 2 by ring]
   have eP : (jacobi ((d : ℝ) / 2) ((d : ℝ) / 2 - 1) L).eval 1 =
       Real.Gamma (L + d / 2 + 1) / (Real.Gamma (1 + d / 2) * L.factorial) := by
-    rw [eval_one_jacobi, show (L : ℝ) + d / 2 + 1 = d / 2 + 1 + L by ring,
-      show (1 : ℝ) + d / 2 = d / 2 + 1 by ring, Gamma_add_natCast (hne hd2)]
-    simp only [← eval_eq_smeval, Rat.smul_def]
-    push_cast
-    have := (Real.Gamma_pos_of_pos hd2).ne'
-    field_simp
+    rw [← jacobiPoly, eval_one_jacobiPoly_eq, Real.Gamma_nat_eq_factorial, add_comm (1 : ℝ),
+      mul_comm]
   have ex : (ascPochhammer ℝ L).eval (1 + s / 2) =
       Real.Gamma (L + s / 2 + 1) / Real.Gamma (1 + s / 2) := by
-    rw [show (L : ℝ) + s / 2 + 1 = 1 + s / 2 + L by ring, Gamma_add_natCast (hne hs2),
+    rw [show (L : ℝ) + s / 2 + 1 = 1 + s / 2 + L by ring,
+      Gamma_add_natCast (Real.ne_neg_natCast_of_pos hs2),
       mul_div_cancel_right₀ _ (Real.Gamma_pos_of_pos hs2).ne']
   rw [eP, ex, constL, Real.Gamma_nat_eq_factorial,
     show (L : ℝ) - s / 2 + d = d - s / 2 + L by ring]
@@ -335,6 +329,21 @@ theorem integral_jacobiPoly_sq (hd : 1 ≤ d) (L : ℕ) {s : ℝ} (hs : -2 < s) 
     ((ascPochhammer ℝ k).eval ((d : ℝ) - s * 2⁻¹ + L))⁻¹ *
     ((ascPochhammer ℝ k).eval (-s * 2⁻¹ - (L : ℝ)))⁻¹) * hQ
 
+/-- The integrand of the `s`-energy times the weight of Lemma 1: on `(-1, 1)`,
+`(2 - 2t)^{-s/2} (1 - t²)^{d/2-1} = 2^{-s/2} (1 - t)^{d/2-1-s/2} (1 + t)^{d/2-1}`. -/
+theorem two_sub_two_mul_rpow_mul_weight (d : ℕ) (s : ℝ) {t : ℝ} (ht : t ∈ Ioo (-1 : ℝ) 1) :
+    (2 - 2 * t) ^ (-s / 2) * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) =
+      2 ^ (-s / 2) * ((1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) * (1 + t) ^ ((d : ℝ) / 2 - 1)) := by
+  have h1 : 0 < 1 - t := by linarith [ht.2]
+  have h2 : 0 < 1 + t := by linarith [ht.1]
+  have hsplit : (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) =
+      (1 - t) ^ ((d : ℝ) / 2 - 1) * (1 - t) ^ (-s / 2) := by
+    rw [← Real.rpow_add h1]
+    ring_nf
+  rw [show 2 - 2 * t = 2 * (1 - t) by ring, Real.mul_rpow zero_le_two h1.le,
+    show 1 - t ^ 2 = (1 - t) * (1 + t) by ring, Real.mul_rpow h1.le h2.le, hsplit]
+  ring
+
 /-- **Lemma 2**, first equality. -/
 theorem integral_jacobiPoly_sq_div_dist (hd : 1 ≤ d) (L : ℕ) (s : ℝ) (v : Sph d) :
     ∫ x, (jacobiPoly d L).eval (sphInner x v) ^ 2 / dist x v ^ s ∂normSurface d =
@@ -350,16 +359,8 @@ theorem integral_jacobiPoly_sq_div_dist (hd : 1 ≤ d) (L : ℕ) (s : ℝ) (v : 
       (fun t ↦ (2 ^ (s / 2))⁻¹ * ((jacobiPoly d L).eval t ^ 2 *
         (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) * (1 + t) ^ ((d : ℝ) / 2 - 1))) (Ioo (-1) 1) := by
     intro t ht
-    have h1 : 0 < 1 - t := by linarith [ht.2]
-    have h2 : 0 < 1 + t := by linarith [ht.1]
-    have hsplit : (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) =
-        (1 - t) ^ ((d : ℝ) / 2 - 1) * (1 - t) ^ (-s / 2) := by
-      rw [← Real.rpow_add h1]
-      ring_nf
     simp only [hg]
-    rw [show 2 - 2 * t = 2 * (1 - t) by ring, Real.mul_rpow zero_le_two h1.le,
-      show 1 - t ^ 2 = (1 - t) * (1 + t) by ring, Real.mul_rpow h1.le h2.le, hsplit,
-      neg_div, Real.rpow_neg zero_le_two]
+    rw [mul_assoc, two_sub_two_mul_rpow_mul_weight d s ht, neg_div, Real.rpow_neg zero_le_two]
     ring
   simp only [e1]
   rw [integral_sphInner hd v hgm, setIntegral_congr_fun measurableSet_Ioo e2, integral_const_mul]

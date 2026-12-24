@@ -7,6 +7,7 @@ module
 
 public import HarmonicEnsemble.Special.JacobiIntegral
 public import TauCeti.Analysis.SpecialFunctions.Hypergeometric.GaussSummation
+import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
 # The function `F_L(s)` and its limit
@@ -42,6 +43,8 @@ private noncomputable def limTerm (d : ℕ) (s : ℝ) (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval (((d : ℝ) - s) / 2) * (ascPochhammer ℝ k).eval (-s / 2) /
     ((ascPochhammer ℝ k).eval ((d : ℝ) / 2 + 1) * k.factorial)
 
+/-- `F_L(s)` is the sum of the terms of the limit series of degree at most `L`, each one multiplied
+by the quotient (20). -/
 private lemma hypF_eq_sum_limTerm (d L : ℕ) (s : ℝ) :
     hypF d L s = ∑ k ∈ Finset.range (L + 1), hypRatio d L s k * limTerm d s k := by
   rw [hypF, genHypergeometric_neg_natCast]
@@ -57,10 +60,7 @@ theorem hypF_eq_sum (d L : ℕ) (s : ℝ) : hypF d L s = ∑ k ∈ Finset.range 
         ((ascPochhammer ℝ k).eval ((d : ℝ) / 2 + 1) * k.factorial)) := by
   exact hypF_eq_sum_limTerm d L s
 
-private lemma ascPochhammer_eval_zero_of_pos {k : ℕ} (hk : k ≠ 0) :
-    (ascPochhammer ℝ k).eval 0 = 0 := by
-  rw [ascPochhammer_eval_zero, ite_eq_right hk]
-
+/-- If all the terms of positive degree of the limit series vanish, then `F_L(s) = 1`. -/
 private lemma hypF_eq_one {d L : ℕ} {s : ℝ}
     (h : ∀ k, k ≠ 0 → limTerm d s k = 0) : hypF d L s = 1 := by
   rw [hypF_eq_sum_limTerm, Finset.sum_eq_single 0]
@@ -72,12 +72,12 @@ private lemma hypF_eq_one {d L : ℕ} {s : ℝ}
 /-- **Remark 2.** `F_L(0) = 1`. -/
 theorem hypF_zero (d L : ℕ) : hypF d L 0 = 1 := by
   refine hypF_eq_one fun k hk ↦ ?_
-  simp [limTerm, ascPochhammer_eval_zero_of_pos hk]
+  simp [limTerm, ascPochhammer_ne_zero_eval_zero ℝ hk]
 
 /-- **Remark 2.** `F_L(d) = 1`. -/
 theorem hypF_self (d L : ℕ) : hypF d L d = 1 := by
   refine hypF_eq_one fun k hk ↦ ?_
-  simp [limTerm, ascPochhammer_eval_zero_of_pos hk]
+  simp [limTerm, ascPochhammer_ne_zero_eval_zero ℝ hk]
 
 /-- The quotient of two consecutive values of (20). -/
 private lemma hypRatio_succ (d L : ℕ) (s : ℝ) (k : ℕ) :
@@ -88,15 +88,17 @@ private lemma hypRatio_succ (d L : ℕ) (s : ℝ) (k : ℕ) :
   rw [div_mul_div_comm]
   ring
 
+/-- The quotient (20) of degree `0` is `1`. -/
 private lemma hypRatio_zero (d L : ℕ) (s : ℝ) : hypRatio d L s 0 = 1 := by
   simp [hypRatio]
 
+/-- For `k < L` and `0 < s ≤ d`, the factor between two consecutive quotients (20) is in `(0, 1)`.
+-/
 private lemma hypRatio_factor_mem {d L k : ℕ} (hk : k < L) {s : ℝ} (hs : 0 < s)
     (hsd : s ≤ d) :
     (-(L : ℝ) + k) * ((d : ℝ) + L + k) /
       (((d : ℝ) - s / 2 + L + k) * (-s / 2 - L + k)) ∈ Ioo (0 : ℝ) 1 := by
   have hkL : (k : ℝ) + 1 ≤ L := by exact_mod_cast hk
-  have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have h1 : 0 < (L : ℝ) - k := by linarith
   have h2 : 0 < (d : ℝ) + L + k := by linarith
   have h3 : 0 < (d : ℝ) - s / 2 + L + k := by linarith
@@ -131,18 +133,6 @@ theorem hypRatio_succ_lt {L k : ℕ} (hk : k < L) {s : ℝ} (hs : 0 < s) (hsd : 
   exact mul_lt_of_lt_one_right (hypRatio_mem_Ioc hk.le hs hsd).1
     (hypRatio_factor_mem hk hs hsd).2
 
-private lemma tendsto_add_div_add (a b : ℝ) :
-    Tendsto (fun L : ℕ ↦ ((L : ℝ) + a) / ((L : ℝ) + b)) atTop (𝓝 1) := by
-  have hb : Tendsto (fun L : ℕ ↦ (L : ℝ) + b) atTop atTop :=
-    tendsto_atTop_add_const_right _ b tendsto_natCast_atTop_atTop
-  have h : Tendsto (fun L : ℕ ↦ 1 + (a - b) / ((L : ℝ) + b)) atTop (𝓝 (1 + 0)) :=
-    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop hb)
-  rw [add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [hb.eventually_gt_atTop 0] with L hL
-  rw [one_add_div hL.ne']
-  ring
-
 /-- The quotient (20) tends to `1` when `L → ∞`. -/
 theorem tendsto_hypRatio (d k : ℕ) (s : ℝ) :
     Tendsto (fun L ↦ hypRatio d L s k) atTop (𝓝 1) := by
@@ -150,8 +140,10 @@ theorem tendsto_hypRatio (d k : ℕ) (s : ℝ) :
   | zero => simp [hypRatio_zero]
   | succ k ih =>
     simp only [hypRatio_succ]
-    have h1 := tendsto_add_div_add (-(k : ℝ)) (s / 2 - k)
-    have h2 := tendsto_add_div_add ((d : ℝ) + k) ((d : ℝ) - s / 2 + k)
+    have key (a b : ℝ) : Tendsto (fun L : ℕ ↦ (a + (L : ℝ)) / (b + L)) atTop (𝓝 1) := by
+      simpa using tendsto_add_mul_div_add_mul_atTop_nhds a b (1 : ℝ) one_ne_zero
+    have h1 := key (-(k : ℝ)) (s / 2 - k)
+    have h2 := key ((d : ℝ) + k) ((d : ℝ) - s / 2 + k)
     have h := ih.mul (h1.mul h2)
     simp only [mul_one] at h
     refine h.congr fun L ↦ ?_
@@ -182,8 +174,7 @@ private lemma hasSum_gauss {a b c : ℝ} (hc : 0 < c) (hab : 0 < c - a - b) :
   rw [hval]
   refine h.congr_fun fun k ↦ ?_
   have hΓ : Real.Gamma (c + k) = (ascPochhammer ℝ k).eval c * Real.Gamma c :=
-    Gamma_add_natCast
-      (fun m hm ↦ by linarith [m.cast_nonneg (α := ℝ)]) k
+    Gamma_add_natCast (Real.ne_neg_natCast_of_pos hc) k
   have hΓ' : Complex.Gamma ((c : ℂ) + k) =
       (((ascPochhammer ℝ k).eval c : ℝ) : ℂ) * Complex.Gamma c := by
     rw [← Complex.ofReal_natCast, ← Complex.ofReal_add, Complex.Gamma_ofReal, hΓ,
@@ -220,6 +211,7 @@ theorem genHypergeometric_limit_eq (d : ℕ) {s : ℝ} (hs : -1 < s) :
   · congr 1; ring
   · congr 1; ring
 
+/-- `₂F₁((d-s)/2, -s/2; d/2+1; 1)` is the sum of the terms `limTerm d s k`. -/
 private lemma genHypergeometric_eq_tsum_limTerm (d : ℕ) (s : ℝ) :
     genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1 =
       ∑' k, limTerm d s k := by
@@ -228,11 +220,13 @@ private lemma genHypergeometric_eq_tsum_limTerm (d : ℕ) (s : ℝ) :
     mul_one]
   ring
 
+/-- The limit series converges for `s > -1`. -/
 private lemma summable_limTerm (d : ℕ) {s : ℝ} (hs : -1 < s) : Summable (limTerm d s) := by
   have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   exact (hasSum_gauss (a := ((d : ℝ) - s) / 2) (b := -s / 2) (c := (d : ℝ) / 2 + 1)
     (by linarith) (by linarith)).summable
 
+/-- `(x)_k ≥ 0` for `x ≥ 0`. -/
 private lemma ascPochhammer_eval_nonneg' {x : ℝ} (hx : 0 ≤ x) (k : ℕ) :
     0 ≤ (ascPochhammer ℝ k).eval x := by
   induction k with
@@ -241,15 +235,12 @@ private lemma ascPochhammer_eval_nonneg' {x : ℝ} (hx : 0 ≤ x) (k : ℕ) :
     rw [ascPochhammer_succ_eval]
     exact mul_nonneg ih (add_nonneg hx k.cast_nonneg)
 
-private lemma ascPochhammer_succ_eval_left (x : ℝ) (k : ℕ) :
-    (ascPochhammer ℝ (k + 1)).eval x = x * (ascPochhammer ℝ k).eval (x + 1) := by
-  simp [ascPochhammer_succ_left, Polynomial.eval_comp]
-
+/-- For `0 < s < 2` and `s ≤ d`, the terms of positive degree of the limit series are nonpositive.
+-/
 private lemma limTerm_nonpos {d : ℕ} {s : ℝ} (hs : 0 < s) (hs2 : s < 2) (hsd : s ≤ d) (k : ℕ) :
     limTerm d s (k + 1) ≤ 0 := by
-  have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have h1 : (ascPochhammer ℝ (k + 1)).eval (-s / 2) ≤ 0 := by
-    rw [ascPochhammer_succ_eval_left]
+    rw [TauCeti.ascPochhammer_succ_eval_left]
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith)
       (ascPochhammer_eval_nonneg' (by linarith) k)
   refine div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos
@@ -304,9 +295,10 @@ theorem tendsto_hypF {s : ℝ} (hs : 0 < s) (hsd : s < d) :
       exact mul_le_of_le_one_left (abs_nonneg _) hr.2
     · simp
 
+/-- The derivative of `(x)_{k+1}` at `x = 0` is `k!`. -/
 private lemma hasDerivAt_ascPochhammer_succ_zero (k : ℕ) :
     HasDerivAt (fun x : ℝ ↦ (ascPochhammer ℝ (k + 1)).eval x) k.factorial 0 := by
-  simp only [ascPochhammer_succ_eval_left]
+  simp only [TauCeti.ascPochhammer_succ_eval_left]
   have h : DifferentiableAt ℝ (fun x : ℝ ↦ (ascPochhammer ℝ k).eval (x + 1)) 0 := by
     fun_prop
   refine ((hasDerivAt_id (0 : ℝ)).mul h.hasDerivAt).congr_deriv ?_
@@ -321,30 +313,28 @@ private lemma hasDerivAt_ascPochhammer_mul {x g : ℝ → ℝ} {x' s₀ : ℝ} (
   refine (h1.mul hg.hasDerivAt).congr_deriv ?_
   simp [h0]
 
-private lemma ascPochhammer_eval_ne_zero_of_add_neg {x : ℝ} {k : ℕ}
-    (h : ∀ i < k, x + i < 0) : (ascPochhammer ℝ k).eval x ≠ 0 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [ascPochhammer_succ_eval]
-    exact mul_ne_zero (ih fun i hi ↦ h i (by omega)) (h k (by omega)).ne
-
+/-- The denominator of the quotient (20) does not vanish for `k ≤ L` and `0 ≤ s ≤ d`. -/
 private lemma hypRatio_den_ne_zero {d L k : ℕ} (hd : 1 ≤ d) (hk : k ≤ L) {s : ℝ}
     (hs : 0 ≤ s) (hsd : s ≤ d) :
     (ascPochhammer ℝ k).eval ((d : ℝ) - s / 2 + L) *
       (ascPochhammer ℝ k).eval (-s / 2 - L) ≠ 0 := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   refine mul_ne_zero (ascPochhammer_pos _ _ (by linarith)).ne'
-    (ascPochhammer_eval_ne_zero_of_add_neg fun i hi ↦ ?_)
+    ?_
+  rw [TauCeti.ascPochhammer_eval_eq_prod_range, Finset.prod_ne_zero_iff]
+  intro i hi
+  rw [Finset.mem_range] at hi
+  refine ne_of_lt ?_
   have : (i : ℝ) + 1 ≤ L := by exact_mod_cast (by omega : i + 1 ≤ L)
   linarith
 
+/-- The quotient (20) is differentiable in `s` on `[0, d]`, for `k ≤ L`. -/
 private lemma differentiableAt_hypRatio {d L k : ℕ} (hd : 1 ≤ d) (hk : k ≤ L) {s : ℝ}
     (hs : 0 ≤ s) (hsd : s ≤ d) : DifferentiableAt ℝ (fun s ↦ hypRatio d L s k) s := by
   unfold hypRatio
   exact DifferentiableAt.div (by fun_prop) (by fun_prop) (hypRatio_den_ne_zero hd hk hs hsd)
 
+/-- A sum over `0, …, L` whose term of degree `0` vanishes is a sum over `1, …, L`. -/
 private lemma sum_range_succ_eq_sum_Icc (f g : ℕ → ℝ) (L : ℕ) (h0 : f 0 = 0)
     (h : ∀ k, k + 1 ≤ L → f (k + 1) = g (k + 1)) :
     ∑ k ∈ Finset.range (L + 1), f k = ∑ k ∈ Finset.Icc 1 L, g k := by
@@ -396,10 +386,7 @@ theorem hasDerivAt_hypF_self (hd : 1 ≤ d) (L : ℕ) :
   rw [Finset.mul_sum]
   exact sum_range_succ_eq_sum_Icc _ _ L (by simp [hf']) fun k _ ↦ by simp [hf']
 
-private lemma ascPochhammer_mul_add (x : ℝ) (k : ℕ) :
-    (ascPochhammer ℝ k).eval x * (x + k) = x * (ascPochhammer ℝ k).eval (x + 1) := by
-  rw [← ascPochhammer_succ_eval, ascPochhammer_succ_eval_left]
-
+/-- The quotient (20) is `1` at `s = 0`, for `k ≤ L`. -/
 private lemma hypRatio_at_zero {d L k : ℕ} (hd : 1 ≤ d) (hk : k ≤ L) : hypRatio d L 0 k = 1 := by
   have h := hypRatio_den_ne_zero hd hk (s := 0) le_rfl (Nat.cast_nonneg d)
   simp only [zero_div, sub_zero, neg_zero, zero_sub] at h
@@ -411,7 +398,6 @@ private lemma hypRatio_at_zero {d L k : ℕ} (hd : 1 ≤ d) (hk : k ≤ L) : hyp
 theorem hasDerivAt_hypF_zero (hd : 1 ≤ d) (L : ℕ) :
     HasDerivAt (hypF d L)
       (-((d : ℝ) / 2) * ∑ k ∈ Finset.Icc 1 L, 1 / ((k : ℝ) * (d + 2 * k))) 0 := by
-  have : (1 : ℝ) ≤ d := by exact_mod_cast hd
   set f' : ℕ → ℝ := fun k ↦ if k = 0 then 0 else
     -((d : ℝ) / 2) * (1 / ((k : ℝ) * (d + 2 * k))) with hf'
   have hterm : ∀ k ∈ Finset.range (L + 1),
@@ -443,8 +429,7 @@ theorem hasDerivAt_hypF_zero (hd : 1 ≤ d) (L : ℕ) :
           (d : ℝ) / 2 * (ascPochhammer ℝ (k + 1)).eval ((d : ℝ) / 2 + 1) /
             ((d : ℝ) / 2 + (k + 1 : ℕ)) := by
         rw [eq_div_iff (by positivity)]
-        exact ascPochhammer_mul_add _ _
-      have : (d : ℝ) / 2 + ((k : ℝ) + 1) ≠ 0 := by positivity
+        exact (ascPochhammer_eval_succ _ _).symm
       have hden' : (d : ℝ) + 2 * ((k : ℝ) + 1) ≠ 0 := by positivity
       simp only [hf', hg, ite_eq_right (Nat.succ_ne_zero k), hypRatio_at_zero hd hkL, sub_zero,
         hquot, Nat.factorial_succ]
@@ -464,7 +449,6 @@ theorem hasDerivAt_genHypergeometric_self (hd : 1 ≤ d) :
     HasDerivAt
       (fun s : ℝ ↦ genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1)
       (1 / 2 * (Real.digamma (d + 1) - Real.digamma ((d : ℝ) / 2 + 1))) d := by
-  have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   set G : ℝ → ℝ := fun s ↦ Real.Gamma (1 + (d : ℝ) / 2) * Real.Gamma (1 + s) /
     (Real.Gamma (1 + s / 2) * Real.Gamma (1 + ((d : ℝ) + s) / 2))
   have heq : (fun s : ℝ ↦ genHypergeometric [((d : ℝ) - s) / 2, -s / 2] [(d : ℝ) / 2 + 1] 1)
@@ -506,7 +490,6 @@ private lemma abs_ascPochhammer_div_le {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : 
     have : (d : ℝ) / 2 ≠ 0 := by positivity
     simp [div_self this]
   | succ n ih =>
-    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have hf : |-s / 2 + n| ≤ (d : ℝ) / 2 + n := abs_le.2 ⟨by linarith, by linarith⟩
     rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval, abs_mul, mul_div_mul_comm]
     have h2 : |-s / 2 + n| / ((d : ℝ) / 2 + 1 + n) ≤ ((d : ℝ) / 2 + n) / ((d : ℝ) / 2 + 1 + n) :=
@@ -521,6 +504,7 @@ private noncomputable def derivTerm (d k : ℕ) : ℝ :=
   (ascPochhammer ℝ (k + 1)).eval (-(d : ℝ) / 2) /
     (ascPochhammer ℝ (k + 1)).eval ((d : ℝ) / 2 + 1) * (1 / ((k : ℝ) + 1))
 
+/-- The series of Proposition 7 converges absolutely. -/
 private lemma summable_abs_derivTerm {d : ℕ} (hd : 1 ≤ d) :
     Summable fun k ↦ |derivTerm d k| := by
   have hsq : Summable fun k : ℕ ↦ (d : ℝ) / 2 * (1 / ((k + 1 : ℕ) : ℝ) ^ 2) :=
@@ -544,11 +528,13 @@ private noncomputable def quotTerm (d : ℕ) (s : ℝ) (k : ℕ) : ℝ :=
     ((ascPochhammer ℝ (k + 1)).eval (-s / 2) /
       (ascPochhammer ℝ (k + 1)).eval ((d : ℝ) / 2 + 1)) / (k + 1).factorial)
 
+/-- The term of degree `k + 1` of the limit series is `(s - d)` times `quotTerm d s k`. -/
 private lemma limTerm_succ_eq (d : ℕ) (s : ℝ) (k : ℕ) :
     limTerm d s (k + 1) = (s - d) * quotTerm d s k := by
-  rw [limTerm, quotTerm, ascPochhammer_succ_eval_left (((d : ℝ) - s) / 2) k]
+  rw [limTerm, quotTerm, TauCeti.ascPochhammer_succ_eval_left k (((d : ℝ) - s) / 2)]
   ring
 
+/-- At `s = d` the difference quotient is `-1/2` times the term of the series of Proposition 7. -/
 private lemma quotTerm_self (d k : ℕ) : quotTerm d d k = -(1 / 2) * derivTerm d k := by
   have hk : (k.factorial : ℝ) ≠ 0 := by positivity
   rw [quotTerm, derivTerm, sub_self, zero_div, zero_add, ascPochhammer_eval_one,
@@ -556,6 +542,8 @@ private lemma quotTerm_self (d k : ℕ) : quotTerm d d k = -(1 / 2) * derivTerm 
   push_cast
   field_simp
 
+/-- For `s ∈ [d - 1/2, d]` the difference quotients are bounded by `d/4` times the terms of
+`₂F₁(5/4, 1; 3; 1)`. -/
 private lemma norm_quotTerm_le {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : (d : ℝ) - 1 / 2 ≤ s)
     (hsd : s ≤ d) (k : ℕ) : ‖quotTerm d s k‖ ≤ (d : ℝ) / 4 *
       ((ascPochhammer ℝ k).eval (5 / 4) * (ascPochhammer ℝ k).eval 1 /
@@ -565,7 +553,6 @@ private lemma norm_quotTerm_le {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : (d : ℝ
   have hx0 : 0 ≤ ((d : ℝ) - s) / 2 + 1 := by linarith
   have hx1 : (ascPochhammer ℝ k).eval (((d : ℝ) - s) / 2 + 1) ≤
       (ascPochhammer ℝ k).eval (5 / 4) := by
-    have : ((d : ℝ) - s) / 2 + 1 ≤ 5 / 4 := by linarith
     clear hk
     induction k with
     | zero => simp
@@ -574,9 +561,9 @@ private lemma norm_quotTerm_le {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : (d : ℝ
       exact mul_le_mul ih (by linarith) (add_nonneg hx0 n.cast_nonneg)
         (ascPochhammer_eval_nonneg' (by norm_num) n)
   have h3 : (ascPochhammer ℝ k).eval 3 * 2 = ((k + 2).factorial : ℝ) := by
-    have h := ascPochhammer_mul_add 1 (k + 1)
+    have h := (ascPochhammer_eval_succ (k + 1) (1 : ℝ)).symm
     norm_num [ascPochhammer_eval_one] at h
-    rw [ascPochhammer_succ_eval_left 2 k] at h
+    rw [TauCeti.ascPochhammer_succ_eval_left k (2 : ℝ)] at h
     norm_num at h
     rw [Nat.factorial_succ (k + 1)]
     push_cast

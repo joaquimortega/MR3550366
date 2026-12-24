@@ -6,7 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Zonal
-public import HarmonicEnsemble.Special.Gamma
+public import HarmonicEnsemble.Special.JacobiIntegral
 
 /-!
 # The continuous energies of the sphere
@@ -21,20 +21,6 @@ open MeasureTheory Set Filter Topology
 namespace HarmonicEnsemble
 
 variable {d : ℕ}
-
-/-- The integrand of the `s`-energy times the weight of Lemma 1. -/
-private theorem rpow_mul_weight (s : ℝ) {t : ℝ} (ht : t ∈ Ioo (-1 : ℝ) 1) :
-    (2 - 2 * t) ^ (-s / 2) * (1 - t ^ 2) ^ ((d : ℝ) / 2 - 1) =
-      2 ^ (-s / 2) * ((1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) * (1 + t) ^ ((d : ℝ) / 2 - 1)) := by
-  have h1 : 0 < 1 - t := by linarith [ht.2]
-  have h2 : 0 < 1 + t := by linarith [ht.1]
-  have hsplit : (1 - t) ^ ((d : ℝ) / 2 - 1 - s / 2) =
-      (1 - t) ^ ((d : ℝ) / 2 - 1) * (1 - t) ^ (-s / 2) := by
-    rw [← Real.rpow_add h1]
-    ring_nf
-  rw [show 2 - 2 * t = 2 * (1 - t) by ring, Real.mul_rpow zero_le_two h1.le,
-    show 1 - t ^ 2 = (1 - t) * (1 + t) by ring, Real.mul_rpow h1.le h2.le, hsplit]
-  ring
 
 /-- By rotation invariance, the integral of a function of the distance to `x` does not depend
 on the point `x`. -/
@@ -101,7 +87,7 @@ theorem integrable_inv_dist_rpow (hd : 1 ≤ d) {s : ℝ} (hs : s < d) (v : Sph 
   simp only [inv_dist_rpow_eq]
   have hg : Measurable fun t : ℝ ↦ (2 - 2 * t) ^ (-s / 2) := by fun_prop
   rw [integrable_sphInner_iff hd v hg,
-    integrableOn_congr_fun (fun t ht ↦ rpow_mul_weight s ht) measurableSet_Ioo]
+    integrableOn_congr_fun (fun t ht ↦ two_sub_two_mul_rpow_mul_weight d s ht) measurableSet_Ioo]
   exact (Polynomial.integrableOn_jacobiWeight_iff.2
     ⟨by linarith, by linarith⟩).const_mul _
 
@@ -124,7 +110,7 @@ theorem contEnergy_eq (hd : 1 ≤ d) {s : ℝ} (hs : s < d) : contEnergy d s =
   rw [← integral_inv_dist_rpow hd s v]
   simp only [inv_dist_rpow_eq]
   rw [integral_sphInner hd v hg,
-    setIntegral_congr_fun measurableSet_Ioo (fun t ht ↦ rpow_mul_weight s ht),
+    setIntegral_congr_fun measurableSet_Ioo (fun t ht ↦ two_sub_two_mul_rpow_mul_weight d s ht),
     integral_const_mul, Polynomial.integral_jacobiWeight (by linarith) (by linarith),
     sphereArea_div hd, ProbabilityTheory.beta]
   have e1 : (d : ℝ) / 2 - 1 - s / 2 + 1 = (d - s) / 2 := by ring
@@ -175,11 +161,7 @@ theorem hasDerivAt_contEnergy (hd : 1 ≤ d) : HasDerivAt (contEnergy d) (contLo
     ((hf.comp hdist).aestronglyMeasurable.mul (hmeas 0))
     (by
       filter_upwards [ae_ne_normSurface hd v] with x hx s hs
-      have h2 : dist x v ≤ 2 := by
-        have h := dist_le_norm_add_norm (x : EuclideanSpace ℝ (Fin (d + 1))) v
-        rw [norm_eq_of_mem_sphere, norm_eq_of_mem_sphere] at h
-        rw [Subtype.dist_eq]
-        linarith
+      have h2 : dist x v ≤ 2 := dist_le_two x v
       rw [Real.norm_eq_abs]
       exact abs_log_inv_mul_le (dist_pos.2 hx) h2 (by simpa using hs))
     (((integrable_inv_dist_rpow hd (by linarith) v).const_mul 4).add (integrable_const 2))

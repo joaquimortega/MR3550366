@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import HarmonicEnsemble.Defs
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 public import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 /-!
@@ -21,17 +22,12 @@ open Set Filter Topology Asymptotics
 
 namespace HarmonicEnsemble
 
-/-- A positive number is not a pole of `Γ`. -/
-private theorem ne_neg_natCast {x : ℝ} (hx : 0 < x) (m : ℕ) : x ≠ -(m : ℝ) :=
-  fun h ↦ by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-
 /-- A bound for `ψ(x + u) - log x` for large `x`, uniform in `|u| ≤ M`. -/
 private theorem abs_digamma_add_sub_log_le {M u x : ℝ} (hx : 2 * M + 1 ≤ x) (hu : |u| ≤ M) :
     |Real.digamma (x + u) - Real.log x| ≤ (2 + 2 * M) / x := by
   have hM : 0 ≤ M := (abs_nonneg u).trans hu
   have hx0 : 0 < x := by linarith
   have hu' := abs_le.1 hu
-  have : x / 2 ≤ x + u := by linarith
   have hxu0 : 0 < x + u := by linarith
   have h1 : |Real.digamma (x + u) - Real.log (x + u)| ≤ 2 / x := by
     refine (Real.abs_digamma_sub_log_le hxu0).trans ?_
@@ -73,8 +69,6 @@ theorem isBigO_Gamma_div_sub (a b : ℝ) :
       have h2 := neg_abs_le b
       have h3 := le_abs_self a
       have h4 := le_abs_self b
-      have := abs_nonneg a
-      have := abs_nonneg b
       rcases Set.mem_uIcc.1 hu with ⟨h7, h8⟩ | ⟨h7, h8⟩ <;>
         exact abs_le.2 ⟨by linarith, by linarith⟩
     exact ⟨by linarith [(abs_le.1 h).1], h⟩
@@ -83,7 +77,7 @@ theorem isBigO_Gamma_div_sub (a b : ℝ) :
       HasDerivWithinAt f (Real.digamma (x + u) - Real.log x) (Set.uIcc b a) u := by
     intro u hu
     have h1 := (Real.hasDerivAt_log_Gamma
-      (ne_neg_natCast (hpos u hu).1)).comp_const_add x u
+      (Real.ne_neg_natCast_of_pos (hpos u hu).1)).comp_const_add x u
     have h2 := (hasDerivAt_id u).mul_const (Real.log x)
     rw [one_mul] at h2
     exact (h1.sub h2).hasDerivWithinAt
@@ -119,19 +113,14 @@ theorem tendsto_Gamma_div (a b : ℝ) :
 
 /-- `Γ(x + k) = (x)_k Γ(x)`, when `x` is not a pole. -/
 theorem Gamma_add_natCast {x : ℝ} (hx : ∀ m : ℕ, x ≠ -(m : ℝ)) (k : ℕ) :
-    Real.Gamma (x + k) = (ascPochhammer ℝ k).eval x * Real.Gamma x := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h : x + k ≠ 0 := fun h ↦ hx k (by linarith)
-    rw [Nat.cast_add_one, ← add_assoc, Real.Gamma_add_one h, ih, ascPochhammer_succ_eval]
-    ring
+    Real.Gamma (x + k) = (ascPochhammer ℝ k).eval x * Real.Gamma x :=
+  Real.Gamma_add_natCast_eq_ascPochhammer_eval_mul hx k
 
 
 /-- The derivative of `Γ` is `Γ ψ₀`. -/
 theorem hasDerivAt_Gamma_digamma {x : ℝ} (hx : 0 < x) :
     HasDerivAt Real.Gamma (Real.Gamma x * Real.digamma x) x := by
-  have h := (Real.differentiableAt_Gamma (ne_neg_natCast hx)).hasDerivAt
+  have h := (Real.differentiableAt_Gamma (Real.ne_neg_natCast_of_pos hx)).hasDerivAt
   have e : Real.Gamma x * Real.digamma x = deriv Real.Gamma x := by
     rw [Real.digamma_def, logDeriv_apply,
       mul_div_cancel₀ _ (Real.Gamma_pos_of_pos hx).ne']
@@ -140,7 +129,7 @@ theorem hasDerivAt_Gamma_digamma {x : ℝ} (hx : 0 < x) :
 /-- `ψ₀(n + 1) = H_n - γ`. -/
 theorem digamma_natCast_add_one (n : ℕ) :
     Real.digamma (n + 1) = harmonic n - Real.eulerMascheroniConstant := by
-  rw [add_comm, Real.digamma_apply_add_nat (ne_neg_natCast one_pos),
+  rw [add_comm, Real.digamma_apply_add_nat (Real.ne_neg_natCast_of_pos one_pos),
     Real.digamma_one, harmonic]
   push_cast
   simp_rw [add_comm (1 : ℝ)]

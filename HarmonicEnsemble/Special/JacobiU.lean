@@ -11,7 +11,8 @@ public import TauCeti.Analysis.SpecialFunctions.Jacobi.Orthogonality
 /-!
 # The function `u(θ) = sin(θ/2)^{(d+1)/2} cos(θ/2)^{(d-1)/2} P_L^{(1+λ,λ)}(cos θ)`
 
-The definition of `u` and the norm `∫₀^π u²`, from the norm of the Jacobi polynomials.
+The definition of `u`, the signs of `sin (θ/2)` and `cos (θ/2)`, the form of `u²` with natural
+powers, and the norm `∫₀^π u²`, from the norm of the Jacobi polynomials.
 -/
 
 public section
@@ -27,6 +28,30 @@ variable {d : ℕ}
   Real.sin (θ / 2) ^ (((d : ℝ) + 1) / 2) * Real.cos (θ / 2) ^ (((d : ℝ) - 1) / 2) *
     (jacobiPoly d L).eval (Real.cos θ)
 
+/-- `sin (θ/2)` and `cos (θ/2)` are positive on `(0, π)`. -/
+lemma sin_cos_half_pos {θ : ℝ} (h0 : 0 < θ) (hπ : θ < Real.pi) :
+    0 < Real.sin (θ / 2) ∧ 0 < Real.cos (θ / 2) :=
+  ⟨Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith),
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩⟩
+
+/-- `sin (θ/2)` and `cos (θ/2)` are nonnegative on `[0, π]`. -/
+lemma sin_cos_half_nonneg {θ : ℝ} (h0 : 0 ≤ θ) (hπ : θ ≤ Real.pi) :
+    0 ≤ Real.sin (θ / 2) ∧ 0 ≤ Real.cos (θ / 2) :=
+  ⟨Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos]),
+    Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith⟩⟩
+
+/-- `u² = sin (θ/2)^{d+1} cos (θ/2)^{d-1} P_L(cos θ)²`, with natural powers only. -/
+lemma jacobiU_sq (hd : 1 ≤ d) (L : ℕ) {θ : ℝ} (h0 : 0 ≤ θ) (hπ : θ ≤ Real.pi) :
+    jacobiU d L θ ^ 2 = Real.sin (θ / 2) ^ (d + 1) * Real.cos (θ / 2) ^ (d - 1) *
+      (jacobiPoly d L).eval (Real.cos θ) ^ 2 := by
+  obtain ⟨hs, hc⟩ := sin_cos_half_nonneg h0 hπ
+  have e : ∀ x : ℝ, 0 ≤ x → ∀ k : ℕ, (x ^ ((k : ℝ) / 2)) ^ 2 = x ^ k := fun x hx k => by
+    rw [← Real.rpow_mul_natCast hx, Nat.cast_ofNat, div_mul_cancel₀ _ two_ne_zero,
+      Real.rpow_natCast]
+  have e1 : ((d : ℝ) + 1) / 2 = ((d + 1 : ℕ) : ℝ) / 2 := by push_cast; ring
+  have e2 : ((d : ℝ) - 1) / 2 = ((d - 1 : ℕ) : ℝ) / 2 := by rw [Nat.cast_sub hd, Nat.cast_one]
+  rw [jacobiU, mul_pow, mul_pow, e1, e2, e _ hs, e _ hc]
+
 /-- The Jacobi weight times `sin θ` at `t = cos θ` is `2^d u² / P²`. -/
 private lemma sin_mul_weight_cos (hd : 1 ≤ d) (L : ℕ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < Real.pi) :
     Real.sin θ * ((1 - Real.cos θ) ^ ((d : ℝ) / 2) * (1 + Real.cos θ) ^ ((d : ℝ) / 2 - 1) *
@@ -34,8 +59,7 @@ private lemma sin_mul_weight_cos (hd : 1 ≤ d) (L : ℕ) {θ : ℝ} (h0 : 0 < �
       2 ^ d * jacobiU d L θ ^ 2 := by
   set s := Real.sin (θ / 2) with hs
   set c := Real.cos (θ / 2) with hc
-  have hs0 : 0 < s := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-  have hc0 : 0 < c := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
+  obtain ⟨hs0, hc0⟩ : 0 < s ∧ 0 < c := sin_cos_half_pos h0 hπ
   have hsin : Real.sin θ = 2 * s * c := by
     rw [hs, hc, ← Real.sin_two_mul]
     ring_nf
@@ -63,13 +87,7 @@ private lemma sin_mul_weight_cos (hd : 1 ≤ d) (L : ℕ) {θ : ℝ} (h0 : 0 < �
     congr 1
     ring
   have hu : jacobiU d L θ ^ 2 = s ^ (d + 1) * c ^ (d - 1) *
-      (jacobiPoly d L).eval (Real.cos θ) ^ 2 := by
-    have e : ∀ x : ℝ, 0 ≤ x → ∀ k : ℕ, (x ^ ((k : ℝ) / 2)) ^ 2 = x ^ k := fun x hx k => by
-      rw [← Real.rpow_mul_natCast hx, Nat.cast_ofNat, div_mul_cancel₀ _ two_ne_zero,
-        Real.rpow_natCast]
-    have e1 : ((d : ℝ) + 1) / 2 = ((d + 1 : ℕ) : ℝ) / 2 := by push_cast; ring
-    have e2 : ((d : ℝ) - 1) / 2 = ((d - 1 : ℕ) : ℝ) / 2 := by rw [Nat.cast_sub hd, Nat.cast_one]
-    rw [jacobiU, ← hs, ← hc, mul_pow, mul_pow, e1, e2, e s hs0.le, e c hc0.le]
+      (jacobiPoly d L).eval (Real.cos θ) ^ 2 := jacobiU_sq hd L h0.le hπ.le
   rw [hu, h1, h2, hsin, Real.mul_rpow zero_le_two (sq_nonneg _),
     Real.mul_rpow zero_le_two (sq_nonneg _), hsd, ← hcd, ← h2d, pow_succ s d]
   ring

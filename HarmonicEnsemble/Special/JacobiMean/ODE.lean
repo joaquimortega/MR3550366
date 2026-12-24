@@ -49,34 +49,22 @@ namespace HarmonicEnsemble.JacobiMean
 @[expose] noncomputable def meanE (d L : ℕ) (t : ℝ) : ℝ :=
   meanG d t * (meanV d L t ^ 2 + meanZ d L t ^ 2 / meanN d L ^ 2)
 
-/-- `sin(t/2)` and `cos(t/2)` are positive on `(0, π)`. -/
-lemma sin_cos_half_pos {t : ℝ} (h0 : 0 < t) (hπ : t < Real.pi) :
-    0 < Real.sin (t / 2) ∧ 0 < Real.cos (t / 2) :=
-  ⟨Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith),
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩⟩
-
 variable {d L : ℕ} {t : ℝ}
 
 /-- `N` is positive. -/
 lemma meanN_pos (hd : 1 ≤ d) : 0 < meanN d L := by
   have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have : (0 : ℝ) ≤ L := L.cast_nonneg
   rw [meanN]
   linarith
 
+/-- `L ≤ N`. -/
+lemma natCast_le_meanN (d L : ℕ) : (L : ℝ) ≤ meanN d L :=
+  le_add_of_nonneg_right (by positivity)
+
 /-- `u² = G v²`. -/
 lemma jacobiU_sq (hd : 1 ≤ d) (h0 : 0 ≤ t) (hπ : t ≤ Real.pi) :
-    jacobiU d L t ^ 2 = meanG d t * meanV d L t ^ 2 := by
-  have hs : 0 ≤ Real.sin (t / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
-  have hc : 0 ≤ Real.cos (t / 2) :=
-    Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], by linarith⟩
-  have e : ∀ x : ℝ, 0 ≤ x → ∀ k : ℕ, (x ^ ((k : ℝ) / 2)) ^ 2 = x ^ k := fun x hx k => by
-    rw [← Real.rpow_mul_natCast hx, Nat.cast_ofNat, div_mul_cancel₀ _ two_ne_zero,
-      Real.rpow_natCast]
-  have e1 : ((d : ℝ) + 1) / 2 = ((d + 1 : ℕ) : ℝ) / 2 := by push_cast; ring
-  have e2 : ((d : ℝ) - 1) / 2 = ((d - 1 : ℕ) : ℝ) / 2 := by rw [Nat.cast_sub hd, Nat.cast_one]
-  rw [jacobiU, mul_pow, mul_pow, e1, e2, e _ hs, e _ hc, meanG, meanV]
+    jacobiU d L t ^ 2 = meanG d t * meanV d L t ^ 2 :=
+  _root_.HarmonicEnsemble.jacobiU_sq hd L h0 hπ
 
 /-- `G' = 2 W G`. -/
 lemma hasDerivAt_meanG (hd : 1 ≤ d) (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :
@@ -116,18 +104,6 @@ lemma hasDerivAt_meanW (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 
   linear_combination (-(4 * ((d : ℝ) + 1) * Real.cos (t / 2) ^ 2) -
     4 * ((d : ℝ) - 1) * Real.sin (t / 2) ^ 2) * h1
 
-/-- `N² + q = L (L + d) - W' - W²` in closed form (copied from the private lemma
-`potential_identity` of `HarmonicEnsemble.Sphere.Jacobi.Sonin`). -/
-private lemma potential_identity' (n d A B s k : ℝ) (hs : s ≠ 0) (hk : k ≠ 0)
-    (h1 : s ^ 2 + k ^ 2 = 1) (hA : A = (d + 1) / 2) (hB : B = (d - 1) / 2) :
-    n * (n + d) - (-(1 / 4) * (A / s ^ 2 + B / k ^ 2)) - ((A * k / s - B * s / k) / 2) ^ 2 =
-      (n + d / 2) ^ 2 - (A ^ 2 - A) / 4 / s ^ 2 - (B ^ 2 - B) / 4 / k ^ 2 := by
-  have h2 : (A * k / s - B * s / k) ^ 2 = A ^ 2 / s ^ 2 + B ^ 2 / k ^ 2 - (A + B) ^ 2 := by
-    field_simp
-    linear_combination (A ^ 2 * k ^ 2 + B ^ 2 * s ^ 2) * h1
-  rw [div_pow, h2, hA, hB]
-  ring
-
 /-- The equation `u'' + (N² + q) u = 0`, written for `z`. -/
 lemma hasDerivAt_meanZ (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 0) :
     HasDerivAt (meanZ d L) (-meanW d t * meanZ d L t -
@@ -152,7 +128,7 @@ lemma hasDerivAt_meanZ (hs : Real.sin (t / 2) ≠ 0) (hk : Real.cos (t / 2) ≠ 
   have hpot : meanN d L ^ 2 + meanQ d t = L * (L + d) -
       (-(1 / 4) * (((d : ℝ) + 1) / 2 / Real.sin (t / 2) ^ 2 +
         ((d : ℝ) - 1) / 2 / Real.cos (t / 2) ^ 2)) - meanW d t ^ 2 := by
-    have h := potential_identity' L d _ _ _ _ hs hk h1 (rfl : ((d : ℝ) + 1) / 2 = _)
+    have h := potential_identity L d _ _ _ _ hs hk h1 (rfl : ((d : ℝ) + 1) / 2 = _)
       (rfl : ((d : ℝ) - 1) / 2 = _)
     rw [meanW, h, meanN, meanQ]
     field_simp

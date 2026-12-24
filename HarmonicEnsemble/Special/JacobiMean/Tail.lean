@@ -146,10 +146,8 @@ private lemma integral_meanWeight_div_le (hL : 2 ≤ L)
     ∫ t in θ..(Real.pi - 1 / L), meanWeight t / meanDist t ^ 1 ≤
       Real.pi ^ 2 / (2 * θ ^ 2) + 4 * Real.log L := by
   have hpi := Real.pi_gt_three
-  have hpi4 := Real.pi_le_four
   obtain ⟨h1, h2⟩ := one_div_natCast_mem hL
   obtain ⟨hθ0, _, _⟩ := mem_Icc_facts hL hθ
-  have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hc := continuousOn_meanWeight_div hL 1
   have ha : 1 / (L : ℝ) ≤ Real.pi / 2 := by linarith
   have hb : Real.pi / 2 ≤ Real.pi - 1 / L := by linarith
@@ -191,12 +189,7 @@ private lemma integral_meanWeight_div_le (hL : 2 ≤ L)
     rw [intervalIntegral.integral_const_mul,
       integral_comp_sub_left (fun x : ℝ => x⁻¹), sub_sub_cancel, sub_half,
       integral_inv_of_pos h1 (by positivity), div_div_eq_mul_div, div_one] at hle
-    have h : Real.log (Real.pi / 2 * L) ≤ Real.log ((L : ℝ) ^ 2) := by
-      refine Real.log_le_log (by positivity) ?_
-      rw [sq]
-      exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    rw [Real.log_pow, Nat.cast_ofNat] at h
-    linarith
+    linarith [log_pi_div_two_mul_le hL]
 
 /-- `∫_θ^{π-1/L} g / m² ≤ π² / (3 θ³) + 2 L`. -/
 private lemma integral_meanWeight_div_sq_le (hL : 2 ≤ L)
@@ -309,10 +302,8 @@ private lemma integral_meanWeight_mul_meanE_le (hd : 1 ≤ d) (hL : 2 ≤ L)
       meanE d L (Real.pi / 2) * (Real.cos (θ / 2) / Real.sin (θ / 2)) +
         meanE d L (Real.pi / 2) * (meanBigQ d * meanBigM d * Real.pi ^ 2 / 4 * (1 / (L * θ ^ 2)) +
           2 * (meanBigQ d * meanBigM d) * (Real.log L / L)) := by
-  have hpi := Real.pi_gt_three
   obtain ⟨h1, _⟩ := one_div_natCast_mem hL
   obtain ⟨hθ0, _, _⟩ := mem_Icc_facts hL hθ
-  have : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   set b : ℝ := Real.pi - 1 / L
   have hθb : θ ≤ b := hθ.2
   have hbπ : b < Real.pi := by linarith
@@ -321,8 +312,8 @@ private lemma integral_meanWeight_mul_meanE_le (hd : 1 ≤ d) (hL : 2 ≤ L)
   set Q := meanBigQ d
   set M := meanBigM d
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hs : ∀ t ∈ Icc θ b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨hθ0.trans_le ht.1, ht.2.trans_lt hbπ⟩
   obtain ⟨hE, _, _, _, _⟩ := continuousOn_mean (L := L) hd hs
@@ -357,6 +348,11 @@ private lemma integral_meanWeight_mul_meanE_le (hd : 1 ≤ d) (hL : 2 ≤ L)
   rw [e] at hIE
   linarith
 
+/-- `1 ≤ π² / θ²` for `0 < θ ≤ π`. -/
+private lemma one_le_pi_sq_div_sq (h0 : 0 < θ) (hπ : θ ≤ Real.pi) : 1 ≤ Real.pi ^ 2 / θ ^ 2 := by
+  rw [le_div_iff₀ (by positivity), one_mul]
+  exact pow_le_pow_left₀ h0.le hπ 2
+
 /-- The boundary terms of the integration by parts and the integral with `g'`. -/
 private lemma meanWeight_boundary_le (hd : 1 ≤ d) (hL : 2 ≤ L)
     (hθ : θ ∈ Icc (1 / (L : ℝ)) (Real.pi - 1 / L)) {b : ℝ} (hb : b = Real.pi - 1 / L) :
@@ -377,13 +373,11 @@ private lemma meanWeight_boundary_le (hd : 1 ≤ d) (hL : 2 ≤ L)
     exact Icc_subset_Icc_left hθ.1
   set E₀ : ℝ := meanE d L (Real.pi / 2)
   set M := meanBigM d
-  set N := meanN d L with hNdef
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  set N := meanN d L
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hN : 0 < N := meanN_pos hd
-  have hNL : (L : ℝ) ≤ N := by
-    rw [hNdef, meanN]
-    exact le_add_of_nonneg_right (by positivity)
+  have hNL : (L : ℝ) ≤ N := natCast_le_meanN d L
   have hs : ∀ t ∈ Icc θ b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨hθ0.trans_le ht.1, ht.2.trans_lt hbπ⟩
   have hH : ∀ t ∈ Icc θ b, |meanG d t * meanV d L t * meanZ d L t| ≤ N * (M * E₀) / 2 := by
@@ -422,9 +416,7 @@ private lemma meanWeight_boundary_le (hd : 1 ≤ d) (hL : 2 ≤ L)
     refine (integral_inv_pow_le 1 hθ0 hθb).trans_eq ?_
     norm_num
     ring
-  have hπθ : 1 ≤ Real.pi ^ 2 / θ ^ 2 := by
-    rw [le_div_iff₀ (by positivity), one_mul]
-    exact pow_le_pow_left₀ hθ0.le hθπ.le 2
+  have hπθ := one_le_pi_sq_div_sq hθ0 hθπ.le
   rw [div_le_iff₀ (by positivity)]
   have h3 := (abs_le.1 hHθ).2
   have h4 := (abs_le.1 hHb).1
@@ -457,7 +449,6 @@ private lemma meanWeight_potential_le (hd : 1 ≤ d) (hL : 2 ≤ L)
         meanWeight t * (meanQ d t * (meanG d t * meanV d L t ^ 2))) / (2 * meanN d L ^ 2) ≤
       meanE d L (Real.pi / 2) * (meanBigQ d * meanBigM d * (Real.pi ^ 2 + Real.pi ^ 2) *
         (1 / (L * θ ^ 2))) := by
-  have hpi := Real.pi_gt_three
   obtain ⟨h1, _⟩ := one_div_natCast_mem hL
   obtain ⟨hθ0, hθπ, hLθ⟩ := mem_Icc_facts hL hθ
   have hLθ' : 1 ≤ (L : ℝ) * θ :=
@@ -470,14 +461,12 @@ private lemma meanWeight_potential_le (hd : 1 ≤ d) (hL : 2 ≤ L)
   set E₀ : ℝ := meanE d L (Real.pi / 2)
   set Q := meanBigQ d
   set M := meanBigM d
-  set N := meanN d L with hNdef
+  set N := meanN d L
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hN : 0 < N := meanN_pos hd
-  have hNL : (L : ℝ) ≤ N := by
-    rw [hNdef, meanN]
-    exact le_add_of_nonneg_right (by positivity)
+  have hNL : (L : ℝ) ≤ N := natCast_le_meanN d L
   have hs : ∀ t ∈ Icc θ b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨hθ0.trans_le ht.1, ht.2.trans_lt hbπ⟩
   have hIQ : |∫ t in θ..b, meanWeight t * (meanQ d t * (meanG d t * meanV d L t ^ 2))| ≤
@@ -500,9 +489,7 @@ private lemma meanWeight_potential_le (hd : 1 ≤ d) (hL : 2 ≤ L)
     rw [intervalIntegral.integral_const_mul, Real.norm_eq_abs] at h
     exact h.trans (mul_le_mul_of_nonneg_left (integral_meanWeight_div_sq_le hL hθ)
       (by positivity))
-  have hπθ : 1 ≤ Real.pi ^ 2 / θ ^ 2 := by
-    rw [le_div_iff₀ (by positivity), one_mul]
-    exact pow_le_pow_left₀ hθ0.le hθπ.le 2
+  have hπθ := one_le_pi_sq_div_sq hθ0 hθπ.le
   rw [div_le_iff₀ (by positivity)]
   refine (neg_le_abs _).trans (hIQ.trans ?_)
   have h3 : Real.pi ^ 2 / (3 * θ ^ 3) ≤ Real.pi ^ 2 / θ ^ 2 * L := by
@@ -533,10 +520,8 @@ lemma integral_meanWeight_le_energy (hd : 1 ≤ d) (hL : 2 ≤ L)
         ((meanBigQ d * meanBigM d * (3 * Real.pi ^ 2 + 2) +
           meanBigM d * (Real.pi ^ 2 + Real.pi ^ 3)) *
           (1 / (L * θ ^ 2) + Real.log L / L)) := by
-  have hpi := Real.pi_gt_three
   obtain ⟨h1, _⟩ := one_div_natCast_mem hL
   obtain ⟨hθ0, _, _⟩ := mem_Icc_facts hL hθ
-  have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
   have hbπ : Real.pi - 1 / (L : ℝ) < Real.pi := by linarith
   have hA := integral_meanWeight_mul_meanE_le hd hL hθ
   have hB := meanWeight_boundary_le hd hL hθ rfl
@@ -546,12 +531,10 @@ lemma integral_meanWeight_le_energy (hd : 1 ≤ d) (hL : 2 ≤ L)
   set Q := meanBigQ d
   set M := meanBigM d
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   set X : ℝ := 1 / (L * θ ^ 2)
   set Y : ℝ := Real.log L / L
-  have : 0 ≤ X := by positivity
-  have : 0 ≤ Y := div_nonneg (Real.log_nonneg (by linarith)) (by positivity)
   have key : E₀ * (Q * M * Real.pi ^ 2 / 4 * X + 2 * (Q * M) * Y) +
       E₀ * (M * (Real.pi ^ 2 + Real.pi ^ 3) * X) +
       E₀ * (Q * M * (Real.pi ^ 2 + Real.pi ^ 2) * X) ≤
@@ -559,7 +542,6 @@ lemma integral_meanWeight_le_energy (hd : 1 ≤ d) (hL : 2 ≤ L)
     rw [← mul_add, ← mul_add]
     refine mul_le_mul_of_nonneg_left ?_ hE0
     have : 0 ≤ Q * M * X := by positivity
-    have : 0 ≤ Q * M * Y := by positivity
     have : 0 ≤ Q * M * Real.pi ^ 2 * X := by positivity
     have : 0 ≤ Q * M * Real.pi ^ 2 * Y := by positivity
     have : 0 ≤ M * (Real.pi ^ 2 + Real.pi ^ 3) * Y := by positivity
@@ -575,7 +557,6 @@ lemma main_add_error_le {l θ E₀ C₀ K : ℝ} (hl : 2 ≤ l) (hθ0 : 0 < θ) 
       1 / (Real.pi * l) * (Real.cos (θ / 2) / Real.sin (θ / 2)) +
         ((1 + C₀) / Real.pi * K * (1 + Real.pi) + 2 * C₀ / Real.pi + 1) *
           (1 / (l * θ) ^ 2 + Real.log l / (l ^ 2 * θ)) := by
-  have := Real.pi_gt_three
   have hl0 : 0 < l := by linarith
   set C₁ : ℝ := (1 + C₀) / Real.pi with hC₁
   have hC₁0 : 0 ≤ C₁ := by positivity

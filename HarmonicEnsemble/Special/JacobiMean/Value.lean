@@ -81,22 +81,24 @@ lemma integral_comp_meanDist (hL : 2 ≤ L) {h : ℝ → ℝ}
   rw [← integral_add_adjacent_intervals hi1 hi2, integral_congr e1, integral_congr e2,
     integral_comp_sub_left h, sub_sub_cancel, sub_half, two_mul]
 
-/-- `∫_I 1/m ≤ 4 log L`. -/
-lemma integral_inv_meanDist_le (hL : 2 ≤ L) :
-    ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), (meanDist t)⁻¹ ≤ 4 * Real.log L := by
-  have := Real.pi_gt_three
+/-- `log (π L / 2) ≤ 2 log L` for `L ≥ 2`. -/
+lemma log_pi_div_two_mul_le (hL : 2 ≤ L) : Real.log (Real.pi / 2 * L) ≤ 2 * Real.log L := by
   have hpi4 := Real.pi_le_four
-  obtain ⟨h1, _⟩ := one_div_natCast_mem hL
   have hL' : (2 : ℝ) ≤ L := by exact_mod_cast hL
-  rw [integral_comp_meanDist hL (h := fun t => t⁻¹)
-      (continuousOn_inv₀.mono fun t ht => (h1.trans_le ht.1).ne'),
-    integral_inv_of_pos h1 (by positivity), div_div_eq_mul_div, div_one]
   have h : Real.log (Real.pi / 2 * L) ≤ Real.log ((L : ℝ) ^ 2) := by
     refine Real.log_le_log (by positivity) ?_
     rw [sq]
     exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  rw [Real.log_pow, Nat.cast_ofNat] at h
-  linarith
+  rwa [Real.log_pow, Nat.cast_ofNat] at h
+
+/-- `∫_I 1/m ≤ 4 log L`. -/
+lemma integral_inv_meanDist_le (hL : 2 ≤ L) :
+    ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), (meanDist t)⁻¹ ≤ 4 * Real.log L := by
+  obtain ⟨h1, _⟩ := one_div_natCast_mem hL
+  rw [integral_comp_meanDist hL (h := fun t => t⁻¹)
+      (continuousOn_inv₀.mono fun t ht => (h1.trans_le ht.1).ne'),
+    integral_inv_of_pos h1 (by positivity), div_div_eq_mul_div, div_one]
+  linarith [log_pi_div_two_mul_le hL]
 
 /-- `∫_I 1/m² ≤ 2 L`. -/
 lemma integral_inv_meanDist_sq_le (hL : 2 ≤ L) :
@@ -183,7 +185,6 @@ private lemma le_integral_meanE (hd : 1 ≤ d) (hL : 2 ≤ L) :
       ∫ t in (1 / (L : ℝ))..(Real.pi - 1 / L), meanE d L t := by
   have hpi := Real.pi_gt_three
   obtain ⟨h1, h2⟩ := one_div_natCast_mem hL
-  have : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   set a : ℝ := 1 / L
   set b : ℝ := Real.pi - 1 / L
   have hab : a ≤ b := by linarith
@@ -191,7 +192,7 @@ private lemma le_integral_meanE (hd : 1 ≤ d) (hL : 2 ≤ L) :
   set E₀ : ℝ := meanE d L (Real.pi / 2)
   set Q := meanBigQ d
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hs : ∀ t ∈ Icc a b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨h1.trans_le ht.1, ht.2.trans_lt hbπ⟩
   obtain ⟨hE, _, _, _, _⟩ := continuousOn_mean (L := L) hd hs
@@ -223,8 +224,8 @@ private lemma abs_integral_meanQ_le (hd : 1 ≤ d) (hL : 2 ≤ L) :
   set Q := meanBigQ d
   set M := meanBigM d
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hs : ∀ t ∈ Icc a b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨h1.trans_le ht.1, ht.2.trans_lt hbπ⟩
   have i2 : IntervalIntegrable (fun t => (meanDist t ^ 2)⁻¹) volume a b :=
@@ -288,8 +289,8 @@ private lemma meanE_mul_le (hd : 1 ≤ d) (hL : 2 ≤ L) :
   set Q := meanBigQ d
   set M := meanBigM d
   have hQ : 0 ≤ Q := meanBigQ_nonneg d
-  have hM : 0 ≤ M := (Real.exp_pos _).le
-  have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+  have hM : 0 ≤ M := meanBigM_nonneg d
+  have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
   have hs : ∀ t ∈ Icc a b, 0 < t ∧ t < Real.pi := fun t ht =>
     ⟨h1.trans_le ht.1, ht.2.trans_lt hbπ⟩
   have hIE := le_integral_meanE (d := d) hd hL
@@ -306,9 +307,7 @@ private lemma meanE_mul_le (hd : 1 ≤ d) (hL : 2 ≤ L) :
   rw [← ha, ← hb] at hIQ hU2
   have hid := integral_meanG_mul_sq (L := L) hd hab h1 hbπ
   have hN := meanN_pos (L := L) hd
-  have hNL : (L : ℝ) ≤ meanN d L := by
-    rw [meanN]
-    exact le_add_of_nonneg_right (by positivity)
+  have hNL := natCast_le_meanN d L
   have herr : ((meanG d b * meanV d L b * meanZ d L b - meanG d a * meanV d L a * meanZ d L a) +
       ∫ t in a..b, meanQ d t * (meanG d t * meanV d L t ^ 2)) / (2 * meanN d L ^ 2) ≤
       M * E₀ / (2 * L) + Q * (M * E₀) / L := by
@@ -354,11 +353,10 @@ private lemma meanE_mul_le (hd : 1 ≤ d) (hL : 2 ≤ L) :
 /-- `E₀ ≤ (1 + C₀ log L / L) / (π L)` for all `L ≥ 2`. -/
 lemma exists_meanE_le (hd : 1 ≤ d) : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ L : ℕ, 2 ≤ L →
     meanE d L (Real.pi / 2) ≤ 1 / (Real.pi * L) * (1 + C₀ * (Real.log L / L)) := by
-  have hpi := Real.pi_gt_three
   set R : ℝ := 3 + 4 * meanBigQ d + 2 * meanBigM d * (1 + 2 * meanBigQ d) with hR
   have hR0 : 0 ≤ R := by
     have := meanBigQ_nonneg d
-    have : 0 ≤ meanBigM d := (Real.exp_pos _).le
+    have := meanBigM_nonneg d
     positivity
   have hlim : Filter.Tendsto (fun L : ℕ => R * (Real.log L / L)) Filter.atTop (nhds (R * 0)) :=
     ((Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
@@ -397,7 +395,7 @@ lemma exists_meanE_le (hd : 1 ≤ d) : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ L : �
         ring
       rw [e]
       exact le_add_of_nonneg_right (div_nonneg (mul_nonneg hx0 (by linarith)) Real.pi_pos.le)
-    have hE0 : 0 ≤ E₀ := meanE_nonneg (by positivity) (by linarith)
+    have hE0 : 0 ≤ E₀ := meanE_pi_div_two_nonneg d L
     have h4 := mul_le_mul_of_nonneg_left h3 (mul_nonneg hE0 hL0.le)
     have h5 := mul_le_mul_of_nonneg_right h1
       (show 0 ≤ 1 + 2 * R / Real.pi * l by positivity)
